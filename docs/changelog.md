@@ -8,6 +8,12 @@ tocdepth: 2
 
 ## 1.20.x
 
+(v1-20-71)=
+### 1.20.71 fix: fix bond_index_general_cbond interface
+
+1. 修复 bond_index_general_cbond 在 period 不是“总值”时报 `KeyError: "['value'] not in index"` 的问题（#7512）：上游只返回所请求期限的一列，原先只认名为“总值”的那一列，现在按所请求的指标和期限直接取数。period="总值" 的返回结果与之前完全一致
+2. bond_index_general_cbond 在上游没有数据时（并非每个指数都有全部的指标和期限分段，如新综合指数没有“0-3个月”等 6 个月度分段）原先报 `KeyError: 'dqcName'`，现在抛出说明原因的 APIError
+
 (v1-20-70)=
 ### 1.20.70 fix!: remove 3 QVIX minute interfaces of index options that no longer have data
 

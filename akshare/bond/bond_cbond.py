@@ -1,13 +1,14 @@
 # -*- coding:utf-8 -*-
 # !/usr/bin/env python
 """
-Date: 2026/4/10 19:00
+Date: 2026/12/1 19:00
 Desc: 中国债券信息网-中债指数-中债指数族系-总指数-综合类指数
 """
 
 import pandas as pd
 
 from akshare.bond.cons import INDEX_MAPPING, PERIOD_MAPPING, INDICATOR_MAPPING
+from akshare.exceptions import APIError
 from akshare.utils import http
 
 
@@ -52,21 +53,23 @@ def bond_index_general_cbond(
     }
     r = http.post(url, params=params)
     raw_json = r.json()
-    key_col_map = {
-        f"{INDICATOR_MAPPING[indicator]}_{p_code}": freq_col
-        for p_code, freq_col in raw_json["dqcName"].items()
-    }
-    data_json = {key: raw_json[key] for key in key_col_map}
-    temp_df = pd.DataFrame.from_dict(data_json, orient="columns")
-    temp_df.index = pd.to_datetime(
-        pd.to_numeric(temp_df.index), unit="ms", utc=True
-    ).tz_convert("Asia/Shanghai")
-    temp_df.index.name = "date"
-    temp_df = temp_df.rename(columns=key_col_map)
-    temp_df = temp_df.reset_index()
-    temp_df = temp_df.rename(columns={"date": "date", "总值": "value"})
-    temp_df = temp_df[["date", "value"]]
-    temp_df["date"] = pd.to_datetime(temp_df["date"], errors="coerce").dt.date
+    # 上游只返回所请求期限的一列，键为 "<指标代码>_<期限代码>"，如 CFZS_05
+    key = f"{INDICATOR_MAPPING[indicator]}_{PERIOD_MAPPING[period]}"
+    if key not in raw_json:
+        raise APIError(
+            f"中国债券信息网没有返回 {index_category} 的 {indicator} 数据"
+            f"（期限：{period}；上游提示：{raw_json.get('emsg')}）。"
+            "并非每个指数都有全部的指标和期限分段，请换一个 indicator 或 period"
+        )
+    temp_df = pd.DataFrame(
+        {"date": list(raw_json[key].keys()), "value": list(raw_json[key].values())}
+    )
+    temp_df["date"] = (
+        pd.to_datetime(pd.to_numeric(temp_df["date"]), unit="ms", utc=True)
+        .dt.tz_convert("Asia/Shanghai")
+        .dt.date
+    )
+    temp_df["value"] = pd.to_numeric(temp_df["value"], errors="coerce")
     return temp_df
 
 
