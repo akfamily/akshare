@@ -13,6 +13,7 @@ from typing import Dict
 import pandas as pd
 
 from akshare.utils import http
+from akshare.utils.func import fetch_paginated_data
 
 
 @lru_cache()
@@ -34,11 +35,9 @@ def __reits_code_market_map() -> Dict:
         "invt": "2",
         "fid": "f3",
         "fs": "m:1 t:9 e:97,m:0 t:10 e:97",
-        "fields": "f12,f13",
+        "fields": "f3,f12,f13",
     }
-    r = http.get(url, params=params)
-    data_json = r.json()
-    temp_df = pd.DataFrame(data_json["data"]["diff"])
+    temp_df = fetch_paginated_data(url, params)
     temp_dict = dict(zip(temp_df["f12"], temp_df["f13"]))
     return temp_dict
 
@@ -63,11 +62,7 @@ def fund_reits_spot_em() -> pd.DataFrame:
         "fs": "m:1 t:9 e:97,m:0 t:10 e:97",
         "fields": "f2,f3,f4,f5,f6,f12,f14,f15,f16,f17,f18",
     }
-    r = http.get(url, params=params)
-    data_json = r.json()
-    temp_df = pd.DataFrame(data_json["data"]["diff"])
-    temp_df = temp_df.reset_index()
-    temp_df["index"] = range(1, len(temp_df) + 1)
+    temp_df = fetch_paginated_data(url, params)
     temp_df = temp_df.rename(
         columns={
             "index": "序号",
