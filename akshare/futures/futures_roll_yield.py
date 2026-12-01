@@ -59,8 +59,9 @@ def _futures_roll_yield(date=None, symbol="BB", symbol1=None, symbol2=None, df=N
         df["close"] = pd.to_numeric(df["close"])
         if len(df["close"]) < 2:
             return None
-        symbol1 = df["symbol"].tolist()[0]
-        symbol2 = df["symbol"].tolist()[1]
+        if not (symbol1 and symbol2):
+            symbol1 = df["symbol"].tolist()[0]
+            symbol2 = df["symbol"].tolist()[1]
 
     close1 = df["close"][df["symbol"] == symbol1].tolist()[0]
     close2 = df["close"][df["symbol"] == symbol2].tolist()[0]
