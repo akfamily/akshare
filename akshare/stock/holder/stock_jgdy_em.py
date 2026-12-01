@@ -23,6 +23,9 @@ _CODE_BUSY = 9701
 # 2026-11-25 实测：一次查询翻到约第 50 页以后上游时常返回“服务器繁忙”（68 页里
 # 每次有 9～13 页被拒），按日期分段后 70 页全部成功
 _SURVEY_MAX_PAGES = 40
+# 总页数超过这个数（约 10 万条）时直接报错：date 很早时上游照常返回全部数据
+# （2018 年以来约 245 万条、4.9 万页），不应悄悄发出几万个请求
+_SURVEY_MAX_TOTAL_PAGES = 2000
 
 
 def _today() -> datetime.date:
@@ -199,6 +202,11 @@ def stock_jgdy_detail_em(date: str = "20261118") -> pd.DataFrame:
     data_json = http.get(url, params=params).json()
     _require_survey_result(data_json, date)
     total_page = data_json["result"]["pages"]
+    if total_page > _SURVEY_MAX_TOTAL_PAGES:
+        raise InvalidParameterError(
+            f"东方财富 {date} 之后的机构调研数据共 {total_page} 页（每页 50 条），"
+            "数据量过大，请改用更近的日期（建议只查询最近一个月内）"
+        )
     with tqdm(total=total_page, leave=False) as bar:
         if total_page <= _SURVEY_MAX_PAGES:
             frames = fetch(data_json, bar)

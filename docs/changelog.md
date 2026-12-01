@@ -8,6 +8,11 @@ tocdepth: 2
 
 ## 1.20.x
 
+(v1-20-73)=
+### 1.20.73 fix: reject huge date ranges in stock_jgdy_detail_em
+
+1. stock_jgdy_detail_em 在 date 很早时（如 20180928，上游照常返回 2018 年以来的约 245 万条、4.9 万页）原先会悄悄发出几万个请求，现在取到第一页后发现总页数超过 2000 页（约 10 万条）就抛出 InvalidParameterError，提示改用更近的日期，建议只查询最近一个月内的数据
+
 (v1-20-72)=
 ### 1.20.72 fix: fix market prefixes of stock_zh_a_hist_tx and 4 Tonghuashun finance interfaces and allow control characters in jsonish
 

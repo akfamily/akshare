@@ -150,3 +150,12 @@ def test_detail_keeps_single_query_for_small_range(monkeypatch):
     assert len(df) == 120
     assert all("RECEIVE_START_DATE<=" not in flt for flt in server.filters)
     assert len(server.filters) == 3  # 3 页各请求一次，第 1 页不重复请求
+
+
+def test_detail_rejects_huge_range_before_paging(monkeypatch):
+    # 2018 年以来约 245 万条、4.9 万页：不该悄悄发几万个请求，应在第一页就报错
+    first = {"result": {"pages": 48925, "count": 2446216, "data": []}, "success": True}
+    calls = _serve(monkeypatch, [first])
+    with pytest.raises(InvalidParameterError, match="48925"):
+        module.stock_jgdy_detail_em(date="20180928")
+    assert len(calls) == 1
