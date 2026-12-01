@@ -8,6 +8,13 @@ tocdepth: 2
 
 ## 1.20.x
 
+(v1-20-72)=
+### 1.20.72 fix: fix market prefixes of stock_zh_a_hist_tx and 4 Tonghuashun finance interfaces and allow control characters in jsonish
+
+1. 修复 stock_zh_a_hist_tx 在不带市场前缀时无法识别 689 开头（科创板 CDR）和 302 开头（创业板）代码的问题，这两类代码现在分别补上 sh、sz 前缀（#7514，感谢 adityajai119）
+2. 修复 jsonish.loads 在字符串里含有制表符等控制字符时抛出 DataParsingError 的问题：JavaScript 字符串允许这些字符，原先使用的 demjson 也能解析，现在 json.loads 以非严格模式解析（#7513，感谢 adityajai119）
+3. 修复同花顺财务接口 stock_financial_key_indicator_ths、stock_balance_sheet_ths、stock_profit_sheet_ths、stock_cash_flow_sheet_ths 无法识别 301、302、689 开头代码所属市场的问题：这些代码原先得到的市场代码是 0，现在 301、302 归深市，689 归沪市；股票代码不足 6 位时原先因 raise 了一个字符串而报 TypeError，现在抛出 InvalidParameterError
+
 (v1-20-71)=
 ### 1.20.71 fix: fix bond_index_general_cbond interface
 

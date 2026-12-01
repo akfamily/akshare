@@ -9,6 +9,7 @@ https://basic.10jqka.com.cn/new/000063/finance.html
 import pandas as pd
 from bs4 import BeautifulSoup
 
+from akshare.exceptions import InvalidParameterError
 from akshare.utils import http
 from akshare.utils.cons import headers
 
@@ -25,12 +26,12 @@ def __get_market_code(stock_code: str = "000063") -> int:
     stock_code = str(stock_code).strip()
     # 检查代码长度
     if len(stock_code) < 6:
-        raise "请输入正确的股票代码"
-    # 深交所股票：000, 001, 002, 003, 300开头 (market代码33)
-    if stock_code.startswith(("000", "001", "002", "003", "300")):
+        raise InvalidParameterError(f"请输入正确的 6 位股票代码，当前为 {stock_code}")
+    # 深交所股票：000, 001, 002, 003, 300, 301, 302开头 (market代码33)
+    if stock_code.startswith(("000", "001", "002", "003", "300", "301", "302")):
         return 33
-    # 上交所股票：600, 601, 603, 605, 688开头 (market代码17)
-    if stock_code.startswith(("600", "601", "603", "605", "688")):
+    # 上交所股票：600, 601, 603, 605, 688, 689开头 (market代码17)
+    if stock_code.startswith(("600", "601", "603", "605", "688", "689")):
         return 17
     # 北交所股票：920开头 (market代码151)
     if stock_code.startswith("920"):
