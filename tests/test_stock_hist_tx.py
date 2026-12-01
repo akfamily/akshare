@@ -155,3 +155,19 @@ def test_volume_is_normalized_to_shares(
     )
 
     assert df["volume"].iloc[0] == 1000 * multiplier
+
+
+@pytest.mark.parametrize(
+    ("symbol", "expected"),
+    [
+        ("600000", "sh600000"),
+        ("688981", "sh688981"),
+        ("689009", "sh689009"),
+        ("000001", "sz000001"),
+        ("301269", "sz301269"),
+        ("302132", "sz302132"),
+        ("920599", "bj920599"),
+    ],
+)
+def test_normalize_tx_symbol_adds_market_prefix(symbol: str, expected: str) -> None:
+    assert stock_hist_tx._normalize_tx_symbol(symbol) == expected

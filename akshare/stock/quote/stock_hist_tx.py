@@ -58,9 +58,11 @@ def _normalize_tx_symbol(symbol: str) -> str:
     normalized_symbol = symbol.strip().lower()
     if normalized_symbol.startswith(("sh", "sz", "bj")):
         return normalized_symbol
-    if normalized_symbol.startswith(("600", "601", "603", "605", "688", "900")):
+    if normalized_symbol.startswith(("600", "601", "603", "605", "688", "689", "900")):
         return f"sh{normalized_symbol}"
-    if normalized_symbol.startswith(("000", "001", "002", "003", "200", "300", "301")):
+    if normalized_symbol.startswith(
+        ("000", "001", "002", "003", "200", "300", "301", "302")
+    ):
         return f"sz{normalized_symbol}"
     if normalized_symbol.startswith(("43", "44", "83", "87", "88", "92")):
         return f"bj{normalized_symbol}"
