@@ -84,12 +84,12 @@ def loads(text: str) -> Any:
     if isinstance(text, (bytes, bytearray)):
         text = text.decode("utf-8")
     try:
-        return json.loads(text)
+        return json.loads(text, strict=False)
     except ValueError:
         pass
     converted = _to_json(text.strip())
     try:
-        return json.loads(converted)
+        return json.loads(converted, strict=False)
     except ValueError as e:
         pos = getattr(e, "pos", 0) or 0
         snippet = converted[max(0, pos - 40) : pos + 40]

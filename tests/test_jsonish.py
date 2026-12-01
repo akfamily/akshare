@@ -131,6 +131,18 @@ def test_nan_passes_through():
     assert math.isnan(jsonish.loads("{a:NaN}")["a"])
 
 
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ('{"a":"x\ty"}', {"a": "x\ty"}),
+        ('{a:"x\ty"}', {"a": "x\ty"}),
+        ("{a:'x\ty'}", {"a": "x\ty"}),
+    ],
+)
+def test_tab_inside_string(text, expected):
+    assert jsonish.loads(text) == expected
+
+
 def test_bytes_input():
     assert jsonish.loads('{a:"中"}'.encode("utf-8")) == {"a": "中"}
 
