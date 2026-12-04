@@ -147,6 +147,7 @@ from akshare.stock.finance.stock_zyjs_ths import stock_zyjs_ths
 from akshare.stock.flow.stock_account_em import stock_account_statistics_em
 from akshare.stock.flow.stock_cyq_em import stock_cyq_em
 from akshare.stock.flow.stock_dzjy_em import (
+    stock_dzjy_detail_em,
     stock_dzjy_hygtj,
     stock_dzjy_hyyybtj,
     stock_dzjy_mrmx,
@@ -1967,6 +1968,7 @@ __all__ = [
     "stock_deal_daily_sse",
     "stock_dividend_cninfo",
     "stock_dxsyl_em",
+    "stock_dzjy_detail_em",
     "stock_dzjy_hygtj",
     "stock_dzjy_hyyybtj",
     "stock_dzjy_mrmx",

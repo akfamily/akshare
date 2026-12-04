@@ -8,6 +8,7 @@ https://data.eastmoney.com/dzjy/
 
 import pandas as pd
 
+from akshare.exceptions import InvalidParameterError
 from akshare.utils import http
 
 
@@ -228,6 +229,90 @@ def stock_dzjy_mrmx(
         temp_df["成交量"] = pd.to_numeric(temp_df["成交量"], errors="coerce")
         temp_df["成交额"] = pd.to_numeric(temp_df["成交额"], errors="coerce")
     return temp_df
+
+
+def stock_dzjy_detail_em(symbol: str = "601318") -> pd.DataFrame:
+    """
+    东方财富网-数据中心-大宗交易-个股大宗交易明细
+    https://data.eastmoney.com/dzjy/detail/601318.html
+    :param symbol: 6 位证券代码，如 601318；A 股、B 股、基金的代码均可，北交所暂未提供数据
+    :type symbol: str
+    :return: 指定证券的全部大宗交易记录，同一交易日的多笔成交各占一行
+    :rtype: pandas.DataFrame
+    """
+    url = "https://datacenter-web.eastmoney.com/api/data/v1/get"
+    params = {
+        "sortColumns": "TRADE_DATE",
+        "sortTypes": "1",
+        "pageSize": "5000",
+        "pageNumber": "1",
+        "reportName": "RPT_DATA_BLOCKTRADE",
+        "columns": "TRADE_DATE,SECURITY_CODE,SECURITY_NAME_ABBR,CHANGE_RATE,CLOSE_PRICE,"
+        "DEAL_PRICE,PREMIUM_RATIO,DEAL_VOLUME,DEAL_AMT,TURNOVER_RATE,BUYER_NAME,SELLER_NAME",
+        "source": "WEB",
+        "client": "WEB",
+        "filter": f'(SECURITY_CODE="{symbol}")',
+    }
+    r = http.get(url, params=params)
+    data_json = r.json()
+    result = data_json.get("result")
+    if not result or not result.get("data"):
+        raise InvalidParameterError(
+            f"东方财富没有 {symbol} 的大宗交易记录，请检查证券代码；北交所的证券暂未提供"
+        )
+    big_df = pd.DataFrame(result["data"])
+    total_page = int(result["pages"])
+    for page in range(2, total_page + 1):
+        params.update({"pageNumber": str(page)})
+        temp_df = pd.DataFrame(http.get(url, params=params).json()["result"]["data"])
+        big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
+    big_df = big_df.rename(
+        columns={
+            "TRADE_DATE": "交易日期",
+            "SECURITY_CODE": "证券代码",
+            "SECURITY_NAME_ABBR": "证券简称",
+            "CHANGE_RATE": "涨跌幅",
+            "CLOSE_PRICE": "收盘价",
+            "DEAL_PRICE": "成交价",
+            "PREMIUM_RATIO": "折溢率",
+            "DEAL_VOLUME": "成交量",
+            "DEAL_AMT": "成交额",
+            "TURNOVER_RATE": "成交额/流通市值",
+            "BUYER_NAME": "买方营业部",
+            "SELLER_NAME": "卖方营业部",
+        }
+    )
+    big_df = big_df[
+        [
+            "交易日期",
+            "证券代码",
+            "证券简称",
+            "涨跌幅",
+            "收盘价",
+            "成交价",
+            "折溢率",
+            "成交量",
+            "成交额",
+            "成交额/流通市值",
+            "买方营业部",
+            "卖方营业部",
+        ]
+    ]
+    big_df["交易日期"] = pd.to_datetime(big_df["交易日期"], errors="coerce").dt.date
+    big_df = big_df.sort_values("交易日期", kind="stable").reset_index(drop=True)
+    big_df.insert(0, "序号", big_df.index + 1)
+    for column in [
+        "涨跌幅",
+        "收盘价",
+        "成交价",
+        "折溢率",
+        "成交量",
+        "成交额",
+        "成交额/流通市值",
+    ]:
+        # 统一为 float64：各证券的成交额可能被上游给成整数
+        big_df[column] = pd.to_numeric(big_df[column], errors="coerce").astype("float")
+    return big_df
 
 
 def stock_dzjy_mrtj(
@@ -643,6 +728,9 @@ if __name__ == "__main__":
 
     stock_dzjy_mrtj_df = stock_dzjy_mrtj(start_date="20220105", end_date="20220105")
     print(stock_dzjy_mrtj_df)
+
+    stock_dzjy_detail_em_df = stock_dzjy_detail_em(symbol="601318")
+    print(stock_dzjy_detail_em_df)
 
     stock_dzjy_hygtj_df = stock_dzjy_hygtj(symbol="近三月")
     print(stock_dzjy_hygtj_df)

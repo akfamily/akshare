@@ -8,6 +8,13 @@ tocdepth: 2
 
 ## 1.20.x
 
+(v1-20-74)=
+### 1.20.74 feat: add stock_dzjy_detail_em for the block trade history of one security
+
+1. 新增 stock_dzjy_detail_em：东方财富网-数据中心-大宗交易-个股大宗交易明细，参数 symbol 为 6 位证券代码，返回该证券的全部大宗交易记录，列与 stock_dzjy_mrmx（每日明细）的 A 股部分一致。此前只有按日期、行业、营业部等维度统计的大宗交易接口，按个股查询只能自己从每日明细里筛（#7517）
+2. A 股、B 股、基金的代码都可以查询，ETF 与 B 股的“成交额/流通市值”为空；北交所的证券在东财的这个页面上没有数据，任何没有记录的代码都抛出 InvalidParameterError，而不是返回空表
+3. 同一交易日、同一买卖营业部、同价同量的多行是真实的多笔成交，不做合并；结果按交易日期升序排列
+
 (v1-20-73)=
 ### 1.20.73 fix: reject huge date ranges in stock_jgdy_detail_em
 
