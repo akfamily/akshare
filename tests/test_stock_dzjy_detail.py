@@ -12,7 +12,7 @@ import datetime
 import pandas as pd
 import pytest
 
-from akshare.exceptions import InvalidParameterError
+from akshare.exceptions import APIError, InvalidParameterError
 from akshare.stock.flow import stock_dzjy_em
 
 ROW = {
@@ -43,20 +43,21 @@ OLD_ROW = {
 
 
 class _Resp:
-    def __init__(self, payload):
+    def __init__(self, payload, status_code=200):
         self._payload = payload
+        self.status_code = status_code
 
     def json(self):
         return self._payload
 
 
-def _page(rows, page, pages):
+def _page(rows, page, pages, count=None):
     return _Resp(
         {
             "success": True,
             "result": {
                 "data": rows,
-                "count": len(rows),
+                "count": len(rows) if count is None else count,
                 "pages": pages,
                 "pageNumber": page,
             },
@@ -70,7 +71,7 @@ def test_merges_pages_and_sorts_by_date(monkeypatch):
     def fake_get(url, params=None, **kwargs):
         assert params["reportName"] == "RPT_DATA_BLOCKTRADE"
         assert params["filter"] == '(SECURITY_CODE="601318")'
-        return _page(pages[int(params["pageNumber"])], params["pageNumber"], 2)
+        return _page(pages[int(params["pageNumber"])], params["pageNumber"], 2, count=2)
 
     monkeypatch.setattr(stock_dzjy_em.http, "get", fake_get)
     df = stock_dzjy_detail_em_call()
@@ -117,12 +118,18 @@ def test_identical_deals_are_kept(monkeypatch):
     assert df["序号"].tolist() == [1, 2]
 
 
-@pytest.mark.parametrize("payload", [{"result": None}, {"result": {"data": []}}])
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"success": False, "code": 9201, "message": "返回数据为空", "result": None},
+        {"success": True, "result": {"data": [], "count": 0, "pages": 0}},
+    ],
+)
 def test_no_record_raises_clear_error(monkeypatch, payload):
     monkeypatch.setattr(
         stock_dzjy_em.http,
         "get",
-        lambda url, params=None, **kwargs: _Resp({"success": False, **payload}),
+        lambda url, params=None, **kwargs: _Resp(payload),
     )
     with pytest.raises(InvalidParameterError, match="大宗交易记录"):
         stock_dzjy_detail_em_call(symbol="920000")
@@ -137,3 +144,42 @@ def test_b_share_has_no_turnover_rate(monkeypatch):
     )
     df = stock_dzjy_detail_em_call(symbol="900901")
     assert pd.isna(df["成交额/流通市值"].iloc[0])
+
+
+_BUSY = {"success": False, "code": 9701, "message": "服务器繁忙", "result": None}
+_NO_DATA = {"success": False, "code": 9201, "message": "返回数据为空", "result": None}
+
+
+@pytest.mark.parametrize(
+    ("responses", "message"),
+    [
+        ([_Resp(_BUSY)], r"第 1 页.*9701"),
+        ([_Resp({"success": False, "result": None})], r"第 1 页"),
+        ([_Resp(_NO_DATA, status_code=503)], r"第 1 页.*503"),
+        ([_page([ROW], 1, 2, count=2), _Resp(_BUSY)], r"第 2 页.*9701"),
+        ([_page([ROW], 1, 2, count=2), _Resp(_NO_DATA)], r"第 2 页.*9201"),
+        ([_page([ROW], 1, 2, count=2), _page([], 2, 2, count=2)], r"第 2 页"),
+        (
+            [_page([ROW], 1, 2, count=3), _page([OLD_ROW], 2, 2, count=3)],
+            r"预计 3 条，实际收到 2 条",
+        ),
+        (
+            [_page([ROW], 1, 2, count=2), _page([OLD_ROW], 2, 2, count=3)],
+            r"第 2 页.*总数",
+        ),
+        (
+            [_page([ROW], 1, 2, count=2), _page([OLD_ROW], 2, 3, count=2)],
+            r"第 2 页.*总页数",
+        ),
+        ([_Resp({"success": True, "result": {"data": [ROW]}})], r"第 1 页.*分页"),
+    ],
+)
+def test_rejects_upstream_errors_or_incomplete_pagination(
+    monkeypatch, responses, message
+):
+    def fake_get(url, params=None, **kwargs):
+        return responses[int(params["pageNumber"]) - 1]
+
+    monkeypatch.setattr(stock_dzjy_em.http, "get", fake_get)
+    with pytest.raises(APIError, match=message):
+        stock_dzjy_detail_em_call()
