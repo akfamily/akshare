@@ -25,14 +25,15 @@ def stock_zh_ah_spot_em() -> pd.DataFrame:
         "invt": "2",
         "fs": "b:DLMK0101",
         "fields": "f193,f191,f192,f12,f13,f14,f1,f2,f4,f3,f152,f186,f190,f187,f189,f188",
-        "fid": "f3",
+        # 分页按 H 股代码取数，避免实时涨跌幅变化时证券在页间移动。
+        "fid": "f12",
         "pn": "1",
         "pz": "100",
         "po": "1",
         "dect": "1",
         "wbp2u": "|0|0|0|web",
     }
-    temp_df = fetch_paginated_data(url, params)
+    temp_df = fetch_paginated_data(url, params, unique_field="f12")
     temp_df = temp_df.reset_index()
     temp_df["index"] = temp_df["index"].astype(int) + 1
     temp_df = temp_df.rename(

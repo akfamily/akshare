@@ -11,7 +11,7 @@ from typing import List, Dict
 
 import pandas as pd
 
-from akshare.exceptions import InvalidParameterError
+from akshare.exceptions import DataParsingError, InvalidParameterError
 from akshare.utils import http
 from akshare.utils.tqdm import get_tqdm
 
@@ -27,41 +27,68 @@ def _get_page(url: str, params: Dict):
     return r
 
 
-def fetch_paginated_data(url: str, base_params: Dict):
+def fetch_paginated_data(
+    url: str, base_params: Dict, *, unique_field: str | None = None
+):
     """
     东方财富-分页获取数据并合并结果
     https://quote.eastmoney.com/f1.html?newcode=0.000001
-    :param url: 股票代码
+    :param url: 请求地址
     :type url: str
     :param base_params: 基础请求参数
     :type base_params: dict
+    :param unique_field: 开启完整性校验时使用的证券唯一字段，要求请求按稳定字段排序
+    :type unique_field: str or None
     :return: 合并后的数据
     :rtype: pandas.DataFrame
     """
-    # 复制参数以避免修改原始参数
     params = base_params.copy()
-    # 获取第一页数据，用于确定分页信息
-    r = _get_page(url, params)
-    data_json = r.json()
-    # 计算分页信息
-    per_page_num = len(data_json["data"]["diff"])
-    total_page = math.ceil(data_json["data"]["total"] / per_page_num)
-    # 存储所有页面数据
-    temp_list = []
-    # 添加第一页数据
-    temp_list.append(pd.DataFrame(data_json["data"]["diff"]))
-    # 获取进度条
+    seen = set()
+
+    def read_page(page: int, expected_total: int | None = None):
+        payload = _get_page(url, params).json()
+        if unique_field is None:
+            return payload["data"]
+        data = payload.get("data") if isinstance(payload, dict) else None
+        if not isinstance(data, dict) or not isinstance(data.get("total"), int):
+            raise DataParsingError(f"东方财富行情第 {page} 页缺少有效的数据或总数")
+        total = data["total"]
+        if expected_total is not None and total != expected_total:
+            raise DataParsingError(f"东方财富行情总数在第 {page} 页发生变化，请重试")
+        rows = data.get("diff")
+        if page == 1 and total == 0 and (rows is None or rows == []):
+            return {"total": 0, "diff": []}
+        if total <= 0 or not isinstance(rows, list) or not rows:
+            raise DataParsingError(f"东方财富行情第 {page} 页无有效记录，无法完成分页")
+        for row in rows:
+            code = row.get(unique_field) if isinstance(row, dict) else None
+            if not isinstance(code, str) or not code.strip():
+                raise DataParsingError(f"东方财富行情第 {page} 页缺少有效的证券代码")
+            if code in seen:
+                raise DataParsingError(
+                    f"东方财富行情第 {page} 页出现重复证券代码，请重试"
+                )
+            seen.add(code)
+        return data
+
+    data = read_page(1)
+    total = data["total"]
+    if unique_field is not None and total == 0:
+        return pd.DataFrame(columns=["index", *params["fields"].split(",")])
+    per_page_num = len(data["diff"])
+    total_page = math.ceil(total / per_page_num)
+    temp_list = [pd.DataFrame(data["diff"])]
     tqdm = get_tqdm()
-    # 获取剩余页面数据
     for page in tqdm(range(2, total_page + 1), leave=False):
         params.update({"pn": page})
         # 添加随机延迟，避免请求过于频繁
         time.sleep(random.uniform(0.5, 1.5))
-        r = _get_page(url, params)
-        data_json = r.json()
-        inner_temp_df = pd.DataFrame(data_json["data"]["diff"])
-        temp_list.append(inner_temp_df)
-    # 合并所有数据
+        data = read_page(page, total)
+        temp_list.append(pd.DataFrame(data["diff"]))
+    if unique_field is not None and len(seen) != total:
+        raise DataParsingError(
+            f"东方财富行情预计 {total} 条，实际收到 {len(seen)} 条，无法完成分页"
+        )
     temp_df = pd.concat(temp_list, ignore_index=True)
     temp_df["f3"] = pd.to_numeric(temp_df["f3"], errors="coerce")
     temp_df = temp_df.sort_values(by=["f3"], ascending=False, ignore_index=True)
