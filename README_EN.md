@@ -85,6 +85,8 @@ CSV download URL returned by `get_data` for the complete table. See the
 [MCP guide](https://akshare.akfamily.xyz/mcp.html) (中文) for HTTP mode, proxies,
 access tokens and LAN access.
 
+For cross-asset workflows that also track on-chain liquidity, [DeFiLlama TVL and Stablecoins MCP](https://mcpstamp.com/free-servers/defillama-tvl-stablecoins-mcp/) offers free zero-key protocol TVL and stablecoin supply queries.
+
 ## Installation
 
 ### uv (Recommended)
