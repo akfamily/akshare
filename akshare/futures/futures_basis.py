@@ -134,7 +134,9 @@ def futures_spot_price(date: str = "20240430", symbols: str = "") -> pd.DataFram
             # 内容解析错误不应当作网络连接错误重试。
             records = _check_information(tables[1], date)
             records.index = records["symbol"]
-            var_list_in_market = [symbol for symbol in symbols if symbol in records.index]
+            var_list_in_market = [
+                symbol for symbol in symbols if symbol in records.index
+            ]
             return records.loc[var_list_in_market, :].reset_index(drop=True)
         mismatched_date = page_date
         if attempt + 1 < max_attempts:

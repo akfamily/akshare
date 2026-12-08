@@ -8,9 +8,7 @@ from akshare.futures import futures_basis
 def _page(date):
     return [
         pd.DataFrame([["", ""], ["", f"生意社 100ppi {date} 现期表"]]),
-        pd.DataFrame(
-            [["铜", "100303.33", "2612", "100000", "", "2701", "100500", ""]]
-        ),
+        pd.DataFrame([["铜", "100303.33", "2612", "100000", "", "2701", "100500", ""]]),
     ]
 
 
