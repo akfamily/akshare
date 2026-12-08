@@ -270,7 +270,9 @@ def stock_dzjy_detail_em(symbol: str = "601318") -> pd.DataFrame:
         code = payload.get("code")
         if page == 1 and code == 9201:
             # 数据中心的 9201 表示查询条件下确实没有数据。
-            raise InvalidParameterError(f"东方财富没有 {symbol} 的大宗交易记录")
+            raise InvalidParameterError(
+                f"东方财富没有 {symbol} 的大宗交易记录，请检查证券代码；北交所的证券暂未提供"
+            )
         if payload.get("success") is not True:
             raise APIError(
                 f"{info}查询失败（代码：{code}，上游提示：{payload.get('message')}）",
@@ -285,7 +287,9 @@ def stock_dzjy_detail_em(symbol: str = "601318") -> pd.DataFrame:
             raise APIError(f"{info}缺少有效分页信息", status_code=status) from exc
         rows = result.get("data")
         if page == 1 and count == 0 and (rows is None or rows == []):
-            raise InvalidParameterError(f"东方财富没有 {symbol} 的大宗交易记录")
+            raise InvalidParameterError(
+                f"东方财富没有 {symbol} 的大宗交易记录，请检查证券代码；北交所的证券暂未提供"
+            )
         if pages <= 0 or count <= 0 or not isinstance(rows, list) or not rows:
             raise APIError(f"{info}没有有效记录，无法完成分页", status_code=status)
         return rows, pages, count
