@@ -8,7 +8,7 @@ https://data.eastmoney.com/dzjy/
 
 import pandas as pd
 
-from akshare.exceptions import InvalidParameterError
+from akshare.exceptions import APIError, InvalidParameterError
 from akshare.utils import http
 
 
@@ -253,19 +253,62 @@ def stock_dzjy_detail_em(symbol: str = "601318") -> pd.DataFrame:
         "client": "WEB",
         "filter": f'(SECURITY_CODE="{symbol}")',
     }
-    r = http.get(url, params=params)
-    data_json = r.json()
-    result = data_json.get("result")
-    if not result or not result.get("data"):
-        raise InvalidParameterError(
-            f"东方财富没有 {symbol} 的大宗交易记录，请检查证券代码；北交所的证券暂未提供"
+
+    def fetch_page(page: int) -> tuple[list, int, int]:
+        params["pageNumber"] = str(page)
+        response = http.get(url, params=params)
+        info = f"东方财富 {symbol} 大宗交易第 {page} 页"
+        status = response.status_code
+        if not 200 <= status < 300:
+            raise APIError(f"{info}请求失败", status_code=status)
+        try:
+            payload = response.json()
+        except ValueError as exc:
+            raise APIError(f"{info}返回的不是有效 JSON", status_code=status) from exc
+        if not isinstance(payload, dict):
+            raise APIError(f"{info}返回格式无效", status_code=status)
+        code = payload.get("code")
+        if page == 1 and code == 9201:
+            # 数据中心的 9201 表示查询条件下确实没有数据。
+            raise InvalidParameterError(
+                f"东方财富没有 {symbol} 的大宗交易记录，请检查证券代码；北交所的证券暂未提供"
+            )
+        if payload.get("success") is not True:
+            raise APIError(
+                f"{info}查询失败（代码：{code}，上游提示：{payload.get('message')}）",
+                status_code=status,
+            )
+        result = payload.get("result")
+        if not isinstance(result, dict):
+            raise APIError(f"{info}缺少分页数据", status_code=status)
+        try:
+            pages, count = int(result["pages"]), int(result["count"])
+        except (KeyError, TypeError, ValueError, OverflowError) as exc:
+            raise APIError(f"{info}缺少有效分页信息", status_code=status) from exc
+        rows = result.get("data")
+        if page == 1 and count == 0 and (rows is None or rows == []):
+            raise InvalidParameterError(
+                f"东方财富没有 {symbol} 的大宗交易记录，请检查证券代码；北交所的证券暂未提供"
+            )
+        if pages <= 0 or count <= 0 or not isinstance(rows, list) or not rows:
+            raise APIError(f"{info}没有有效记录，无法完成分页", status_code=status)
+        return rows, pages, count
+
+    rows, total_pages, expected_count = fetch_page(1)
+    deals = list(rows)
+    for page in range(2, total_pages + 1):
+        rows, pages, count = fetch_page(page)
+        if pages != total_pages or count != expected_count:
+            raise APIError(
+                f"东方财富 {symbol} 大宗交易第 {page} 页的总数或总页数发生变化"
+            )
+        deals.extend(rows)
+    if len(deals) != expected_count:
+        raise APIError(
+            f"东方财富 {symbol} 大宗交易预计 {expected_count} 条，实际收到 {len(deals)} 条，"
+            "无法返回完整记录"
         )
-    big_df = pd.DataFrame(result["data"])
-    total_page = int(result["pages"])
-    for page in range(2, total_page + 1):
-        params.update({"pageNumber": str(page)})
-        temp_df = pd.DataFrame(http.get(url, params=params).json()["result"]["data"])
-        big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
+    big_df = pd.DataFrame(deals)
     big_df = big_df.rename(
         columns={
             "TRADE_DATE": "交易日期",

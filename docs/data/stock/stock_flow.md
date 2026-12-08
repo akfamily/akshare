@@ -3393,7 +3393,7 @@ print(stock_dzjy_mrmx_df)
 
 描述：东方财富网-数据中心-大宗交易-个股大宗交易明细
 
-限量：单次返回指定证券的全部大宗交易记录；北交所的证券暂未提供数据，没有记录时抛出 InvalidParameterError
+限量：单次返回指定证券的全部大宗交易记录；北交所的证券暂未提供数据，没有记录时抛出 InvalidParameterError；上游报错或分页不完整时抛出 APIError，不返回部分成交记录
 
 输入参数
 
