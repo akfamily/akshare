@@ -33,9 +33,8 @@ def stock_zh_ah_spot_em() -> pd.DataFrame:
         "dect": "1",
         "wbp2u": "|0|0|0|web",
     }
+    # fetch_paginated_data 返回的 index 已是从 1 开始的序号
     temp_df = fetch_paginated_data(url, params, unique_field="f12")
-    temp_df = temp_df.reset_index()
-    temp_df["index"] = temp_df["index"].astype(int) + 1
     temp_df = temp_df.rename(
         columns={
             "index": "序号",

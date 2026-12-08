@@ -8,6 +8,17 @@ tocdepth: 2
 
 ## 1.20.x
 
+(v1-20-75)=
+### 1.20.75 fix: futures_spot_price returns nothing since lithium hydroxide was listed, reject incomplete pagination
+
+1. 修复 futures_spot_price 与 futures_spot_price_daily 对 2026 年 11 月 26 日及以后的日期返回空表的问题：广州期货交易所当日上市氢氧化锂（代码 LI），生意社的现货基差页面多出一行“氢氧化锂”，品种对照表里没有它，整张表因此取不到，并被报成“连接失败”重试 5 次（#7523）。现在对照表已登记氢氧化锂，返回结果中多出 LI 一行
+2. 今后生意社再新增品种而对照表尚未登记时，futures_spot_price 只跳过那一行并给出警告，其余品种照常返回；页面内容解析出错时直接抛出原始错误，不再当作连接失败重试后返回空表
+3. 广州期货交易所的品种列表补上铂（PT）、钯（PD）、氢氧化锂（LI），此前只有工业硅、碳酸锂、多晶硅。受影响的接口：futures_receipt 现在返回铂、钯的注册仓单；futures_rank_sum、futures_roll_yield 等按品种取数的接口可以传入这三个品种
+4. futures_receipt 请求的广期所品种当天没有仓单（如刚上市的氢氧化锂）时不再报 KeyError，只返回有仓单的品种
+5. stock_dzjy_detail_em：只有上游明确返回没有数据时才抛出 InvalidParameterError；HTTP 失败、上游报错、分页信息前后不一致或收到的条数与总数对不上时抛出 APIError，不再把上游故障说成“没有记录”，也不会返回残缺的记录（#7522，感谢 @chengzuopeng）
+6. stock_zh_ah_spot_em：原先按实时涨跌幅排序翻页，翻页途中排名变化会造成重复或漏行。改为按 H 股代码取数、取完再按涨跌幅排序，并校验代码不重复、总数不变；数据不完整时抛出 DataParsingError 而不是返回残缺的表，上游明确没有数据时返回带列名的空表（#7521，感谢 @chengzuopeng）
+7. stock_zh_ah_spot_em 的“序号”列原先从 2 开始，现在从 1 开始
+
 (v1-20-74)=
 ### 1.20.74 feat: add stock_dzjy_detail_em for the block trade history of one security
 

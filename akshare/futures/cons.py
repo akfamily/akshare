@@ -237,7 +237,7 @@ market_exchange_symbols = {
         "AD",  # 铸造铝合金期货
         "OP",  # 胶版印刷纸期货
     ],
-    "gfex": ["SI", "LC", "PS"],
+    "gfex": ["SI", "LC", "PS", "PT", "PD", "LI"],
 }
 
 contract_symbols = []

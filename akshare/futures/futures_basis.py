@@ -122,15 +122,6 @@ def futures_spot_price(date: str = "20240430", symbols: str = "") -> pd.DataFram
                 r = pandas_read_html_link(url, headers=headers)
                 string = r[0].loc[1, 1]
                 news = "".join(re.findall(r"[0-9]", string))
-                if news[3:11] == date.strftime("%Y%m%d"):
-                    records = _check_information(r[1], date)
-                    records.index = records["symbol"]
-                    var_list_in_market = [i for i in symbols if i in records.index]
-                    temp_df = records.loc[var_list_in_market, :]
-                    temp_df = temp_df.reset_index(drop=True)
-                    return temp_df
-                else:
-                    time.sleep(3)
             except Exception as e:
                 warnings.warn(
                     f"{date.strftime('%Y-%m-%d')}日生意社数据连接失败[错误信息:{e}]，第{str(i)}次尝试，最多5次"
@@ -141,6 +132,16 @@ def futures_spot_price(date: str = "20240430", symbols: str = "") -> pd.DataFram
                         f"{date.strftime('%Y-%m-%d')}日生意社数据连接失败, 如果当前交易日是 2018-09-12, 由于生意社源数据缺失, 无法访问, 否则为重复访问已超过5次，您的地址被网站墙了，请保存好返回数据，稍后从该日期起重试"
                     )
                     return pd.DataFrame()
+                continue
+            if news[3:11] == date.strftime("%Y%m%d"):
+                # 解析放在重试之外：页面内容的问题重试没有用，也不应报成“连接失败”
+                records = _check_information(r[1], date)
+                records.index = records["symbol"]
+                var_list_in_market = [i for i in symbols if i in records.index]
+                temp_df = records.loc[var_list_in_market, :]
+                temp_df = temp_df.reset_index(drop=True)
+                return temp_df
+            time.sleep(3)
 
 
 def _check_information(df_data, date):
@@ -195,7 +196,16 @@ def _check_information(df_data, date):
             # 某些天网站没有数据，比如 20180912，此时返回"暂无数据"，但并不是网站被墙了
             "暂无数据",
         ]:
-            symbol = chinese_to_english(news)
+            try:
+                symbol = chinese_to_english(news)
+            except ValueError:
+                # 生意社新增了品种而对照表尚未登记时，只跳过这一行；
+                # 原先整张表都会因此取不到（#7523）
+                warnings.warn(
+                    f"生意社的品种“{news}”尚未登记到 AKShare 的品种对照表，已跳过该品种，"
+                    "请升级 AKShare 或到 GitHub 反馈"
+                )
+                continue
             record = pd.DataFrame(df_data[df_data["symbol"] == string])
             record.loc[:, "symbol"] = symbol
             record["spot_price"] = record["spot_price"].astype(float)

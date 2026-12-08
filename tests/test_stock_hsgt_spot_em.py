@@ -97,3 +97,13 @@ def test_ah_rejects_short_nonempty_last_page(monkeypatch):
     )
     with pytest.raises(DataParsingError, match="预计 4 条，实际收到 3 条"):
         ak.stock_zh_ah_spot_em()
+
+
+def test_ah_sequence_starts_at_one(monkeypatch):
+    """序号从 1 开始：fetch_paginated_data 已经给出序号，接口里不应再加 1"""
+    _mock_pages(
+        monkeypatch,
+        _page(3, _quote("00003", -10), _quote("00002", 200)),
+        _page(3, _quote("00001", 50)),
+    )
+    assert ak.stock_zh_ah_spot_em()["序号"].tolist() == [1, 2, 3]

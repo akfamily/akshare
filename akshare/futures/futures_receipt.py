@@ -564,11 +564,9 @@ def get_gfex_receipt(
     )
     result_df = result_df[["var", "receipt", "receipt_chg", "date"]]
     result_df = result_df.set_index(keys=["var"])
-    if "LC" not in result_df.index:
-        vars_list.remove("LC")
-    if "PS" not in result_df.index:
-        vars_list.remove("PS")
-    result_df = result_df.loc[vars_list, :]
+    # 只取当天有仓单的品种：新上市的品种（如氢氧化锂）在出现第一张仓单之前不在表里。
+    # 不能用 vars_list.remove，默认参数是全局的品种列表，会被就地改掉
+    result_df = result_df.loc[[var for var in vars_list if var in result_df.index], :]
     result_df = result_df.reset_index()
     return result_df
 
