@@ -67,3 +67,29 @@ def test_general_index_reports_missing_period(monkeypatch):
             index_category="新综合指数", indicator="财富", period="0-3个月"
         )
     assert "0-3个月" in str(excinfo.value)
+
+
+def test_composite_index_uses_china_trading_dates(monkeypatch):
+    # 两个中债端点对同一指数返回了相同的毫秒时间戳和数值。
+    payload = {
+        "CFZS_00": {
+            "1010073600000": 99.9731,
+            "1010332800000": 100.0149,
+            "1796572800000": 265.1502,
+        }
+    }
+    calls = _serve(monkeypatch, payload)
+
+    composite = module.bond_composite_index_cbond()
+    general = module.bond_index_general_cbond(
+        index_category="综合指数", indicator="财富"
+    )
+
+    assert calls[0]["indexid"] == calls[1]["indexid"]
+    assert list(composite.columns) == ["date", "value"]
+    assert composite["date"].tolist() == [
+        datetime.date(2002, 1, 4),
+        datetime.date(2002, 1, 7),
+        datetime.date(2026, 12, 7),
+    ]
+    assert composite.equals(general)

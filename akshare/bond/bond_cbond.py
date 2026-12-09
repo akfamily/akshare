@@ -286,9 +286,13 @@ def bond_composite_index_cbond(
     )
     temp_df = temp_df.reset_index()
     temp_df.columns = ["date", "value"]
-    temp_df["date"] = pd.to_datetime(
-        temp_df["date"].astype(int), errors="coerce", unit="ms"
-    ).dt.date
+    temp_df["date"] = (
+        pd.to_datetime(
+            temp_df["date"].astype(int), errors="coerce", unit="ms", utc=True
+        )
+        .dt.tz_convert("Asia/Shanghai")
+        .dt.date
+    )
     temp_df["value"] = pd.to_numeric(temp_df["value"], errors="coerce")
     return temp_df
 
