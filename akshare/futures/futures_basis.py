@@ -110,38 +110,44 @@ def futures_spot_price(date: str = "20240430", symbols: str = "") -> pd.DataFram
         return pd.DataFrame()
     u1 = "https://www.100ppi.com/sf/"
     u2 = f"https://www.100ppi.com/sf/day-{date.strftime('%Y-%m-%d')}.html"
-    i = 1
-    while True:
-        for url in [u2, u1]:
-            try:
-                # url = u2
-                headers = {
-                    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,"
-                    "image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7"
-                }
-                r = pandas_read_html_link(url, headers=headers)
-                string = r[0].loc[1, 1]
-                news = "".join(re.findall(r"[0-9]", string))
-            except Exception as e:
-                warnings.warn(
-                    f"{date.strftime('%Y-%m-%d')}日生意社数据连接失败[错误信息:{e}]，第{str(i)}次尝试，最多5次"
-                )
-                i += 1
-                if i > 5:
-                    warnings.warn(
-                        f"{date.strftime('%Y-%m-%d')}日生意社数据连接失败, 如果当前交易日是 2018-09-12, 由于生意社源数据缺失, 无法访问, 否则为重复访问已超过5次，您的地址被网站墙了，请保存好返回数据，稍后从该日期起重试"
-                    )
-                    return pd.DataFrame()
-                continue
-            if news[3:11] == date.strftime("%Y%m%d"):
-                # 解析放在重试之外：页面内容的问题重试没有用，也不应报成“连接失败”
-                records = _check_information(r[1], date)
-                records.index = records["symbol"]
-                var_list_in_market = [i for i in symbols if i in records.index]
-                temp_df = records.loc[var_list_in_market, :]
-                temp_df = temp_df.reset_index(drop=True)
-                return temp_df
+    target_date = date.strftime("%Y%m%d")
+    urls = (u2, u1)
+    max_attempts = 5
+    mismatched_date = None
+    for attempt in range(max_attempts):
+        url = urls[attempt % len(urls)]
+        try:
+            headers = {
+                "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,"
+                "image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7"
+            }
+            tables = pandas_read_html_link(url, headers=headers)
+            news = "".join(re.findall(r"[0-9]", tables[0].loc[1, 1]))
+        except Exception as error:
+            warnings.warn(
+                f"{date:%Y-%m-%d}日生意社数据连接失败[错误信息:{error}]，"
+                f"第{attempt + 1}次尝试，最多{max_attempts}次"
+            )
+            continue
+        page_date = news[3:11]
+        if page_date == target_date:
+            # 内容解析错误不应当作网络连接错误重试。
+            records = _check_information(tables[1], date)
+            records.index = records["symbol"]
+            var_list_in_market = [
+                symbol for symbol in symbols if symbol in records.index
+            ]
+            return records.loc[var_list_in_market, :].reset_index(drop=True)
+        mismatched_date = page_date
+        if attempt + 1 < max_attempts:
             time.sleep(3)
+
+    if mismatched_date is not None:
+        warnings.warn(
+            f"生意社数据日期不匹配：请求{target_date}，"
+            f"页面日期为{mismatched_date or '未知'}，已停止重试"
+        )
+    return pd.DataFrame()
 
 
 def _check_information(df_data, date):
