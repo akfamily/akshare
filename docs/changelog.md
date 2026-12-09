@@ -8,6 +8,12 @@ tocdepth: 2
 
 ## 1.20.x
 
+(v1-20-76)=
+### 1.20.76 fix: bond_composite_index_cbond returned dates one day early, bound the retries of futures_spot_price
+
+1. **bond_composite_index_cbond 返回的日期此前比实际交易日早一天，现已更正，升级后几乎每一行的 date 都会后移一天。** 原因是把中债的毫秒时间戳按 UTC 取日期，而时间戳表示的是北京时间当天零点；现在先转成 Asia/Shanghai 再取日期，与同模块的其他接口一致。例如数值 265.1502 此前标为 2026-12-06（周日），实际是 2026-12-07；修复后与 bond_index_general_cbond 的全部 6235 行日期和数值逐行一致。value 列不变；已经把旧结果保存下来的用户，请把日期整体后移一天或重新获取（#7524，感谢 @chengzuopeng）
+2. futures_spot_price：生意社页面上的日期与请求的日期不一致时，原先每 3 秒重试一次且没有次数上限，接口可能一直不返回。现在每次读取都计入 5 次的上限，始终取不到请求日期的页面时给出警告并返回空表，不用其他日期的数据替代。实测生意社目前都会按请求的日期返回页面，这种情况暂时不会出现（#7525，感谢 @chengzuopeng）
+
 (v1-20-75)=
 ### 1.20.75 fix: futures_spot_price returns nothing since lithium hydroxide was listed, reject incomplete pagination
 
