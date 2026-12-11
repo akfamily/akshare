@@ -8,6 +8,13 @@ tocdepth: 2
 
 ## 1.20.x
 
+(v1-20-77)=
+### 1.20.77 fix: stock_ebs_lg failed after legulegu stopped returning the spread average
+
+1. 修复 stock_ebs_lg 报 `KeyError: "['股债利差均线'] not in index"` 的问题：乐咕乐股的接口自 2026 年 12 月起不再返回 peSpreadAverage 字段，均线改由网页前端计算。现在本库按同样的算法在本地计算“股债利差均线”：取当日往前 30 个月（2.5 年，网页对非会员固定的窗口）至当日的股债利差求算术平均，保留 6 位小数，不足 30 个月时用已有的数据求平均。与上游下线该字段前返回的值核对，文档样例中 2024 年 4 月的 5 个值完全一致（#7527，感谢 @JShell07）
+2. 窗口的起始日按“含边界”处理，与上游原先服务端的结果一致；乐咕乐股网页目前的图表不含边界日，在恰好有交易日落在边界的日期上，网页显示的均线与本接口相差约 1e-5，属正常
+3. 乐咕乐股页面上的中证 500、上证 50、沪深 300 非金融三个指数对匿名访问返回空数据，接口仍只提供沪深 300
+
 (v1-20-76)=
 ### 1.20.76 fix: bond_composite_index_cbond returned dates one day early, bound the retries of futures_spot_price
 
