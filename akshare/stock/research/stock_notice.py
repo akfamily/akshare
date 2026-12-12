@@ -1,7 +1,7 @@
 # -*- coding:utf-8 -*-
 # !/usr/bin/env python
 """
-Date: 2026/4/8 16:00
+Date: 2026/12/12 15:00
 Desc: 东方财富网-数据中心-公告大全-沪深 A 股公告
 https://data.eastmoney.com/notices/hsa/5.html
 """
@@ -88,23 +88,21 @@ def _stock_notice_report(
         data_json = r.json()
         temp_df = pd.DataFrame(data_json["data"]["list"])
 
+        # 每条公告恰好取一个代码、一个类型，与公告逐行对应；原先多代码的公告里没有
+        # A 股代码时不取，之后按位置横向拼接会让后面每条公告配上错位的代码，
+        # 某条公告缺少类型时又会整页丢弃
         temp_code_list = []
+        temp_column_list = []
         for item in data_json["data"]["list"]:
-            if len(item["codes"]) == 1:
-                temp_code_list.append(item["codes"][0])
-            else:
-                for code in item["codes"]:
-                    if code["ann_type"].startswith("A"):
-                        temp_code_list.append(code)
-                        break
-        temp_codes_df = pd.DataFrame(temp_code_list)
-
-        try:
-            temp_columns_df = pd.DataFrame(
-                [item["columns"][0] for item in data_json["data"]["list"]]
+            codes = item.get("codes") or [{}]
+            code = next(
+                (c for c in codes if str(c.get("ann_type", "")).startswith("A")),
+                codes[0],
             )
-        except Exception:
-            continue
+            temp_code_list.append(code)
+            temp_column_list.append((item.get("columns") or [{}])[0])
+        temp_codes_df = pd.DataFrame(temp_code_list)
+        temp_columns_df = pd.DataFrame(temp_column_list)
         del temp_df["codes"]
         del temp_df["columns"]
         temp_df = pd.concat(objs=[temp_df, temp_columns_df, temp_codes_df], axis=1)

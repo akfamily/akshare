@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 # -*- coding:utf-8 -*-
 """
-Date: 2024/4/3 16:08
+Date: 2026/12/12 15:00
 Desc: 金十数据-数据中心-主要机构-宏观经济
 https://datacenter.jin10.com/
 """
@@ -11,6 +11,7 @@ import time
 
 import pandas as pd
 
+from akshare.exceptions import APIError
 from akshare.utils import http
 
 
@@ -53,6 +54,12 @@ def fund_gold_etf_holding_js() -> pd.DataFrame:
             .date()
             .isoformat()
         )
+        if last_date_str >= (params["max_date"] or "9999-12-31"):
+            # 上游忽略了 max_date，再请求只会拿到同一页
+            raise APIError(
+                f"金十数据没有按 max_date={params['max_date']} 翻页，"
+                "为避免无限循环已停止"
+            )
         params.update({"max_date": f"{last_date_str}"})
     big_df.columns = [
         "日期",
@@ -118,6 +125,12 @@ def fund_silver_etf_holding_js() -> pd.DataFrame:
             .date()
             .isoformat()
         )
+        if last_date_str >= (params["max_date"] or "9999-12-31"):
+            # 上游忽略了 max_date，再请求只会拿到同一页
+            raise APIError(
+                f"金十数据没有按 max_date={params['max_date']} 翻页，"
+                "为避免无限循环已停止"
+            )
         params.update({"max_date": f"{last_date_str}"})
     big_df.columns = [
         "日期",

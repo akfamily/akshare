@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 # -*- coding:utf-8 -*-
 """
-Date: 2025/2/28 13:20
+Date: 2026/12/12 15:00
 Desc: 同花顺-板块-同花顺行业
 https://q.10jqka.com.cn/thshy/
 """
@@ -15,7 +15,7 @@ from bs4 import BeautifulSoup
 import py_mini_racer
 
 from akshare.datasets import get_ths_js
-from akshare.utils import jsonish
+from akshare.stock.board.stock_board_concept_ths import _parse_ths_year_line
 from akshare.utils import http
 from akshare.utils.tqdm import get_tqdm
 
@@ -155,13 +155,10 @@ def stock_board_industry_index_ths(
             "Cookie": f"v={v_code}",
         }
         r = http.get(url, headers=headers)
-        data_text = r.text
-
-        try:
-            jsonish.loads(data_text[data_text.find("{") : -1])
-        except Exception:
+        # 板块成立之前或尚未到来的年份，上游返回 404 且没有正文
+        if r.status_code == 404:
             continue
-        temp_df = jsonish.loads(data_text[data_text.find("{") : -1])
+        temp_df = _parse_ths_year_line(r, year)
         temp_df = pd.DataFrame(temp_df["data"].split(";"))
         temp_df = temp_df.iloc[:, 0].str.split(",", expand=True)
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)

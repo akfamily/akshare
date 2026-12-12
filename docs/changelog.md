@@ -8,6 +8,18 @@ tocdepth: 2
 
 ## 1.20.x
 
+(v1-20-78)=
+### 1.20.78 fix: stop returning partial or duplicated data when the upstream fails
+
+1. **stock_zh_ah_daily_tx 的结果不再有重复日期，升级后行数会变少。** 原先每年请求“当年至次年年底”两年的数据，相邻年份互相重叠，例如 start_year="2022"、end_year="2024" 时 984 行里有 246 行重复（2023 年整年出现两次），前复权还会带出开始年份之前的数据。现在逐个自然年请求，只保留开始年份至结束年份（均包含）的数据并按日期去重，同样的参数现在返回 738 行；start_year 与 end_year 相同时，原先报 KeyError，现在返回当年数据；上游没有返回该股票的数据节点时抛出 APIError，不再跳过
+2. stock_board_concept_summary_ths：同花顺对匿名访问只开放概念时间表的前 5 页（最近添加的 50 个概念），第 6 页起返回反爬脚本，换 v 值或等待都无效。原先遇到这种页面就静默停止，文档却写着“单次返回全部概念”；现在遇到第一个被拦截的页面即停止（不再请求后面被拦截的 34 页，实测约 2 秒返回），并给出警告说明只取到了多少个概念，文档的限量说明同步更正。stock_board_concept_name_ths 用到的内部函数同样提前停止，返回的概念数不变
+3. stock_board_concept_index_ths、stock_board_industry_index_ths：只把 HTTP 404（板块成立之前或尚未到来的年份）当作该年没有数据；其他无法解析的响应（如被反爬拦截）抛出 DataParsingError，不再跳过这一年、返回缺一整年的数据
+4. stock_zh_a_tick_tx：原先翻页时任何异常都被当作“已到最后一页”，中途网络出错会返回残缺的分笔数据。现在只有上游返回空内容才算取完，网络错误照常抛出，无法解析的页面抛出 DataParsingError；正常情况下的结果与原先逐行一致
+5. alternative_news_cctv：传入 20160203 当天原先返回 None，现在返回当天的文字稿；20160203 以前的日期央视网已无法获取文字稿（文章页只剩空壳或域名已停用），原先会逐篇请求几十秒后返回空表，现在直接抛出 InvalidParameterError。个别文章在上游已被删除时跳过并给出警告；目录里有文章却一篇都没取到时抛出 DataParsingError。文档的数据区间由 20160330 更正为 20160203
+6. stock_notice_report、stock_individual_notice_report：每条公告恰好取一个代码。原先多代码的公告里没有 A 股代码时不取代码，之后按位置拼接会让后面每条公告配上错位的代码；某条公告缺少公告类型时会丢弃整页（100 条）。实测近期数据中未出现这两种情况，结果与原先一致
+7. stock_sns_sseinfo：每页原先请求两次，现在只请求一次
+8. fund_gold_etf_holding_js、fund_silver_etf_holding_js：上游不按 max_date 翻页时抛出 APIError，不再无限循环
+
 (v1-20-77)=
 ### 1.20.77 fix: stock_ebs_lg failed after legulegu stopped returning the spread average
 

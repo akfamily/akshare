@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 # -*- coding:utf-8 -*-
 """
-Date: 2024/5/21 19:20
+Date: 2026/12/12 15:00
 Desc: 上证e互动-提问与回答
 https://sns.sseinfo.com/
 """
@@ -79,9 +79,6 @@ def stock_sns_sseinfo(symbol: str = "603119") -> pd.DataFrame:
         r = http.post(url, params=params)
         if len(r.text) < 300:
             break
-        else:
-            page += 1
-        r = http.post(url, params=params)
         soup = BeautifulSoup(r.text, features="lxml")
         content_list = [
             item.get_text().strip()
@@ -143,6 +140,7 @@ def stock_sns_sseinfo(symbol: str = "603119") -> pd.DataFrame:
             "用户名",
         ]
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
+        page += 1
     return big_df
 
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 # -*- coding:utf-8 -*-
 """
-Date: 2024/2/26 15:10
+Date: 2026/12/12 15:00
 Desc: 腾讯财经-A+H股数据，实时行情数据和历史行情数据（后复权）
 https://stockapp.finance.qq.com/mstats/#mod=list&id=hk_ah&module=HK&type=AH&sort=3&page=3&max=20
 """
@@ -17,6 +17,7 @@ from akshare.stock.cons import (
     hk_stock_headers,
     hk_stock_payload,
 )
+from akshare.exceptions import APIError
 from akshare.utils import jsonish
 from akshare.utils import http
 from akshare.utils.tqdm import get_tqdm
@@ -176,19 +177,19 @@ def stock_zh_ah_daily_tx(
     """
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
-    for year in tqdm(range(int(start_year), int(end_year)), leave=False):
-        # year = "2003"
+    start_year = int(start_year)
+    end_year = int(end_year)
+    # 逐个自然年请求；原先每次取“当年至次年年底”两年，相邻请求重叠，结果里有大量重复日期
+    for year in tqdm(range(start_year, end_year + 1), leave=False):
         hk_stock_payload_copy = hk_stock_payload.copy()
         hk_stock_payload_copy.update({"_var": f"kline_day{adjust}{year}"})
         if adjust == "":
             hk_stock_payload_copy.update(
-                {"param": f"hk{symbol},day,{year}-01-01,{int(year) + 1}-12-31,640,"}
+                {"param": f"hk{symbol},day,{year}-01-01,{year}-12-31,640,"}
             )
         else:
             hk_stock_payload_copy.update(
-                {
-                    "param": f"hk{symbol},day,{year}-01-01,{int(year) + 1}-12-31,640,{adjust}"
-                }
+                {"param": f"hk{symbol},day,{year}-01-01,{year}-12-31,640,{adjust}"}
             )
         hk_stock_payload_copy.update({"r": str(random.random())})
         if adjust == "":
@@ -215,13 +216,18 @@ def stock_zh_ah_daily_tx(
                 headers=hk_stock_headers,
             )
         data_json = jsonish.loads(r.text[r.text.find("{") : r.text.rfind("}") + 1])
-        try:
-            if adjust == "":
-                temp_df = pd.DataFrame(data_json["data"][f"hk{symbol}"]["day"])
-            else:
-                temp_df = pd.DataFrame(data_json["data"][f"hk{symbol}"][f"{adjust}day"])
-        except Exception:
+        data = data_json.get("data")
+        node = data.get(f"hk{symbol}") if isinstance(data, dict) else None
+        if not isinstance(node, dict):
+            raise APIError(
+                f"腾讯财经没有返回 {symbol} {year} 年的行情（code={data_json.get('code')}，"
+                f"msg={data_json.get('msg')!r}），请检查股票代码"
+            )
+        # 上市之前的年份没有 day/qfqday 字段，属正常情况
+        rows = node.get("day" if adjust == "" else f"{adjust}day")
+        if not rows:
             continue
+        temp_df = pd.DataFrame(rows)
         if adjust != "" and not temp_df.empty:
             temp_df.columns = [
                 "日期",
@@ -250,7 +256,17 @@ def stock_zh_ah_daily_tx(
                 temp_df.columns = ["日期", "开盘", "收盘", "最高", "最低", "成交量"]
             temp_df = temp_df[["日期", "开盘", "收盘", "最高", "最低", "成交量"]]
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
+    columns = ["日期", "开盘", "收盘", "最高", "最低", "成交量"]
+    if big_df.empty:
+        return pd.DataFrame(columns=columns)
     big_df["日期"] = pd.to_datetime(big_df["日期"], errors="coerce").dt.date
+    # 前复权接口按“截至年底的最近 640 根”返回，可能带出开始年份之前的数据
+    in_range = big_df["日期"].map(lambda d: start_year <= d.year <= end_year)
+    big_df = (
+        big_df[in_range]
+        .drop_duplicates(subset="日期", keep="first")
+        .sort_values("日期", ignore_index=True)
+    )
     big_df["开盘"] = pd.to_numeric(big_df["开盘"], errors="coerce")
     big_df["收盘"] = pd.to_numeric(big_df["收盘"], errors="coerce")
     big_df["最高"] = pd.to_numeric(big_df["最高"], errors="coerce")
