@@ -35,7 +35,7 @@ BASELINE = Path(__file__).resolve().parent / "naming_baseline.json"
 
 # 数据源与交易所标记，应放在接口名末尾
 SOURCES = frozenset(
-    "em sina ths xq cninfo jsl tx lg baidu js sw futu cls eniu csindex cni".split()
+    "em sina ths xq cninfo chinaclear jsl tx lg baidu js sw futu cls eniu csindex cni".split()
 )
 EXCHANGES = frozenset("sse szse bse dce czce shfe cffex gfex ine sge sgx hkex".split())
 

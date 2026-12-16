@@ -8,6 +8,13 @@ tocdepth: 2
 
 ## 1.20.x
 
+(v1-20-81)=
+### 1.20.81 feat: add stock_gpzy_pledge_ratio_chinaclear
+
+1. 新增 stock_gpzy_pledge_ratio_chinaclear 接口，直接取中国结算（中登）每周公布的股票质押比例，覆盖全部 A 股，含质押笔数、无限售与有限售股份质押数量、A 股总股本和质押比例。数据自 2018-03-09 起，每个自然周只公布最后一个交易日的数据；date 为空时自动取最近一个有数据的日期，传入的日期没有数据（如周中）时抛出 InvalidParameterError 并说明原因
+2. 数据源为 biz.chinaclear.cn 导出的 Excel，与网页翻页逐条读取相比只需一次请求；导出接口只认 2026.12.11 这种点分格式，写成 20261211 会返回只有表头的空模板，接口内部完成转换
+3. 接口名按命名规范以数据源 chinaclear 结尾，不沿用此前建议的 _cninfo 后缀：本库的 _cninfo 专指巨潮资讯，中登的数据来自 chinaclear.cn，混用会误导使用者（#7528）
+
 (v1-20-80)=
 ### 1.20.80 fix: fund_reits returns all REITs, futures_roll_yield honours the given contracts
 

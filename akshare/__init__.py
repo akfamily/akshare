@@ -254,6 +254,9 @@ from akshare.stock.holder.stock_gdfx_em import (
 )
 from akshare.stock.holder.stock_gdhs import stock_zh_a_gdhs, stock_zh_a_gdhs_detail_em
 from akshare.stock.holder.stock_gdzjc_em import stock_ggcg_em
+from akshare.stock.holder.stock_gpzy_chinaclear import (
+    stock_gpzy_pledge_ratio_chinaclear,
+)
 from akshare.stock.holder.stock_gpzy_em import (
     stock_gpzy_distribute_statistics_bank_em,
     stock_gpzy_distribute_statistics_company_em,
@@ -2023,6 +2026,7 @@ __all__ = [
     "stock_gpzy_distribute_statistics_company_em",
     "stock_gpzy_individual_pledge_ratio_detail_em",
     "stock_gpzy_industry_data_em",
+    "stock_gpzy_pledge_ratio_chinaclear",
     "stock_gpzy_pledge_ratio_detail_em",
     "stock_gpzy_pledge_ratio_em",
     "stock_gpzy_profile_em",
