@@ -7,7 +7,10 @@ Desc: 中登股票质押比例的离线测试
 不联网：构造与中登导出文件同结构的 Excel，检验解析、日期转换与参数校验。
 """
 
+import json
+from collections.abc import Callable
 from io import BytesIO
+from types import SimpleNamespace
 
 import pandas as pd
 import pytest
@@ -102,3 +105,60 @@ def test_to_value_date_rejects_bad_format(date):
 def test_to_value_date_rejects_dates_before_first_release():
     with pytest.raises(InvalidParameterError):
         module._to_value_date("20180308")
+
+
+def _post_returning(found_dates: list) -> Callable:
+    """
+    构造查询接口的伪响应：只有 found_dates 中的日期返回 0000
+    :param found_dates: 有数据的点分日期
+    :type found_dates: list
+    :return: 伪 http.post
+    :rtype: callable
+    """
+
+    def fake_post(url, data=None, headers=None, **kwargs):
+        query_date = json.loads(data)["queryDate"]
+        code = "0000" if query_date in found_dates else "1111"
+        return SimpleNamespace(ok=True, json=lambda: {"rtnCode": code})
+
+    return fake_post
+
+
+def test_interface_returns_rows_for_a_date_with_data(monkeypatch):
+    monkeypatch.setattr(module.http, "post", _post_returning(["2026.12.11"]))
+    monkeypatch.setattr(
+        module.http,
+        "get",
+        lambda url, params=None, headers=None, **kwargs: SimpleNamespace(
+            ok=True, content=_build_export()
+        ),
+    )
+    df = module.stock_gpzy_pledge_ratio_chinaclear(date="20261211")
+    assert len(df) == len(ROWS)
+    assert df["股票代码"].tolist() == ["000001", "600519"]
+
+
+def test_interface_rejects_date_without_data(monkeypatch):
+    monkeypatch.setattr(module.http, "post", _post_returning(["2026.12.11"]))
+    with pytest.raises(InvalidParameterError):
+        module.stock_gpzy_pledge_ratio_chinaclear(date="20261210")
+
+
+def test_interface_without_date_uses_latest_available_day(monkeypatch):
+    class _FixedDate:
+        @staticmethod
+        def today():
+            return pd.Timestamp("2026-12-16").date()
+
+    monkeypatch.setattr(module, "date_cls", _FixedDate)
+    monkeypatch.setattr(module.http, "post", _post_returning(["2026.12.11"]))
+    monkeypatch.setattr(
+        module.http,
+        "get",
+        lambda url, params=None, headers=None, **kwargs: SimpleNamespace(
+            ok=True, content=_build_export()
+        ),
+    )
+    df = module.stock_gpzy_pledge_ratio_chinaclear()
+    assert len(df) == len(ROWS)
+    assert df["统计日期"].tolist() == [pd.Timestamp("2026-12-11").date()] * 2
