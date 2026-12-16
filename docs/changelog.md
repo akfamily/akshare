@@ -8,6 +8,13 @@ tocdepth: 2
 
 ## 1.20.x
 
+(v1-20-80)=
+### 1.20.80 fix: fund_reits returns all REITs, futures_roll_yield honours the given contracts
+
+1. fund_reits_spot_em 改为逐页获取：东方财富的 REITs 列表已增至 103 只，而此前的请求写死 pz=100，只返回第一页的 100 只，少 3 只。现在返回全部 REITs，序号连续（#7516，感谢 @adityajai119）
+2. 同一问题的另一处：内部的代码与市场对照表此前也只取第一页，对不在第一页的代码调用 fund_reits_hist_em、fund_reits_hist_min_em 时会在查找市场标识处抛出 KeyError，现在这些代码都能取到历史行情
+3. futures_roll_yield 同时指定 symbol1 和 symbol2 时，原先这两个合约会被持仓量最大的两个合约覆盖，例如 symbol1="RB2705"、symbol2="RB2710" 实际返回的是 RB2703 与 RB2705 之间的展期收益率。现在只要两个合约都给出就按它们计算，文档所述的“通过 symbol1 和 symbol2 自定义某两个合约”与实际行为一致；不指定这两个参数时仍取持仓量最大的两个合约（#7515，感谢 @adityajai119）
+
 (v1-20-79)=
 ### 1.20.79 docs: note that 99qh stopped updating the apple and PTA inventory
 
