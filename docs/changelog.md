@@ -8,6 +8,12 @@ tocdepth: 2
 
 ## 1.20.x
 
+(v1-20-79)=
+### 1.20.79 docs: note that 99qh stopped updating the apple and PTA inventory
+
+1. 文档说明 futures_inventory_99 的苹果、PTA 两个品种上游已停更：99 期货网的行情页照常运行，但苹果的库存记录停在 2026-05-29（1977 条）、PTA 停在 2025-11-19，接口返回的就是上游现有的全部记录。已核对 99 期货网页自身服务端渲染的数据与本接口逐条一致，带 startDate="2026-06-01" 请求上游同样返回 0 条；同期豆一、棕榈油等品种都能取到最新交易日，东财的 futures_inventory_em 苹果数据也停在同一天且库存全为 0，郑商所仓单日报里查不到苹果，属上游不再维护该品种数据，不是本接口的解析或分页问题
+2. 仅为文档说明，接口代码与返回结果均未改动，避免加上运行时告警后在 `-W error`、批量调用等场景下反而打断用户
+
 (v1-20-78)=
 ### 1.20.78 fix: stop returning partial or duplicated data when the upstream fails
 
