@@ -309,7 +309,10 @@ def test_get_roll_yield_bar_reraises_dce_block(monkeypatch):
     def blocked(*args, **kwargs):
         raise http.DceBlockedError("blocked", status_code=412)
 
-    monkeypatch.setattr(futures_roll_yield, "futures_roll_yield", blocked)
+    # type_method="date" 分支直接调用库内函数，打桩公开函数拦不住，
+    # 原先因此会真的去请求大商所：被拒时抛出 DceBlockedError 才偶然通过，
+    # 大商所正常返回时反而失败，CI 上时过时不过
+    monkeypatch.setattr(futures_roll_yield, "_futures_roll_yield", blocked)
     with pytest.raises(http.DceBlockedError):
         futures_roll_yield.futures_roll_yield_bar(
             type_method="date", symbol="M", start_date="20261103", end_date="20261104"
