@@ -8,6 +8,14 @@ tocdepth: 2
 
 ## 1.20.x
 
+(v1-20-82)=
+### 1.20.82 feat: add 25 Eastmoney overseas macro interfaces
+
+1. 新增 21 个美国宏观接口，数据来自东方财富经济数据一览的 `RPT_ECONOMICVALUE_USA` 报表：`macro_usa_ism_pmi_em`、`macro_usa_ism_services_pmi_em`、`macro_usa_non_farm_em`、`macro_usa_unemployment_rate_em`、`macro_usa_gdp_mom_em`、`macro_usa_cpi_mom_em`、`macro_usa_core_cpi_mom_em`、`macro_usa_core_cpi_yoy_em`、`macro_usa_ppi_mom_em`、`macro_usa_core_ppi_mom_em`、`macro_usa_core_ppi_yoy_em`、`macro_usa_retail_sales_mom_em`、`macro_usa_retail_sales_ex_auto_mom_em`、`macro_usa_housing_starts_em`、`macro_usa_existing_home_sales_em`、`macro_usa_durable_goods_orders_mom_em`、`macro_usa_trade_balance_em`、`macro_usa_michigan_consumer_sentiment_em`、`macro_usa_cb_consumer_confidence_em`、`macro_usa_fed_funds_target_upper_em`、`macro_usa_fed_funds_target_lower_em`。1.20.62 移除停更的金十美国宏观接口后，美国宏观只剩 3 个接口，这一批补上非农、失业率、CPI、PPI、ISM、GDP、零售、房地产和联邦基金利率目标等常用指标
+2. 新增欧元区模块 `akshare/macro/macro_euro.py` 与 4 个接口：`macro_euro_core_hicp_mom_em`、`macro_euro_gdp_yoy_em`、`macro_euro_ecb_rate_em`、`macro_euro_trade_balance_em`。上游欧盟 27 国与已停更的欧盟 28 国贸易帐共用同一个指标编号，`macro_euro_trade_balance_em` 按指标名称只取 27 国口径
+3. 新接口统一返回“时间、前值、现值、发布日期”四列，时间取上游的中文报告期（如“2026年10月”“2026第2季度”），按报告期升序排列；上游最新一行的“待公布”占位（现值为空）照常保留，与现有的 `macro_usa_cpi_yoy` 一致
+4. 公共取数函数放在内部的 `akshare/macro/_em_economic.py`，文档写入 `docs/data/macro/macro_usa.md` 与 `docs/data/macro/macro_other.md` 新增的“欧元区宏观”一节
+
 (v1-20-81)=
 ### 1.20.81 feat: add stock_gpzy_pledge_ratio_chinaclear
 

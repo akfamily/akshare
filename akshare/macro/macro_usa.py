@@ -10,6 +10,7 @@ import time
 
 import pandas as pd
 
+from akshare.macro._em_economic import fetch_em_economic_value
 from akshare.utils import http
 
 
@@ -137,94 +138,311 @@ def macro_usa_crude_production() -> pd.DataFrame:
     return big_df
 
 
+# 东方财富经济数据一览-美国宏观指标的函数清单，供测试核对
+_USA_INDICATORS = (
+    "macro_usa_ism_pmi_em",
+    "macro_usa_ism_services_pmi_em",
+    "macro_usa_non_farm_em",
+    "macro_usa_trade_balance_em",
+    "macro_usa_unemployment_rate_em",
+    "macro_usa_ppi_mom_em",
+    "macro_usa_core_ppi_mom_em",
+    "macro_usa_core_ppi_yoy_em",
+    "macro_usa_retail_sales_ex_auto_mom_em",
+    "macro_usa_retail_sales_mom_em",
+    "macro_usa_cpi_mom_em",
+    "macro_usa_core_cpi_mom_em",
+    "macro_usa_core_cpi_yoy_em",
+    "macro_usa_housing_starts_em",
+    "macro_usa_michigan_consumer_sentiment_em",
+    "macro_usa_existing_home_sales_em",
+    "macro_usa_durable_goods_orders_mom_em",
+    "macro_usa_cb_consumer_confidence_em",
+    "macro_usa_gdp_mom_em",
+    "macro_usa_fed_funds_target_upper_em",
+    "macro_usa_fed_funds_target_lower_em",
+)
+
+
+# 东方财富-经济数据一览-美国-ISM 制造业 PMI（季调）
+def macro_usa_ism_pmi_em() -> pd.DataFrame:
+    """
+    东方财富-经济数据一览-美国-ISM 制造业 PMI（季调），数据区间从 2008 年至今
+    https://data.eastmoney.com/cjsj/foreign_0_0.html
+    :return: 时间、前值、现值、发布日期
+    :rtype: pandas.DataFrame
+    """
+    return fetch_em_economic_value("RPT_ECONOMICVALUE_USA", "EMG00002790")
+
+
+# 东方财富-经济数据一览-美国-ISM 服务业 PMI（季调）
+def macro_usa_ism_services_pmi_em() -> pd.DataFrame:
+    """
+    东方财富-经济数据一览-美国-ISM 服务业 PMI（季调），数据区间从 2008 年至今
+    https://data.eastmoney.com/cjsj/foreign_0_1.html
+    :return: 时间、前值、现值、发布日期
+    :rtype: pandas.DataFrame
+    """
+    return fetch_em_economic_value("RPT_ECONOMICVALUE_USA", "EMG00002791")
+
+
+# 东方财富-经济数据一览-美国-新增非农就业人数（季调）
+def macro_usa_non_farm_em() -> pd.DataFrame:
+    """
+    东方财富-经济数据一览-美国-新增非农就业人数（季调），数据区间从 2008 年至今
+    https://data.eastmoney.com/cjsj/foreign_0_2.html
+    :return: 时间、前值、现值、发布日期
+    :rtype: pandas.DataFrame
+    """
+    return fetch_em_economic_value("RPT_ECONOMICVALUE_USA", "EMG00152118")
+
+
+# 东方财富-经济数据一览-美国-贸易差额（季调）
+def macro_usa_trade_balance_em() -> pd.DataFrame:
+    """
+    东方财富-经济数据一览-美国-贸易差额（季调），数据区间从 2008 年至今
+    https://data.eastmoney.com/cjsj/foreign_0_3.html
+    :return: 时间、前值、现值、发布日期
+    :rtype: pandas.DataFrame
+    """
+    return fetch_em_economic_value("RPT_ECONOMICVALUE_USA", "EMG00000700")
+
+
+# 东方财富-经济数据一览-美国-失业率（季调）
+def macro_usa_unemployment_rate_em() -> pd.DataFrame:
+    """
+    东方财富-经济数据一览-美国-失业率（季调），数据区间从 2008 年至今
+    https://data.eastmoney.com/cjsj/foreign_0_4.html
+    :return: 时间、前值、现值、发布日期
+    :rtype: pandas.DataFrame
+    """
+    return fetch_em_economic_value("RPT_ECONOMICVALUE_USA", "EMG00001039")
+
+
+# 东方财富-经济数据一览-美国-PPI 环比（季调）
+def macro_usa_ppi_mom_em() -> pd.DataFrame:
+    """
+    东方财富-经济数据一览-美国-PPI 环比（季调），数据区间从 2008 年至今
+    https://data.eastmoney.com/cjsj/foreign_0_6.html
+    :return: 时间、前值、现值、发布日期
+    :rtype: pandas.DataFrame
+    """
+    return fetch_em_economic_value("RPT_ECONOMICVALUE_USA", "EMG00177897")
+
+
+# 东方财富-经济数据一览-美国-核心 PPI 环比（季调）
+def macro_usa_core_ppi_mom_em() -> pd.DataFrame:
+    """
+    东方财富-经济数据一览-美国-核心 PPI 环比（季调），数据区间从 2008 年至今
+    https://data.eastmoney.com/cjsj/foreign_0_7.html
+    :return: 时间、前值、现值、发布日期
+    :rtype: pandas.DataFrame
+    """
+    return fetch_em_economic_value("RPT_ECONOMICVALUE_USA", "EMG00177909")
+
+
+# 东方财富-经济数据一览-美国-核心 PPI 同比（非季调）
+def macro_usa_core_ppi_yoy_em() -> pd.DataFrame:
+    """
+    东方财富-经济数据一览-美国-核心 PPI 同比（非季调），数据区间从 2008 年至今
+    https://data.eastmoney.com/cjsj/foreign_0_8.html
+    :return: 时间、前值、现值、发布日期
+    :rtype: pandas.DataFrame
+    """
+    return fetch_em_economic_value("RPT_ECONOMICVALUE_USA", "EMG00177799")
+
+
+# 东方财富-经济数据一览-美国-核心零售销售环比（季调）
+def macro_usa_retail_sales_ex_auto_mom_em() -> pd.DataFrame:
+    """
+    东方财富-经济数据一览-美国-核心零售销售环比（季调），数据区间从 2008 年至今
+    https://data.eastmoney.com/cjsj/foreign_0_9.html
+    :return: 时间、前值、现值、发布日期
+    :rtype: pandas.DataFrame
+    """
+    return fetch_em_economic_value("RPT_ECONOMICVALUE_USA", "EMG00003722")
+
+
+# 东方财富-经济数据一览-美国-零售销售环比（季调）
+def macro_usa_retail_sales_mom_em() -> pd.DataFrame:
+    """
+    东方财富-经济数据一览-美国-零售销售环比（季调），数据区间从 2008 年至今
+    https://data.eastmoney.com/cjsj/foreign_0_10.html
+    :return: 时间、前值、现值、发布日期
+    :rtype: pandas.DataFrame
+    """
+    return fetch_em_economic_value("RPT_ECONOMICVALUE_USA", "EMG00003721")
+
+
+# 东方财富-经济数据一览-美国-CPI 环比（季调）
+def macro_usa_cpi_mom_em() -> pd.DataFrame:
+    """
+    东方财富-经济数据一览-美国-CPI 环比（季调），数据区间从 2008 年至今
+    https://data.eastmoney.com/cjsj/foreign_0_11.html
+    :return: 时间、前值、现值、发布日期
+    :rtype: pandas.DataFrame
+    """
+    return fetch_em_economic_value("RPT_ECONOMICVALUE_USA", "EMG00000770")
+
+
+# 东方财富-经济数据一览-美国-核心 CPI 环比（季调）
+def macro_usa_core_cpi_mom_em() -> pd.DataFrame:
+    """
+    东方财富-经济数据一览-美国-核心 CPI 环比（季调），数据区间从 2008 年至今
+    https://data.eastmoney.com/cjsj/foreign_0_13.html
+    :return: 时间、前值、现值、发布日期
+    :rtype: pandas.DataFrame
+    """
+    return fetch_em_economic_value("RPT_ECONOMICVALUE_USA", "EMG00000771")
+
+
+# 东方财富-经济数据一览-美国-核心 CPI 同比（季调）
+def macro_usa_core_cpi_yoy_em() -> pd.DataFrame:
+    """
+    东方财富-经济数据一览-美国-核心 CPI 同比（季调），数据区间从 2008 年至今
+    https://data.eastmoney.com/cjsj/foreign_0_14.html
+    :return: 时间、前值、现值、发布日期
+    :rtype: pandas.DataFrame
+    """
+    return fetch_em_economic_value("RPT_ECONOMICVALUE_USA", "EMG00000746")
+
+
+# 东方财富-经济数据一览-美国-已开工的新建私人住宅（季调）
+def macro_usa_housing_starts_em() -> pd.DataFrame:
+    """
+    东方财富-经济数据一览-美国-已开工的新建私人住宅（季调），数据区间从 2008 年至今
+    https://data.eastmoney.com/cjsj/foreign_0_15.html
+    :return: 时间、前值、现值、发布日期
+    :rtype: pandas.DataFrame
+    """
+    return fetch_em_economic_value("RPT_ECONOMICVALUE_USA", "EMG00003224")
+
+
+# 东方财富-经济数据一览-美国-密歇根大学消费者信心指数初值
+def macro_usa_michigan_consumer_sentiment_em() -> pd.DataFrame:
+    """
+    东方财富-经济数据一览-美国-密歇根大学消费者信心指数初值，数据区间从 2008 年至今
+    https://data.eastmoney.com/cjsj/foreign_0_16.html
+    :return: 时间、前值、现值、发布日期
+    :rtype: pandas.DataFrame
+    """
+    return fetch_em_economic_value("RPT_ECONOMICVALUE_USA", "EMG00002846")
+
+
+# 东方财富-经济数据一览-美国-成屋销售（季调）
+def macro_usa_existing_home_sales_em() -> pd.DataFrame:
+    """
+    东方财富-经济数据一览-美国-成屋销售（季调），数据区间从 2008 年至今
+    https://data.eastmoney.com/cjsj/foreign_0_17.html
+    :return: 时间、前值、现值、发布日期
+    :rtype: pandas.DataFrame
+    """
+    return fetch_em_economic_value("RPT_ECONOMICVALUE_USA", "EMG00003078")
+
+
+# 东方财富-经济数据一览-美国-耐用品新增订单环比（季调）
+def macro_usa_durable_goods_orders_mom_em() -> pd.DataFrame:
+    """
+    东方财富-经济数据一览-美国-耐用品新增订单环比（季调），数据区间从 2008 年至今
+    https://data.eastmoney.com/cjsj/foreign_0_18.html
+    :return: 时间、前值、现值、发布日期
+    :rtype: pandas.DataFrame
+    """
+    return fetch_em_economic_value("RPT_ECONOMICVALUE_USA", "EMG00342254")
+
+
+# 东方财富-经济数据一览-美国-世界大型企业联合会消费者信心指数
+def macro_usa_cb_consumer_confidence_em() -> pd.DataFrame:
+    """
+    东方财富-经济数据一览-美国-世界大型企业联合会消费者信心指数，数据区间从 2008 年至今
+    https://data.eastmoney.com/cjsj/foreign_0_20.html
+    :return: 时间、前值、现值、发布日期
+    :rtype: pandas.DataFrame
+    """
+    return fetch_em_economic_value("RPT_ECONOMICVALUE_USA", "EMG00002847")
+
+
+# 东方财富-经济数据一览-美国-GDP 环比（2017 价，季调）
+def macro_usa_gdp_mom_em() -> pd.DataFrame:
+    """
+    东方财富-经济数据一览-美国-GDP 环比（2017 价，季调），数据区间从 2008 年至今
+    https://data.eastmoney.com/cjsj/foreign_0_21.html
+    :return: 时间、前值、现值、发布日期
+    :rtype: pandas.DataFrame
+    """
+    return fetch_em_economic_value("RPT_ECONOMICVALUE_USA", "EMG00159633")
+
+
+# 东方财富-经济数据一览-美国-联邦基金利率目标上限
+def macro_usa_fed_funds_target_upper_em() -> pd.DataFrame:
+    """
+    东方财富-经济数据一览-美国-联邦基金利率目标上限，数据区间从 2008 年至今
+    https://data.eastmoney.com/cjsj/foreign_0_22.html
+    :return: 时间、前值、现值、发布日期
+    :rtype: pandas.DataFrame
+    """
+    return fetch_em_economic_value("RPT_ECONOMICVALUE_USA", "EMG00342250")
+
+
+# 东方财富-经济数据一览-美国-联邦基金利率目标下限
+def macro_usa_fed_funds_target_lower_em() -> pd.DataFrame:
+    """
+    东方财富-经济数据一览-美国-联邦基金利率目标下限，数据区间从 2008 年至今（下限没有单独的网页，与上限同属一个报表）
+    https://data.eastmoney.com/cjsj/foreign_0_22.html
+    :return: 时间、前值、现值、发布日期
+    :rtype: pandas.DataFrame
+    """
+    return fetch_em_economic_value("RPT_ECONOMICVALUE_USA", "EMG00358536")
+
+
 if __name__ == "__main__":
-    # 东方财富-经济指标-美国-未决房屋销售月率
     macro_usa_pending_home_sales_em_df = macro_usa_pending_home_sales_em()
     print(macro_usa_pending_home_sales_em_df)
-
-    # 金十数据中心-经济指标-美国-经济状况-美国GDP
-
-    # 金十数据中心-经济指标-美国-物价水平-美国CPI月率报告
-
-    # 金十数据中心-经济指标-美国-物价水平-美国核心CPI月率报告
-
-    # 金十数据中心-经济指标-美国-物价水平-美国个人支出月率报告
-
-    # 金十数据中心-经济指标-美国-物价水平-美国零售销售月率报告
-
-    # 金十数据中心-经济指标-美国-物价水平-美国进口物价指数报告
-
-    # 金十数据中心-经济指标-美国-物价水平-美国出口价格指数报告
-
-    # 金十数据中心-经济指标-美国-劳动力市场-LMCI
-
-    # 金十数据中心-经济指标-美国-劳动力市场-失业率-美国失业率报告
-
-    # 金十数据中心-经济指标-美国-劳动力市场-失业率-美国挑战者企业裁员人数报告
-
-    # 金十数据中心-经济指标-美国-劳动力市场-就业人口-美国非农就业人数报告
-
-    # 金十数据中心-经济指标-美国-劳动力市场-就业人口-美国ADP就业人数报告
-
-    # 金十数据中心-经济指标-美国-劳动力市场-消费者收入与支出-美国核心PCE物价指数年率报告
-
-    # 金十数据中心-经济指标-美国-劳动力市场-消费者收入与支出-美国实际个人消费支出季率初值报告
-
-    # 金十数据中心-经济指标-美国-贸易状况-美国贸易帐报告
-
-    # 金十数据中心-经济指标-美国-贸易状况-美国经常帐报告
-
-    # 金十数据中心-经济指标-美国-产业指标-制造业-贝克休斯钻井报告
-
-    # 金十数据中心-经济指标-美国-产业指标-制造业-美国生产者物价指数(PPI)报告
-
-    # 金十数据中心-经济指标-美国-产业指标-制造业-美国核心生产者物价指数(PPI)报告
-
-    # 金十数据中心-经济指标-美国-产业指标-制造业-美国API原油库存报告
-
-    # 金十数据中心-经济指标-美国-产业指标-制造业-美国Markit制造业PMI初值报告
-
-    # 金十数据中心-经济指标-美国-产业指标-制造业-美国ISM制造业PMI报告
-
-    # 金十数据中心-经济指标-美国-产业指标-房地产-美国NAHB房产市场指数报告
-
-    # 金十数据中心-经济指标-美国-产业指标-房地产-美国新屋开工总数年化报告
-
-    # 金十数据中心-经济指标-美国-产业指标-房地产-美国新屋销售总数年化报告
-
-    # 金十数据中心-经济指标-美国-产业指标-房地产-美国营建许可总数报告
-
-    # 金十数据中心-经济指标-美国-产业指标-房地产-美国成屋销售总数年化报告
-
-    # 金十数据中心-经济指标-美国-产业指标-房地产-美国FHFA房价指数月率报告
-
-    # 金十数据中心-经济指标-美国-产业指标-房地产-美国S&P/CS20座大城市房价指数年率报告
-
-    # 金十数据中心-经济指标-美国-产业指标-房地产-美国成屋签约销售指数月率报告
-
-    # 金十数据中心-经济指标-美国-领先指标-美国谘商会消费者信心指数报告
-
-    # 金十数据中心-经济指标-美国-领先指标-美国NFIB小型企业信心指数报告
-
-    # 金十数据中心-经济指标-美国-领先指标-美国密歇根大学消费者信心指数初值报告
-
-    # 金十数据中心-经济指标-美国-其他-美国EIA原油库存报告
-
-    # 金十数据中心-经济指标-美国-其他-美国初请失业金人数报告
-
-    # 金十数据中心-经济指标-美国-其他-美国原油产量报告
-    macro_usa_crude_production_df = macro_usa_crude_production()
-    print(macro_usa_crude_production_df)
-
-    # 金十数据中心-美国商品期货交易委员会CFTC外汇类非商业持仓报告
-
-    # 金十数据中心-美国商品期货交易委员会CFTC商品类非商业持仓报告
-
-    # 金十数据中心-美国商品期货交易委员会CFTC外汇类商业持仓报告
-
-    # 金十数据中心-美国商品期货交易委员会CFTC商品类商业持仓报告
-
-    # 金十数据中心-CME-贵金属
-
     macro_usa_cpi_yoy_df = macro_usa_cpi_yoy()
     print(macro_usa_cpi_yoy_df)
+    macro_usa_crude_production_df = macro_usa_crude_production()
+    print(macro_usa_crude_production_df)
+    macro_usa_ism_pmi_em_df = macro_usa_ism_pmi_em()
+    print(macro_usa_ism_pmi_em_df)
+    macro_usa_ism_services_pmi_em_df = macro_usa_ism_services_pmi_em()
+    print(macro_usa_ism_services_pmi_em_df)
+    macro_usa_non_farm_em_df = macro_usa_non_farm_em()
+    print(macro_usa_non_farm_em_df)
+    macro_usa_trade_balance_em_df = macro_usa_trade_balance_em()
+    print(macro_usa_trade_balance_em_df)
+    macro_usa_unemployment_rate_em_df = macro_usa_unemployment_rate_em()
+    print(macro_usa_unemployment_rate_em_df)
+    macro_usa_ppi_mom_em_df = macro_usa_ppi_mom_em()
+    print(macro_usa_ppi_mom_em_df)
+    macro_usa_core_ppi_mom_em_df = macro_usa_core_ppi_mom_em()
+    print(macro_usa_core_ppi_mom_em_df)
+    macro_usa_core_ppi_yoy_em_df = macro_usa_core_ppi_yoy_em()
+    print(macro_usa_core_ppi_yoy_em_df)
+    macro_usa_retail_sales_ex_auto_mom_em_df = macro_usa_retail_sales_ex_auto_mom_em()
+    print(macro_usa_retail_sales_ex_auto_mom_em_df)
+    macro_usa_retail_sales_mom_em_df = macro_usa_retail_sales_mom_em()
+    print(macro_usa_retail_sales_mom_em_df)
+    macro_usa_cpi_mom_em_df = macro_usa_cpi_mom_em()
+    print(macro_usa_cpi_mom_em_df)
+    macro_usa_core_cpi_mom_em_df = macro_usa_core_cpi_mom_em()
+    print(macro_usa_core_cpi_mom_em_df)
+    macro_usa_core_cpi_yoy_em_df = macro_usa_core_cpi_yoy_em()
+    print(macro_usa_core_cpi_yoy_em_df)
+    macro_usa_housing_starts_em_df = macro_usa_housing_starts_em()
+    print(macro_usa_housing_starts_em_df)
+    macro_usa_michigan_consumer_sentiment_em_df = (
+        macro_usa_michigan_consumer_sentiment_em()
+    )
+    print(macro_usa_michigan_consumer_sentiment_em_df)
+    macro_usa_existing_home_sales_em_df = macro_usa_existing_home_sales_em()
+    print(macro_usa_existing_home_sales_em_df)
+    macro_usa_durable_goods_orders_mom_em_df = macro_usa_durable_goods_orders_mom_em()
+    print(macro_usa_durable_goods_orders_mom_em_df)
+    macro_usa_cb_consumer_confidence_em_df = macro_usa_cb_consumer_confidence_em()
+    print(macro_usa_cb_consumer_confidence_em_df)
+    macro_usa_gdp_mom_em_df = macro_usa_gdp_mom_em()
+    print(macro_usa_gdp_mom_em_df)
+    macro_usa_fed_funds_target_upper_em_df = macro_usa_fed_funds_target_upper_em()
+    print(macro_usa_fed_funds_target_upper_em_df)
+    macro_usa_fed_funds_target_lower_em_df = macro_usa_fed_funds_target_lower_em()
+    print(macro_usa_fed_funds_target_lower_em_df)
