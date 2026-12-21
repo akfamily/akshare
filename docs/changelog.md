@@ -8,6 +8,11 @@ tocdepth: 2
 
 ## 1.20.x
 
+(v1-20-87)=
+### 1.20.87 docs: sync navbar data dictionary dropdown with category list
+
+1. `docs/_templates/ak-navbar.html` 的“数据字典”下拉菜单补齐全部 16 个类目，顺序与 `docs/data/index.rst` 的目录一致。此前只列了股票、期货、期权、债券、公募基金、指数、宏观 7 个类目，漏掉外汇、现货、利率、私募基金、加密货币、研报、能源、另类和日历，与左侧章节导航不同
+
 (v1-20-86)=
 ### 1.20.86 docs: add bond market basic info tables
 
