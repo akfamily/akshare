@@ -210,12 +210,13 @@ Common data categories include (these are the `category` values accepted by
 - `bond`: bond and convertible bond data
 - `index`: market index data
 - `macro`: macroeconomic data for China, the U.S. and other economies
-- `fx` and `currency`: foreign exchange and currency conversion data
+- `fx`: foreign exchange and currency conversion data
 - `interest_rate`: interest rate data
+- `spot`: spot market data, including Shanghai Gold Exchange quotes and spot hog and corn prices
+- `energy`: energy data, including carbon market and refined oil prices
 - `crypto`: cryptocurrency market data
 - `alternative`: alternative data such as box office, car sales and air quality
-- `research`: academic research datasets such as realized volatility and FRED-MD
-- `indicator`: quantitative indicators computed from market data
+- `research`: academic research datasets such as realized volatility, EPU index and FRED-MD
 - `calendar`: trading calendar
 
 ## Naming Conventions

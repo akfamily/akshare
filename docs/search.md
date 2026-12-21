@@ -205,17 +205,17 @@ print(list_categories_df)
 1            bond   44
 2        calendar    1
 3          crypto    3
-4          energy    7
-5            fund   97
+4          energy    4
+5            fund   95
 6         futures   88
-7              fx   16
-8           index   76
+7              fx   11
+8           index   68
 9   interest_rate    7
-10          macro  139
+10          macro  164
 11         option   46
 12       research    8
 13           spot   16
-14          stock  395
+14          stock  392
 ```
 
 ## 旧接口名查询

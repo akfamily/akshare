@@ -8,6 +8,12 @@ tocdepth: 2
 
 ## 1.20.x
 
+(v1-20-88)=
+### 1.20.88 docs: sync stale category lists in llms.txt and search docs
+
+1. `llms.txt` 的“Major Categories”一节同步为 1.20.48 合并后的 15 个类目：删去已并入其他类目的 `currency`（并入 `fx`）和 `indicator`（相关接口并入 `research` 与 `alternative`），补上原先漏掉的 `spot` 与 `energy`
+2. `docs/search.md` 的 `list_categories` 数据示例按当前实际输出更新接口数（`energy` 4、`fund` 95、`fx` 11、`index` 68、`macro` 164、`stock` 392），与 `akshare/data/interfaces.json` 一致
+
 (v1-20-87)=
 ### 1.20.87 docs: sync navbar data dictionary dropdown with category list
 
