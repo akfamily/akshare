@@ -8,6 +8,13 @@ tocdepth: 2
 
 ## 1.20.x
 
+(v1-20-85)=
+### 1.20.85 docs: sync option basic info with new varieties
+
+1. `docs/data/option/option.md` 的交易时间表与上市时间表更新到 2026-12-21，补上 2024-11-18 之后上市的期权新品种：上期所铸造铝合金（ad，2025-06-10）、胶版印刷纸（op，2025-09-10）、瓦楞原纸（cm，2026-12-18），大商所纯苯（bz，2025-07-08），郑商所丙烯（PL，2025-07-22），广期所铂（pt，2025-11-28）、钯（pd，2025-11-28）与氢氧化锂（li，2026-11-27）
+2. 交易时间表补上郑商所瓶片（PR）期权，原先漏了这一行；上市时间表把郑商所的“二甲苯期权”统一为“对二甲苯期权”，与交易时间表和接口参数一致
+3. `akshare/option/option_commodity.py` 补上大商所纯苯期权（bz）的品种映射，`option_vol_gfex` 的行权品种映射补上铂（pt）、钯（pd）、氢氧化锂（li），并更新 `option_hist_shfe`、`option_vol_shfe`、`option_hist_gfex`、`option_vol_gfex` 的 symbol 说明；顺带修正 `option_hist_czce` 文档里的“丙烯期货”笔误并去掉重复的短纤期权分支
+
 (v1-20-84)=
 ### 1.20.84 docs: add stock basic info tables
 

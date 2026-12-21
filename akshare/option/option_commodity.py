@@ -37,7 +37,7 @@ def option_hist_dce(symbol: str = "聚丙烯期权", date: str = "20251016") -> 
     :type date: str
     :param symbol: choice of {"玉米期权", "豆粕期权", "铁矿石期权", "液化石油气期权", "聚乙烯期权", "聚氯乙烯期权",
     "聚丙烯期权", "棕榈油期权", "黄大豆1号期权", "黄大豆2号期权", "豆油期权", "乙二醇期权", "苯乙烯期权",
-    "鸡蛋期权", "玉米淀粉期权", "生猪期权", "原木期权"}
+    "鸡蛋期权", "玉米淀粉期权", "生猪期权", "原木期权", "纯苯期权"}
     :type symbol: str
     :return: 日频行情数据
     :rtype: pandas.DataFrame
@@ -60,6 +60,7 @@ def option_hist_dce(symbol: str = "聚丙烯期权", date: str = "20251016") -> 
         "玉米淀粉期权": "cs",
         "生猪期权": "lh",
         "原木期权": "lg",
+        "纯苯期权": "bz",
     }
     calendar = get_calendar()
     day = convert_date(date) if date is not None else datetime.date.today()
@@ -189,7 +190,7 @@ def option_hist_czce(symbol: str = "白糖期权", date: str = "20261113") -> pd
     :type date: str
     :param symbol: choice of {"白糖期权", "棉花期权", "甲醇期权", "PTA期权", "动力煤期权", "菜籽粕期权", "菜籽油期权",
     "花生期权", "对二甲苯期权", "烧碱期权", "纯碱期权", "短纤期权", "锰硅期权", "硅铁期权", "尿素期权", "苹果期权", "红枣期权",
-    "玻璃期权", "瓶片期权", "丙烯期货"}
+    "玻璃期权", "瓶片期权", "丙烯期权"}
     :type symbol: str
     :return: 日频行情数据
     :rtype: pandas.DataFrame
@@ -295,12 +296,6 @@ def option_hist_czce(symbol: str = "白糖期权", date: str = "20261113") -> pd
                 temp_df = temp_df.iloc[:-1, :].copy()
                 new_df = __option_czce_daily_convert_numeric_columns(temp_df)
                 return new_df
-            elif symbol == "短纤期权":
-                temp_df = table_df[table_df.iloc[:, 0].str.contains("PF")]
-                temp_df = temp_df.reset_index(drop=True)
-                temp_df = temp_df.iloc[:-1, :].copy()
-                new_df = __option_czce_daily_convert_numeric_columns(temp_df)
-                return new_df
             elif symbol == "锰硅期权":
                 temp_df = table_df[table_df.iloc[:, 0].str.contains("SM")]
                 temp_df = temp_df.reset_index(drop=True)
@@ -364,7 +359,8 @@ def option_hist_shfe(symbol: str = "铝期权", date: str = "20250418") -> pd.Da
     :param date: 交易日
     :type date: str
     :param symbol: choice of {'原油期权', '铜期权', '铝期权', '锌期权', '铅期权', '螺纹钢期权', '镍期权', '锡期权', '氧化铝期权',
-    '黄金期权', '白银期权', '丁二烯橡胶期权', '天胶期权'}
+    '黄金期权', '白银期权', '丁二烯橡胶期权', '天胶期权', '铸造铝合金期权', '胶版印刷纸期权',
+    '瓦楞原纸期权'}
     :type symbol: str
     :return: 日频行情数据
     :rtype: pandas.DataFrame
@@ -441,7 +437,8 @@ def option_vol_shfe(symbol: str = "铝期权", date: str = "20250418") -> pd.Dat
     :param date: 交易日
     :type date: str
     :param symbol: choice of {'原油期权', '铜期权', '铝期权', '锌期权', '铅期权', '螺纹钢期权', '镍期权', '锡期权', '氧化铝期权',
-    '黄金期权', '白银期权', '丁二烯橡胶期权', '天胶期权'}
+    '黄金期权', '白银期权', '丁二烯橡胶期权', '天胶期权', '铸造铝合金期权', '胶版印刷纸期权',
+    '瓦楞原纸期权'}
     :type symbol: str
     :return: 日频行情数据
     :rtype: pandas.DataFrame
@@ -496,7 +493,7 @@ def option_hist_gfex(symbol: str = "工业硅", date: str = "20230724") -> pd.Da
     http://www.gfex.com.cn/gfex/rihq/hqsj_tjsj.shtml
     :param date: 交易日
     :type date: str
-    :param symbol: choice of {"工业硅", "碳酸锂"}
+    :param symbol: choice of {"工业硅", "碳酸锂", "多晶硅", "铂", "钯", "氢氧化锂"}
     :type symbol: str
     :return: 日频行情数据
     :rtype: pandas.DataFrame
@@ -580,7 +577,7 @@ def option_vol_gfex(symbol: str = "碳酸锂", date: str = "20230724") -> pd.Dat
     """
     广州期货交易所-日频率-合约隐含波动率
     http://www.gfex.com.cn/gfex/rihq/hqsj_tjsj.shtml
-    :param symbol: choice of choice of {"工业硅", "碳酸锂"}
+    :param symbol: choice of {"工业硅", "碳酸锂", "多晶硅", "铂", "钯", "氢氧化锂"}
     :type symbol: str
     :param date: 交易日
     :type date: str
@@ -591,6 +588,9 @@ def option_vol_gfex(symbol: str = "碳酸锂", date: str = "20230724") -> pd.Dat
         "工业硅": "si",
         "碳酸锂": "lc",
         "多晶硅": "ps",
+        "铂": "pt",
+        "钯": "pd",
+        "氢氧化锂": "li",
     }
     calendar = get_calendar()
     day = convert_date(date) if date is not None else datetime.date.today()
