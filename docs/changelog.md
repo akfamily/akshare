@@ -8,6 +8,13 @@ tocdepth: 2
 
 ## 1.20.x
 
+(v1-20-83)=
+### 1.20.83 docs: update futures basic info for new varieties
+
+1. `docs/data/futures/futures.md` 的期货品种表与交易时间表更新到 2026-12-19，补上 2024-11-18 之后上市的新品种：上期所铸造铝合金（ad，2025-06-10）、胶版印刷纸（op，2025-09-10）、瓦楞原纸（cm，2026-12-18），大商所纯苯（bz，2025-07-08），郑商所丙烯（pl，2025-07-22），广期所铂（pt）、钯（pd，2025-11-27）与氢氧化锂（li，2026-11-26）
+2. 交易时间表补上上述品种的集合竞价、日盘与夜盘时段；铂、钯、氢氧化锂暂无夜盘。同时修正瓶片（PR）的集合竞价，原先只写了 08:55-09:00，漏了夜盘的 20:55-21:00
+3. `akshare/futures/cons.py` 的 `market_exchange_symbols["shfe"]` 与 `symbol_var.py` 的品种中英文对照补上瓦楞原纸（CM），此前代码里没有收录该品种
+
 (v1-20-82)=
 ### 1.20.82 feat: add 25 Eastmoney overseas macro interfaces
 

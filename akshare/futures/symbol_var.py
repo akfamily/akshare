@@ -198,6 +198,7 @@ def chinese_to_english(chinese_var: str):
         "20号胶(仓库)",
         "20号胶(厂库)",
         "氢氧化锂",
+        "瓦楞原纸",
     ]
     english_list = [
         "RU",
@@ -346,6 +347,7 @@ def chinese_to_english(chinese_var: str):
         "NR",
         "NR",
         "LI",
+        "CM",
     ]
     pos = chinese_list.index(chinese_var)
     return english_list[pos]

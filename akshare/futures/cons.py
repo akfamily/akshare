@@ -236,6 +236,7 @@ market_exchange_symbols = {
         "EC",  # 集运指数
         "AD",  # 铸造铝合金期货
         "OP",  # 胶版印刷纸期货
+        "CM",  # 瓦楞原纸期货
     ],
     "gfex": ["SI", "LC", "PS", "PT", "PD", "LI"],
 }
