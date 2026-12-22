@@ -972,17 +972,25 @@ def fund_exchange_nav_hist_em(
         "endDate": "-".join([end_date[:4], end_date[4:6], end_date[6:]]),
         "_": round(time.time() * 1000),
     }
+    columns = ["净值日期", "单位净值", "累计净值", "日增长率", "申购状态", "赎回状态"]
     r = http.get(url, params=params, headers=headers)
     data_json = r.json()
     total_page = math.ceil(data_json["TotalCount"] / 20)
+    if total_page == 0:
+        return pd.DataFrame(columns=columns)
     df_list = []
     tqdm = get_tqdm()
     for page in tqdm(range(1, total_page + 1), leave=False):
         params.update({"pageIndex": page})
         r = http.get(url, params=params, headers=headers)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["Data"]["LSJZList"])
+        lsjz_list = (data_json.get("Data") or {}).get("LSJZList") or []
+        if not lsjz_list:
+            continue
+        temp_df = pd.DataFrame(lsjz_list)
         df_list.append(temp_df)
+    if not df_list:
+        return pd.DataFrame(columns=columns)
     big_df = pd.concat(df_list, ignore_index=True)
     big_df = big_df.rename(
         columns={
@@ -994,9 +1002,7 @@ def fund_exchange_nav_hist_em(
             "SHZT": "赎回状态",
         }
     )
-    big_df = big_df[
-        ["净值日期", "单位净值", "累计净值", "日增长率", "申购状态", "赎回状态"]
-    ]
+    big_df = big_df[columns]
     big_df["净值日期"] = pd.to_datetime(big_df["净值日期"], errors="coerce").dt.date
     big_df["单位净值"] = pd.to_numeric(big_df["单位净值"], errors="coerce")
     big_df["累计净值"] = pd.to_numeric(big_df["累计净值"], errors="coerce")
