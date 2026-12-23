@@ -240,7 +240,10 @@ def stock_summary_sse() -> pd.DataFrame:
     }
     r = http.get(url, params=params, headers=headers)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]).T
+    rows = data_json.get("result") or {}
+    if not rows:
+        return pd.DataFrame(columns=["项目", "股票", "主板", "科创板"])
+    temp_df = pd.DataFrame(rows).T
     temp_df = temp_df.reset_index()
     temp_df["index"] = [
         "流通股本",

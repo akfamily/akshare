@@ -20,6 +20,7 @@ from akshare.fund import fund_etf_sse
 from akshare.futures import futures_basis
 from akshare.futures import futures_inventory_99 as inventory_99
 from akshare.macro import macro_china
+from akshare.option import option_current_sse
 from akshare.option import option_daily_stats_sse_szse
 from akshare.option import option_finance_sina
 from akshare.stock.finance import stock_finance_hk_em
@@ -29,13 +30,18 @@ from akshare.stock.finance import stock_yjyg_em as yjyg_module
 from akshare.stock.flow import stock_dzjy_em
 from akshare.stock.flow import stock_fund_em
 from akshare.stock.flow import stock_hsgt_em as hsgt_module
+from akshare.stock.flow import stock_hsgt_exchange_rate
 from akshare.stock.flow import stock_lhb_em
 from akshare.stock.flow import stock_margin_sse
 from akshare.stock.holder import stock_gdhs
 from akshare.stock.holder import stock_gpzy_em
+from akshare.stock.issue import stock_info
 from akshare.stock.issue import stock_register_em
 from akshare.stock.other import stock_esg_sina
 from akshare.stock.quote import stock_summary
+from akshare.stock.valuation import stock_hk_valuation_baidu
+from akshare.stock.valuation import stock_us_valuation_baidu
+from akshare.stock.valuation import stock_zh_valuation_baidu
 
 
 class _Resp:
@@ -434,3 +440,79 @@ def test_stock_financial_hk_report_em_invalid_symbol(monkeypatch):
         pass
     else:
         raise AssertionError("应当抛出 APIError")
+
+
+def test_baidu_valuation_empty(monkeypatch):
+    _patch_get(monkeypatch, stock_zh_valuation_baidu, {"Result": None})
+    df = stock_zh_valuation_baidu.stock_zh_valuation_baidu(symbol="999999")
+    assert df.empty
+    assert list(df.columns) == ["date", "value"]
+
+    _patch_get(monkeypatch, stock_hk_valuation_baidu, {"Result": None})
+    df = stock_hk_valuation_baidu.stock_hk_valuation_baidu(symbol="99999")
+    assert df.empty
+    assert list(df.columns) == ["date", "value"]
+
+    _patch_get(monkeypatch, stock_us_valuation_baidu, {"Result": None})
+    df = stock_us_valuation_baidu.stock_us_valuation_baidu(symbol="ZZZZ")
+    assert df.empty
+    assert list(df.columns) == ["date", "value"]
+
+
+def test_stock_info_sh_invalid_symbol():
+    for func in (stock_info.stock_info_sh_name_code, stock_info.stock_info_sh_delist):
+        try:
+            func(symbol="不存在的板块")
+        except InvalidParameterError as exc:
+            assert "不存在的板块" in str(exc)
+        else:
+            raise AssertionError(f"{func.__name__} 应当抛出 InvalidParameterError")
+
+
+def test_stock_info_sh_name_code_empty(monkeypatch):
+    _patch_get(monkeypatch, stock_info, {"result": []})
+    df = stock_info.stock_info_sh_name_code(symbol="主板A股")
+    assert df.empty
+    assert list(df.columns) == [
+        "证券代码",
+        "证券简称",
+        "证券全称",
+        "公司简称",
+        "公司全称",
+        "上市日期",
+    ]
+
+
+def test_option_current_day_sse_empty(monkeypatch):
+    _patch_get(monkeypatch, option_current_sse, {"result": None})
+    df = option_current_sse.option_current_day_sse()
+    assert df.empty
+    assert len(df.columns) == 11
+    assert df.columns[0] == "合约编码"
+
+
+def test_stock_sgt_exchange_rate_sse_empty(monkeypatch):
+    _patch_get(monkeypatch, stock_hsgt_exchange_rate, {"result": None})
+    df = stock_hsgt_exchange_rate.stock_sgt_reference_exchange_rate_sse()
+    assert df.empty
+    assert list(df.columns) == [
+        "适用日期",
+        "参考汇率买入价",
+        "参考汇率卖出价",
+        "货币种类",
+    ]
+    df = stock_hsgt_exchange_rate.stock_sgt_settlement_exchange_rate_sse()
+    assert df.empty
+    assert list(df.columns) == [
+        "适用日期",
+        "买入结算汇兑比率",
+        "卖出结算汇兑比率",
+        "货币种类",
+    ]
+
+
+def test_stock_summary_sse_empty(monkeypatch):
+    _patch_get(monkeypatch, stock_summary, {"result": {}})
+    df = stock_summary.stock_summary_sse()
+    assert df.empty
+    assert list(df.columns) == ["项目", "股票", "主板", "科创板"]

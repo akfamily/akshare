@@ -39,7 +39,24 @@ def option_current_day_sse() -> pd.DataFrame:
     }
     r = http.get(url, params=params, headers=headers)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"])
+    rows = data_json.get("result") or []
+    if not rows:
+        return pd.DataFrame(
+            columns=[
+                "合约编码",
+                "合约交易代码",
+                "合约简称",
+                "标的券名称及代码",
+                "类型",
+                "行权价",
+                "合约单位",
+                "期权行权日",
+                "行权交收日",
+                "到期日",
+                "开始日期",
+            ]
+        )
+    temp_df = pd.DataFrame(rows)
     dict_df = {
         "SECURITY_ID": "合约编码",
         "CONTRACT_ID": "合约交易代码",

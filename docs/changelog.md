@@ -8,6 +8,13 @@ tocdepth: 2
 
 ## 1.20.x
 
+(v1-20-91)=
+### 1.20.91 fix: guard remaining empty results and validate symbols in SSE and Baidu interfaces
+
+1. 百度股市通估值接口（stock_zh_valuation_baidu、stock_hk_valuation_baidu、stock_us_valuation_baidu）在无效代码或无效指标导致上游不返回 chartInfo 时，不再抛 `KeyError` 或 `TypeError`，改为返回带 `date`、`value` 两列的空表
+2. stock_info_sh_name_code、stock_info_sh_delist 传入不支持的 symbol 时抛出明确的 `InvalidParameterError`，上游 `result` 为空时返回带标准列名的空表
+3. option_current_day_sse、stock_sgt_reference_exchange_rate_sse、stock_sgt_settlement_exchange_rate_sse、stock_summary_sse 在上游 `result` 为空时返回带标准列名的空表
+
 (v1-20-90)=
 ### 1.20.90 fix: return empty DataFrames with standard columns when upstream result is empty
 

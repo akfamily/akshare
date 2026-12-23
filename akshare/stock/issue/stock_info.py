@@ -12,6 +12,7 @@ from io import BytesIO
 from io import StringIO
 
 import pandas as pd
+from akshare.exceptions import InvalidParameterError
 from akshare.utils import http
 from akshare.utils.tqdm import get_tqdm
 
@@ -129,6 +130,10 @@ def stock_info_sh_name_code(symbol: str = "主板A股") -> pd.DataFrame:
     :rtype: pandas.DataFrame
     """
     indicator_map = {"主板A股": "1", "主板B股": "2", "科创板": "8"}
+    if symbol not in indicator_map:
+        raise InvalidParameterError(
+            f"不支持的 symbol: {symbol}，可选值为: {list(indicator_map)}"
+        )
     url = "https://query.sse.com.cn/sseQuery/commonQuery.do"
     headers = {
         "Host": "query.sse.com.cn",
@@ -154,7 +159,19 @@ def stock_info_sh_name_code(symbol: str = "主板A股") -> pd.DataFrame:
     }
     r = http.get(url, params=params, headers=headers)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"])
+    rows = data_json.get("result") or []
+    if not rows:
+        return pd.DataFrame(
+            columns=[
+                "证券代码",
+                "证券简称",
+                "证券全称",
+                "公司简称",
+                "公司全称",
+                "上市日期",
+            ]
+        )
+    temp_df = pd.DataFrame(rows)
     col_stock_code = "B_STOCK_CODE" if symbol == "主板B股" else "A_STOCK_CODE"
     temp_df = temp_df.rename(
         columns={
@@ -259,6 +276,10 @@ def stock_info_sh_delist(symbol: str = "全部") -> pd.DataFrame:
         "沪市": "1,2",
         "科创板": "8",
     }
+    if symbol not in symbol_map:
+        raise InvalidParameterError(
+            f"不支持的 symbol: {symbol}，可选值为: {list(symbol_map)}"
+        )
     url = "https://query.sse.com.cn/commonQuery.do"
     headers = {
         "Accept": "*/*",
@@ -289,7 +310,12 @@ def stock_info_sh_delist(symbol: str = "全部") -> pd.DataFrame:
     }
     r = http.get(url, params=params, headers=headers)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"])
+    rows = data_json.get("result") or []
+    if not rows:
+        return pd.DataFrame(
+            columns=["公司代码", "公司简称", "上市日期", "暂停上市日期"]
+        )
+    temp_df = pd.DataFrame(rows)
     temp_df = temp_df.rename(
         columns={
             "COMPANY_ABBR": "公司简称",

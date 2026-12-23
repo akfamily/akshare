@@ -103,7 +103,12 @@ def stock_sgt_reference_exchange_rate_sse() -> pd.DataFrame:
     }
     r = http.get(url, params=params, headers=headers)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"])
+    rows = data_json.get("result") or []
+    if not rows:
+        return pd.DataFrame(
+            columns=["适用日期", "参考汇率买入价", "参考汇率卖出价", "货币种类"]
+        )
+    temp_df = pd.DataFrame(rows)
     temp_df = temp_df.rename(
         columns={
             "currencyType": "货币种类",
@@ -160,7 +165,12 @@ def stock_sgt_settlement_exchange_rate_sse() -> pd.DataFrame:
     }
     r = http.get(url, params=params, headers=headers)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"])
+    rows = data_json.get("result") or []
+    if not rows:
+        return pd.DataFrame(
+            columns=["适用日期", "买入结算汇兑比率", "卖出结算汇兑比率", "货币种类"]
+        )
+    temp_df = pd.DataFrame(rows)
     temp_df = temp_df.rename(
         columns={
             "currencyType": "货币种类",

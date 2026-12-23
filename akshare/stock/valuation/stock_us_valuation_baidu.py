@@ -46,11 +46,15 @@ def stock_us_valuation_baidu(
     url = "https://finance.baidu.com/opendata"
     r = http.get(url, params=params)
     data_json = r.json()
-    temp_df = pd.DataFrame(
-        data_json["Result"][0]["DisplayData"]["resultData"]["tplData"]["result"][
-            "chartInfo"
-        ][0]["body"]
-    )
+    result_list = data_json.get("Result") or []
+    chart_info = []
+    if result_list:
+        display = result_list[0].get("DisplayData") or {}
+        tpl_data = (display.get("resultData") or {}).get("tplData") or {}
+        chart_info = (tpl_data.get("result") or {}).get("chartInfo") or []
+    if not chart_info or not chart_info[0].get("body"):
+        return pd.DataFrame(columns=["date", "value"])
+    temp_df = pd.DataFrame(chart_info[0]["body"])
     temp_df.columns = ["date", "value"]
     temp_df["date"] = pd.to_datetime(temp_df["date"]).dt.date
     temp_df["value"] = pd.to_numeric(temp_df["value"])
