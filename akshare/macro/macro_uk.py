@@ -37,7 +37,17 @@ def macro_uk_core(symbol: str = "EMG00010348") -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    rows = (data_json.get("result") or {}).get("data") or []
+    if not rows:
+        return pd.DataFrame(
+            columns=[
+                "时间",
+                "前值",
+                "现值",
+                "发布日期",
+            ]
+        )
+    temp_df = pd.DataFrame(rows)
     temp_df = temp_df.rename(
         columns={
             "COUNTRY": "-",

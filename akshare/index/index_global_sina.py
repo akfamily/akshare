@@ -8,6 +8,7 @@ https://finance.sina.com.cn/stock/globalindex/quotes/UKX
 
 import pandas as pd
 
+from akshare.exceptions import InvalidParameterError
 from akshare.index.cons import index_global_sina_symbol_map
 from akshare.utils import http
 
@@ -36,6 +37,10 @@ def index_global_hist_sina(symbol: str = "OMX") -> pd.DataFrame:
     :return: 环球市场历史行情
     :rtype: pandas.DataFrame
     """
+    if symbol not in index_global_sina_symbol_map:
+        raise InvalidParameterError(
+            f"不支持的 symbol: {symbol}，可选值请参考 index_global_name_table()"
+        )
     url = "https://gi.finance.sina.com.cn/hq/daily"
     params = {
         "symbol": index_global_sina_symbol_map[symbol],
@@ -43,7 +48,10 @@ def index_global_hist_sina(symbol: str = "OMX") -> pd.DataFrame:
     }
     r = http.get(url=url, params=params)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    rows = (data_json.get("result") or {}).get("data") or []
+    if not rows:
+        return pd.DataFrame(columns=["date", "open", "high", "low", "close", "volume"])
+    temp_df = pd.DataFrame(rows)
     temp_df = temp_df.rename(
         columns={
             "d": "date",

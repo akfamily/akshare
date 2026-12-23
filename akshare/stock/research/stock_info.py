@@ -111,12 +111,11 @@ def stock_news_global_sina() -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    time_list = [
-        item["create_time"] for item in data_json["result"]["data"]["feed"]["list"]
-    ]
-    text_list = [
-        item["rich_text"] for item in data_json["result"]["data"]["feed"]["list"]
-    ]
+    news_list = (
+        ((data_json.get("result") or {}).get("data") or {}).get("feed") or {}
+    ).get("list") or []
+    time_list = [item["create_time"] for item in news_list]
+    text_list = [item["rich_text"] for item in news_list]
     temp_df = pd.DataFrame([time_list, text_list]).T
     temp_df.columns = ["时间", "内容"]
     return temp_df

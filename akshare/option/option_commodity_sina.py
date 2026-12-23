@@ -9,6 +9,8 @@ https://stock.finance.sina.com.cn/futures/view/optionsDP.php
 import pandas as pd
 from bs4 import BeautifulSoup
 
+from akshare.exceptions import InvalidParameterError
+
 from akshare.utils import jsonish
 from akshare.utils import http
 
@@ -36,6 +38,10 @@ def option_commodity_contract_sina(symbol: str = "玉米期权") -> pd.DataFrame
         if item.find("a") is not None
     ]
     comm_list_dict = {key: value for key, value in zip(commodity_list, url_list)}
+    if symbol not in comm_list_dict:
+        raise InvalidParameterError(
+            f"不支持的 symbol: {symbol}，可选值为: {list(comm_list_dict)}"
+        )
     url = "https://stock.finance.sina.com.cn" + comm_list_dict[symbol]
     r = http.get(url)
     soup = BeautifulSoup(r.text, "lxml")
@@ -79,6 +85,10 @@ def option_commodity_contract_table_sina(
         if item.find("a") is not None
     ]
     comm_list_dict = {key: value for key, value in zip(commodity_list, url_list)}
+    if symbol not in comm_list_dict:
+        raise InvalidParameterError(
+            f"不支持的 symbol: {symbol}，可选值为: {list(comm_list_dict)}"
+        )
     url = "https://stock.finance.sina.com.cn/futures/api/openapi.php/OptionService.getOptionData"
     params = {
         "type": "futures",
@@ -88,8 +98,31 @@ def option_commodity_contract_table_sina(
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    up_df = pd.DataFrame(data_json["result"]["data"]["up"])
-    down_df = pd.DataFrame(data_json["result"]["data"]["down"])
+    option_data = (data_json.get("result") or {}).get("data") or {}
+    up_df = pd.DataFrame(option_data.get("up") or [])
+    down_df = pd.DataFrame(option_data.get("down") or [])
+    if up_df.empty or down_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "看涨合约-买量",
+                "看涨合约-买价",
+                "看涨合约-最新价",
+                "看涨合约-卖价",
+                "看涨合约-卖量",
+                "看涨合约-持仓量",
+                "看涨合约-涨跌",
+                "行权价",
+                "看涨合约-看涨期权合约",
+                "看跌合约-买量",
+                "看跌合约-买价",
+                "看跌合约-最新价",
+                "看跌合约-卖价",
+                "看跌合约-卖量",
+                "看跌合约-持仓量",
+                "看跌合约-涨跌",
+                "看跌合约-看跌期权合约",
+            ]
+        )
     temp_df = pd.concat([up_df, down_df], axis=1)
     temp_df.columns = [
         "看涨合约-买量",

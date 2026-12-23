@@ -52,7 +52,7 @@ def stock_ipo_review_em() -> pd.DataFrame:
     if "result" not in data_json or "pages" not in data_json["result"]:
         raise ValueError("响应格式异常，未找到 result.pages")
 
-    page_num = data_json["result"]["pages"]
+    page_num = (data_json.get("result") or {}).get("pages") or 0
     big_df = pd.DataFrame()
 
     tqdm = get_tqdm()
@@ -62,12 +62,30 @@ def stock_ipo_review_em() -> pd.DataFrame:
         r.raise_for_status()
         try:
             data_json = parse_jsonp(r.text)
-            temp_df = pd.DataFrame(data_json["result"]["data"])
+            temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
             big_df = pd.concat([big_df, temp_df], ignore_index=True)
         except Exception as e:
             warnings.warn(f"第 {page} 页解析失败: {e}")
             continue
 
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "序号",
+                "企业名称",
+                "股票简称",
+                "股票代码",
+                "上市板块",
+                "上会日期",
+                "审核状态",
+                "发审委委员",
+                "主承销商",
+                "发行数量(股)",
+                "拟融资额(元)",
+                "公告日期",
+                "上市日期",
+            ]
+        )
     big_df = big_df.reset_index(drop=True)
     big_df.insert(0, "序号", big_df.index + 1)
 

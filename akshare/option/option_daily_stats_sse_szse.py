@@ -42,7 +42,25 @@ def option_daily_stats_sse(date: str = "20240626") -> pd.DataFrame:
     }
     r = http.get(url, params=params, headers=headers)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"])
+    rows = data_json.get("result") or []
+    if not rows:
+        return pd.DataFrame(
+            columns=[
+                "合约标的代码",
+                "合约标的名称",
+                "合约数量",
+                "总成交额",
+                "总成交量",
+                "认购成交量",
+                "认沽成交量",
+                "认沽/认购",
+                "未平仓合约总数",
+                "未平仓认购合约数",
+                "未平仓认沽合约数",
+                "交易日",
+            ]
+        )
+    temp_df = pd.DataFrame(rows)
     temp_df = temp_df.rename(
         columns={
             "CONTRACT_VOLUME": "合约数量",

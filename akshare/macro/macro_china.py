@@ -61,7 +61,26 @@ def macro_china_cgpi() -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    rows = (data_json.get("result") or {}).get("data") or []
+    if not rows:
+        return pd.DataFrame(
+            columns=[
+                "月份",
+                "总指数-指数值",
+                "总指数-同比增长",
+                "总指数-环比增长",
+                "农产品-指数值",
+                "农产品-同比增长",
+                "农产品-环比增长",
+                "矿产品-指数值",
+                "矿产品-同比增长",
+                "矿产品-环比增长",
+                "煤油电-指数值",
+                "煤油电-同比增长",
+                "煤油电-环比增长",
+            ]
+        )
+    temp_df = pd.DataFrame(rows)
     temp_df = temp_df.rename(
         columns={
             "REPORT_DATE": "-",
@@ -154,7 +173,19 @@ def macro_china_fdi() -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    rows = (data_json.get("result") or {}).get("data") or []
+    if not rows:
+        return pd.DataFrame(
+            columns=[
+                "月份",
+                "当月",
+                "当月-同比增长",
+                "当月-环比增长",
+                "累计",
+                "累计-同比增长",
+            ]
+        )
+    temp_df = pd.DataFrame(rows)
 
     temp_df = temp_df.rename(
         columns={
@@ -342,7 +373,21 @@ def macro_china_new_house_price(
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    rows = (data_json.get("result") or {}).get("data") or []
+    if not rows:
+        return pd.DataFrame(
+            columns=[
+                "日期",
+                "城市",
+                "新建商品住宅价格指数-同比",
+                "新建商品住宅价格指数-环比",
+                "新建商品住宅价格指数-定基",
+                "二手住宅价格指数-同比",
+                "二手住宅价格指数-环比",
+                "二手住宅价格指数-定基",
+            ]
+        )
+    temp_df = pd.DataFrame(rows)
     temp_df = temp_df.rename(
         columns={
             "REPORT_DATE": "日期",
@@ -415,7 +460,20 @@ def macro_china_enterprise_boom_index() -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    rows = (data_json.get("result") or {}).get("data") or []
+    if not rows:
+        return pd.DataFrame(
+            columns=[
+                "季度",
+                "企业景气指数-指数",
+                "企业景气指数-同比",
+                "企业景气指数-环比",
+                "企业家信心指数-指数",
+                "企业家信心指数-同比",
+                "企业家信心指数-环比",
+            ]
+        )
+    temp_df = pd.DataFrame(rows)
     temp_df = temp_df.rename(
         columns={
             "TIME": "季度",
@@ -483,7 +541,17 @@ def macro_china_national_tax_receipts() -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    rows = (data_json.get("result") or {}).get("data") or []
+    if not rows:
+        return pd.DataFrame(
+            columns=[
+                "季度",
+                "税收收入合计",
+                "较上年同期",
+                "季度环比",
+            ]
+        )
+    temp_df = pd.DataFrame(rows)
 
     temp_df = temp_df.rename(
         columns={
@@ -524,7 +592,21 @@ def macro_china_bank_financing() -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    rows = (data_json.get("result") or {}).get("data") or []
+    if not rows:
+        return pd.DataFrame(
+            columns=[
+                "日期",
+                "最新值",
+                "涨跌幅",
+                "近3月涨跌幅",
+                "近6月涨跌幅",
+                "近1年涨跌幅",
+                "近2年涨跌幅",
+                "近3年涨跌幅",
+            ]
+        )
+    temp_df = pd.DataFrame(rows)
     temp_df = temp_df.rename(
         columns={
             "REPORT_DATE": "日期",
@@ -584,7 +666,21 @@ def macro_china_insurance_income() -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    rows = (data_json.get("result") or {}).get("data") or []
+    if not rows:
+        return pd.DataFrame(
+            columns=[
+                "日期",
+                "最新值",
+                "涨跌幅",
+                "近3月涨跌幅",
+                "近6月涨跌幅",
+                "近1年涨跌幅",
+                "近2年涨跌幅",
+                "近3年涨跌幅",
+            ]
+        )
+    temp_df = pd.DataFrame(rows)
     temp_df = temp_df.rename(
         columns={
             "REPORT_DATE": "日期",
@@ -644,7 +740,21 @@ def macro_china_mobile_number() -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    rows = (data_json.get("result") or {}).get("data") or []
+    if not rows:
+        return pd.DataFrame(
+            columns=[
+                "日期",
+                "最新值",
+                "涨跌幅",
+                "近3月涨跌幅",
+                "近6月涨跌幅",
+                "近1年涨跌幅",
+                "近2年涨跌幅",
+                "近3年涨跌幅",
+            ]
+        )
+    temp_df = pd.DataFrame(rows)
     temp_df = temp_df.drop_duplicates()
     temp_df = temp_df.rename(
         columns={
@@ -705,15 +815,28 @@ def macro_china_vegetable_basket() -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    total_page = data_json["result"]["pages"]
+    total_page = int((data_json.get("result") or {}).get("pages") or 0)
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(1, total_page + 1), leave=False):
         params.update({"pageNumber": page})
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat([big_df, temp_df], ignore_index=True)
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "日期",
+                "最新值",
+                "涨跌幅",
+                "近3月涨跌幅",
+                "近6月涨跌幅",
+                "近1年涨跌幅",
+                "近2年涨跌幅",
+                "近3年涨跌幅",
+            ]
+        )
     big_df = big_df.drop_duplicates()
     big_df = big_df.rename(
         columns={
@@ -774,15 +897,28 @@ def macro_china_agricultural_product() -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    total_page = data_json["result"]["pages"]
+    total_page = int((data_json.get("result") or {}).get("pages") or 0)
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(1, total_page + 1), leave=False):
         params.update({"pageNumber": page})
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat([big_df, temp_df], ignore_index=True)
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "日期",
+                "最新值",
+                "涨跌幅",
+                "近3月涨跌幅",
+                "近6月涨跌幅",
+                "近1年涨跌幅",
+                "近2年涨跌幅",
+                "近3年涨跌幅",
+            ]
+        )
     big_df = big_df.drop_duplicates()
     big_df = big_df.rename(
         columns={
@@ -843,15 +979,28 @@ def macro_china_agricultural_index() -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    total_page = data_json["result"]["pages"]
+    total_page = int((data_json.get("result") or {}).get("pages") or 0)
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(1, total_page + 1), leave=False):
         params.update({"pageNumber": page})
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat([big_df, temp_df], ignore_index=True)
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "日期",
+                "最新值",
+                "涨跌幅",
+                "近3月涨跌幅",
+                "近6月涨跌幅",
+                "近1年涨跌幅",
+                "近2年涨跌幅",
+                "近3年涨跌幅",
+            ]
+        )
     big_df = big_df.drop_duplicates()
     big_df = big_df.rename(
         columns={
@@ -912,15 +1061,28 @@ def macro_china_energy_index() -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    total_page = data_json["result"]["pages"]
+    total_page = int((data_json.get("result") or {}).get("pages") or 0)
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(1, total_page + 1), leave=False):
         params.update({"pageNumber": page})
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat([big_df, temp_df], ignore_index=True)
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "日期",
+                "最新值",
+                "涨跌幅",
+                "近3月涨跌幅",
+                "近6月涨跌幅",
+                "近1年涨跌幅",
+                "近2年涨跌幅",
+                "近3年涨跌幅",
+            ]
+        )
     big_df = big_df.drop_duplicates()
     big_df = big_df.rename(
         columns={
@@ -981,15 +1143,28 @@ def macro_china_commodity_price_index() -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    total_page = data_json["result"]["pages"]
+    total_page = int((data_json.get("result") or {}).get("pages") or 0)
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(1, total_page + 1), leave=False):
         params.update({"pageNumber": page})
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat([big_df, temp_df], ignore_index=True)
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "日期",
+                "最新值",
+                "涨跌幅",
+                "近3月涨跌幅",
+                "近6月涨跌幅",
+                "近1年涨跌幅",
+                "近2年涨跌幅",
+                "近3年涨跌幅",
+            ]
+        )
     big_df = big_df.drop_duplicates()
     big_df = big_df.rename(
         columns={
@@ -1050,15 +1225,28 @@ def macro_china_yw_electronic_index() -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    total_page = data_json["result"]["pages"]
+    total_page = int((data_json.get("result") or {}).get("pages") or 0)
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(1, total_page + 1), leave=False):
         params.update({"pageNumber": page})
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat([big_df, temp_df], ignore_index=True)
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "日期",
+                "最新值",
+                "涨跌幅",
+                "近3月涨跌幅",
+                "近6月涨跌幅",
+                "近1年涨跌幅",
+                "近2年涨跌幅",
+                "近3年涨跌幅",
+            ]
+        )
     big_df = big_df.drop_duplicates()
     big_df = big_df.rename(
         columns={
@@ -1122,15 +1310,28 @@ def macro_china_construction_index() -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    total_page = data_json["result"]["pages"]
+    total_page = int((data_json.get("result") or {}).get("pages") or 0)
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(1, total_page + 1), leave=False):
         params.update({"pageNumber": page})
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "日期",
+                "最新值",
+                "涨跌幅",
+                "近3月涨跌幅",
+                "近6月涨跌幅",
+                "近1年涨跌幅",
+                "近2年涨跌幅",
+                "近3年涨跌幅",
+            ]
+        )
     big_df = big_df.drop_duplicates()
     big_df = big_df.rename(
         columns={
@@ -1191,15 +1392,28 @@ def macro_china_construction_price_index() -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    total_page = data_json["result"]["pages"]
+    total_page = int((data_json.get("result") or {}).get("pages") or 0)
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(1, total_page + 1), leave=False):
         params.update({"pageNumber": page})
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat([big_df, temp_df], ignore_index=True)
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "日期",
+                "最新值",
+                "涨跌幅",
+                "近3月涨跌幅",
+                "近6月涨跌幅",
+                "近1年涨跌幅",
+                "近2年涨跌幅",
+                "近3年涨跌幅",
+            ]
+        )
     big_df = big_df.drop_duplicates()
     big_df = big_df.rename(
         columns={
@@ -1260,15 +1474,28 @@ def macro_china_lpi_index() -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    total_page = data_json["result"]["pages"]
+    total_page = int((data_json.get("result") or {}).get("pages") or 0)
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(1, total_page + 1), leave=False):
         params.update({"pageNumber": page})
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat([big_df, temp_df], ignore_index=True)
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "日期",
+                "最新值",
+                "涨跌幅",
+                "近3月涨跌幅",
+                "近6月涨跌幅",
+                "近1年涨跌幅",
+                "近2年涨跌幅",
+                "近3年涨跌幅",
+            ]
+        )
     big_df = big_df.drop_duplicates()
     big_df = big_df.rename(
         columns={
@@ -1329,15 +1556,28 @@ def macro_china_bdti_index() -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    total_page = data_json["result"]["pages"]
+    total_page = int((data_json.get("result") or {}).get("pages") or 0)
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(1, total_page + 1), leave=False):
         params.update({"pageNumber": page})
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat([big_df, temp_df], ignore_index=True)
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "日期",
+                "最新值",
+                "涨跌幅",
+                "近3月涨跌幅",
+                "近6月涨跌幅",
+                "近1年涨跌幅",
+                "近2年涨跌幅",
+                "近3年涨跌幅",
+            ]
+        )
     big_df = big_df.drop_duplicates()
     big_df = big_df.rename(
         columns={
@@ -1398,15 +1638,28 @@ def macro_china_bsi_index() -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    total_page = data_json["result"]["pages"]
+    total_page = int((data_json.get("result") or {}).get("pages") or 0)
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(1, total_page + 1), leave=False):
         params.update({"pageNumber": page})
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat([big_df, temp_df], ignore_index=True)
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "日期",
+                "最新值",
+                "涨跌幅",
+                "近3月涨跌幅",
+                "近6月涨跌幅",
+                "近1年涨跌幅",
+                "近2年涨跌幅",
+                "近3年涨跌幅",
+            ]
+        )
     big_df = big_df.drop_duplicates()
     big_df = big_df.rename(
         columns={
@@ -1467,15 +1720,28 @@ def _em_macro_1(em_id) -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    total_page = data_json["result"]["pages"]
+    total_page = int((data_json.get("result") or {}).get("pages") or 0)
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(1, total_page + 1), leave=False):
         params.update({"pageNumber": page})
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat([big_df, temp_df], ignore_index=True)
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "日期",
+                "最新值",
+                "涨跌幅",
+                "近3月涨跌幅",
+                "近6月涨跌幅",
+                "近1年涨跌幅",
+                "近2年涨跌幅",
+                "近3年涨跌幅",
+            ]
+        )
     big_df = big_df.drop_duplicates()
     big_df = big_df.rename(
         columns={
@@ -1582,7 +1848,19 @@ def macro_china_new_financial_credit() -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    rows = (data_json.get("result") or {}).get("data") or []
+    if not rows:
+        return pd.DataFrame(
+            columns=[
+                "月份",
+                "当月",
+                "当月-同比增长",
+                "当月-环比增长",
+                "累计",
+                "累计-同比增长",
+            ]
+        )
+    temp_df = pd.DataFrame(rows)
 
     temp_df = temp_df.rename(
         columns={
@@ -1635,7 +1913,20 @@ def macro_china_fx_gold_em() -> pd.DataFrame:
     }
     r = http.get(url, params=params, headers=headers)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    rows = (data_json.get("result") or {}).get("data") or []
+    if not rows:
+        return pd.DataFrame(
+            columns=[
+                "月份",
+                "黄金储备-数值",
+                "黄金储备-同比",
+                "黄金储备-环比",
+                "国家外汇储备-数值",
+                "国家外汇储备-同比",
+                "国家外汇储备-环比",
+            ]
+        )
+    temp_df = pd.DataFrame(rows)
     temp_df = temp_df.rename(
         columns={
             "TIME": "月份",
@@ -1699,7 +1990,26 @@ def macro_china_stock_market_cap() -> pd.DataFrame:
     }
     r = http.get(url, params=params, headers=headers)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    rows = (data_json.get("result") or {}).get("data") or []
+    if not rows:
+        return pd.DataFrame(
+            columns=[
+                "数据日期",
+                "发行总股本-上海",
+                "发行总股本-深圳",
+                "市价总值-上海",
+                "市价总值-深圳",
+                "成交金额-上海",
+                "成交金额-深圳",
+                "成交量-上海",
+                "成交量-深圳",
+                "A股最高综合股价指数-上海",
+                "A股最高综合股价指数-深圳",
+                "A股最低综合股价指数-上海",
+                "A股最低综合股价指数-深圳",
+            ]
+        )
+    temp_df = pd.DataFrame(rows)
     temp_df = temp_df.rename(
         columns={
             "TIME": "数据日期",
@@ -1785,7 +2095,23 @@ def macro_china_money_supply_em() -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    rows = (data_json.get("result") or {}).get("data") or []
+    if not rows:
+        return pd.DataFrame(
+            columns=[
+                "月份",
+                "货币和准货币(M2)-数量(亿元)",
+                "货币和准货币(M2)-同比增长",
+                "货币和准货币(M2)-环比增长",
+                "货币(M1)-数量(亿元)",
+                "货币(M1)-同比增长",
+                "货币(M1)-环比增长",
+                "流通中的现金(M0)-数量(亿元)",
+                "流通中的现金(M0)-同比增长",
+                "流通中的现金(M0)-环比增长",
+            ]
+        )
+    temp_df = pd.DataFrame(rows)
     temp_df = temp_df.rename(
         columns={
             "TIME": "月份",
@@ -1870,7 +2196,26 @@ def macro_china_cpi() -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    rows = (data_json.get("result") or {}).get("data") or []
+    if not rows:
+        return pd.DataFrame(
+            columns=[
+                "月份",
+                "全国-当月",
+                "全国-同比增长",
+                "全国-环比增长",
+                "全国-累计",
+                "城市-当月",
+                "城市-同比增长",
+                "城市-环比增长",
+                "城市-累计",
+                "农村-当月",
+                "农村-同比增长",
+                "农村-环比增长",
+                "农村-累计",
+            ]
+        )
+    temp_df = pd.DataFrame(rows)
     temp_df = temp_df.rename(
         columns={
             "TIME": "月份",
@@ -1945,7 +2290,22 @@ def macro_china_gdp() -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    rows = (data_json.get("result") or {}).get("data") or []
+    if not rows:
+        return pd.DataFrame(
+            columns=[
+                "季度",
+                "国内生产总值-绝对值",
+                "国内生产总值-同比增长",
+                "第一产业-绝对值",
+                "第一产业-同比增长",
+                "第二产业-绝对值",
+                "第二产业-同比增长",
+                "第三产业-绝对值",
+                "第三产业-同比增长",
+            ]
+        )
+    temp_df = pd.DataFrame(rows)
     temp_df = temp_df.rename(
         columns={
             "TIME": "季度",
@@ -2022,7 +2382,17 @@ def macro_china_ppi() -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    rows = (data_json.get("result") or {}).get("data") or []
+    if not rows:
+        return pd.DataFrame(
+            columns=[
+                "月份",
+                "当月",
+                "当月同比增长",
+                "累计",
+            ]
+        )
+    temp_df = pd.DataFrame(rows)
     temp_df = temp_df.rename(
         columns={
             "TIME": "月份",
@@ -2068,7 +2438,18 @@ def macro_china_pmi() -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    rows = (data_json.get("result") or {}).get("data") or []
+    if not rows:
+        return pd.DataFrame(
+            columns=[
+                "月份",
+                "制造业-指数",
+                "制造业-同比增长",
+                "非制造业-指数",
+                "非制造业-同比增长",
+            ]
+        )
+    temp_df = pd.DataFrame(rows)
     temp_df = temp_df.rename(
         columns={
             "TIME": "月份",
@@ -2121,7 +2502,18 @@ def macro_china_fixed_asset_investment() -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    rows = (data_json.get("result") or {}).get("data") or []
+    if not rows:
+        return pd.DataFrame(
+            columns=[
+                "月份",
+                "当月",
+                "同比增长",
+                "环比增长",
+                "自年初累计",
+            ]
+        )
+    temp_df = pd.DataFrame(rows)
 
     temp_df = temp_df.rename(
         columns={
@@ -2173,7 +2565,24 @@ def macro_china_customs_trade() -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    rows = (data_json.get("result") or {}).get("data") or []
+    if not rows:
+        return pd.DataFrame(
+            columns=[
+                "月份",
+                "当月出口额-金额",
+                "当月出口额-同比增长",
+                "当月出口额-环比增长",
+                "当月进口额-金额",
+                "当月进口额-同比增长",
+                "当月进口额-环比增长",
+                "累计出口额-金额",
+                "累计出口额-同比增长",
+                "累计进口额-金额",
+                "累计进口额-同比增长",
+            ]
+        )
+    temp_df = pd.DataFrame(rows)
     temp_df = temp_df.rename(
         columns={
             "REPORT_DATE": "-",
@@ -2261,7 +2670,19 @@ def macro_china_fiscal_revenue() -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    rows = (data_json.get("result") or {}).get("data") or []
+    if not rows:
+        return pd.DataFrame(
+            columns=[
+                "月份",
+                "当月",
+                "当月-同比增长",
+                "当月-环比增长",
+                "累计",
+                "累计-同比增长",
+            ]
+        )
+    temp_df = pd.DataFrame(rows)
 
     temp_df = temp_df.rename(
         columns={
@@ -2315,7 +2736,18 @@ def macro_china_fx_loan() -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    rows = (data_json.get("result") or {}).get("data") or []
+    if not rows:
+        return pd.DataFrame(
+            columns=[
+                "月份",
+                "当月",
+                "同比增长",
+                "环比增长",
+                "累计",
+            ]
+        )
+    temp_df = pd.DataFrame(rows)
 
     temp_df = temp_df.rename(
         columns={
@@ -2366,7 +2798,18 @@ def macro_china_deposit() -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    rows = (data_json.get("result") or {}).get("data") or []
+    if not rows:
+        return pd.DataFrame(
+            columns=[
+                "月份",
+                "当月",
+                "同比增长",
+                "环比增长",
+                "累计",
+            ]
+        )
+    temp_df = pd.DataFrame(rows)
 
     temp_df = temp_df.rename(
         columns={
@@ -2418,7 +2861,23 @@ def macro_china_consumer_confidence() -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    rows = (data_json.get("result") or {}).get("data") or []
+    if not rows:
+        return pd.DataFrame(
+            columns=[
+                "月份",
+                "消费者信心指数-指数值",
+                "消费者信心指数-同比增长",
+                "消费者信心指数-环比增长",
+                "消费者满意指数-指数值",
+                "消费者满意指数-同比增长",
+                "消费者满意指数-环比增长",
+                "消费者预期指数-指数值",
+                "消费者预期指数-同比增长",
+                "消费者预期指数-环比增长",
+            ]
+        )
+    temp_df = pd.DataFrame(rows)
 
     temp_df = temp_df.rename(
         columns={
@@ -2502,7 +2961,17 @@ def macro_china_industrial_value_added() -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    rows = (data_json.get("result") or {}).get("data") or []
+    if not rows:
+        return pd.DataFrame(
+            columns=[
+                "月份",
+                "同比增长",
+                "累计增长",
+                "发布时间",
+            ]
+        )
+    temp_df = pd.DataFrame(rows)
     temp_df = temp_df.rename(
         columns={
             "REPORT_DATE": "发布时间",
@@ -2550,7 +3019,24 @@ def macro_china_reserve_requirement_ratio() -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    rows = (data_json.get("result") or {}).get("data") or []
+    if not rows:
+        return pd.DataFrame(
+            columns=[
+                "公布时间",
+                "生效时间",
+                "大型金融机构-调整前",
+                "大型金融机构-调整后",
+                "大型金融机构-调整幅度",
+                "中小金融机构-调整前",
+                "中小金融机构-调整后",
+                "中小金融机构-调整幅度",
+                "消息公布次日指数涨跌-上证",
+                "消息公布次日指数涨跌-深证",
+                "备注",
+            ]
+        )
+    temp_df = pd.DataFrame(rows)
     temp_df = temp_df.rename(
         columns={
             "PUBLISH_DATE": "公布时间",
@@ -2639,7 +3125,19 @@ def macro_china_consumer_goods_retail() -> pd.DataFrame:
     }
     r = http.get(url, params=params, headers=headers)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    rows = (data_json.get("result") or {}).get("data") or []
+    if not rows:
+        return pd.DataFrame(
+            columns=[
+                "月份",
+                "当月",
+                "同比增长",
+                "环比增长",
+                "累计",
+                "累计-同比增长",
+            ]
+        )
+    temp_df = pd.DataFrame(rows)
     temp_df = temp_df.rename(
         columns={
             "TIME": "月份",
@@ -3135,15 +3633,28 @@ def macro_china_real_estate() -> pd.DataFrame:
     }
     r = http.get(url, params=params, headers=headers)
     data_json = r.json()
-    total_page = data_json["result"]["pages"]
+    total_page = int((data_json.get("result") or {}).get("pages") or 0)
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(1, total_page + 1), leave=False):
         params.update({"pageNumber": page})
         r = http.get(url, params=params, headers=headers)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat([big_df, temp_df], ignore_index=True)
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "日期",
+                "最新值",
+                "涨跌幅",
+                "近3月涨跌幅",
+                "近6月涨跌幅",
+                "近1年涨跌幅",
+                "近2年涨跌幅",
+                "近3年涨跌幅",
+            ]
+        )
     big_df = big_df.rename(
         columns={
             "REPORT_DATE": "日期",

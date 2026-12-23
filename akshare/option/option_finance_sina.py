@@ -93,8 +93,9 @@ def option_cffex_sz50_realtime_sina(symbol: str = "ho2303") -> pd.DataFrame:
     r = http.get(url, params=params)
     data_text = r.text
     data_json = json.loads(data_text[data_text.find("{") : data_text.rfind("}") + 1])
+    option_data = (data_json.get("result") or {}).get("data") or {}
     option_call_df = pd.DataFrame(
-        data_json["result"]["data"]["up"],
+        option_data.get("up") or [],
         columns=[
             "看涨合约-买量",
             "看涨合约-买价",
@@ -108,7 +109,7 @@ def option_cffex_sz50_realtime_sina(symbol: str = "ho2303") -> pd.DataFrame:
         ],
     )
     option_put_df = pd.DataFrame(
-        data_json["result"]["data"]["down"],
+        option_data.get("down") or [],
         columns=[
             "看跌合约-买量",
             "看跌合约-买价",
@@ -166,8 +167,9 @@ def option_cffex_hs300_realtime_sina(symbol: str = "io2204") -> pd.DataFrame:
     r = http.get(url, params=params)
     data_text = r.text
     data_json = json.loads(data_text[data_text.find("{") : data_text.rfind("}") + 1])
+    option_data = (data_json.get("result") or {}).get("data") or {}
     option_call_df = pd.DataFrame(
-        data_json["result"]["data"]["up"],
+        option_data.get("up") or [],
         columns=[
             "看涨合约-买量",
             "看涨合约-买价",
@@ -181,7 +183,7 @@ def option_cffex_hs300_realtime_sina(symbol: str = "io2204") -> pd.DataFrame:
         ],
     )
     option_put_df = pd.DataFrame(
-        data_json["result"]["data"]["down"],
+        option_data.get("down") or [],
         columns=[
             "看跌合约-买量",
             "看跌合约-买价",
@@ -239,8 +241,9 @@ def option_cffex_zz1000_realtime_sina(symbol: str = "mo2208") -> pd.DataFrame:
     r = http.get(url, params=params)
     data_text = r.text
     data_json = json.loads(data_text[data_text.find("{") : data_text.rfind("}") + 1])
+    option_data = (data_json.get("result") or {}).get("data") or {}
     option_call_df = pd.DataFrame(
-        data_json["result"]["data"]["up"],
+        option_data.get("up") or [],
         columns=[
             "看涨合约-买量",
             "看涨合约-买价",
@@ -254,7 +257,7 @@ def option_cffex_zz1000_realtime_sina(symbol: str = "mo2208") -> pd.DataFrame:
         ],
     )
     option_put_df = pd.DataFrame(
-        data_json["result"]["data"]["down"],
+        option_data.get("down") or [],
         columns=[
             "看跌合约-买量",
             "看跌合约-买价",
@@ -434,7 +437,10 @@ def option_sse_list_sina(symbol: str = "50ETF", exchange: str = "null") -> pd.Da
     params = {"exchange": f"{exchange}", "cate": f"{symbol}"}
     r = http.get(url, params=params)
     data_json = r.json()
-    date_list = data_json["result"]["data"]["contractMonth"]
+    data = (data_json.get("result") or {}).get("data") or {}
+    date_list = data.get("contractMonth") or []
+    if not date_list:
+        return pd.DataFrame(columns=["到期月份"])
     return pd.DataFrame({"到期月份": ["".join(i.split("-")) for i in date_list][1:]})
 
 
@@ -460,7 +466,9 @@ def option_sse_expire_day_sina(
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    data = data_json["result"]["data"]
+    data = (data_json.get("result") or {}).get("data") or {}
+    if not data:
+        return pd.DataFrame(columns=["到期日", "剩余天数"])
     if int(data["remainderDays"]) < 0:
         url = "https://stock.finance.sina.com.cn/futures/api/openapi.php/StockOptionService.getRemainderDay"
         params = {
@@ -470,7 +478,9 @@ def option_sse_expire_day_sina(
         }
         r = http.get(url, params=params)
         data_json = r.json()
-        data = data_json["result"]["data"]
+        data = (data_json.get("result") or {}).get("data") or {}
+        if not data:
+            return pd.DataFrame(columns=["到期日", "剩余天数"])
     return pd.DataFrame(
         {"到期日": [data["expireDay"]], "剩余天数": [int(data["remainderDays"])]}
     )
@@ -760,7 +770,10 @@ def option_sse_min_sina(symbol: str = "10003720") -> pd.DataFrame:
     }
     r = http.get(url, params=params, headers=headers)
     data_json = r.json()
-    temp_df = data_json["result"]["data"]
+    rows = (data_json.get("result") or {}).get("data") or []
+    if not rows:
+        return pd.DataFrame(columns=["日期", "时间", "价格", "成交", "持仓", "均价"])
+    temp_df = rows
     data_df = pd.DataFrame(temp_df)
     data_df = set_df_columns(
         df=data_df, cols=["时间", "价格", "成交", "持仓", "均价", "日期"]
@@ -846,8 +859,13 @@ def option_finance_min_sina(symbol: str = "10002530") -> pd.DataFrame:
     }
     r = http.get(url, params=params, headers=headers)
     data_text = r.json()
+    rows = (data_text.get("result") or {}).get("data") or []
+    if not rows:
+        return pd.DataFrame(
+            columns=["date", "time", "price", "average_price", "volume"]
+        )
     temp_df = pd.DataFrame()
-    for item in data_text["result"]["data"]:
+    for item in rows:
         temp_df = pd.concat(objs=[temp_df, pd.DataFrame(item)], ignore_index=True)
     temp_df = temp_df.ffill()
     temp_df.columns = ["time", "price", "volume", "_", "average_price", "date"]

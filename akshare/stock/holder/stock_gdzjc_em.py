@@ -42,7 +42,7 @@ def stock_ggcg_em(symbol: str = "全部") -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    total_page = data_json["result"]["pages"]
+    total_page = (data_json.get("result") or {}).get("pages") or 0
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(1, total_page + 1), leave=False):
@@ -53,7 +53,7 @@ def stock_ggcg_em(symbol: str = "全部") -> pd.DataFrame:
         )
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
 
     big_df.columns = [
@@ -82,6 +82,27 @@ def stock_ggcg_em(symbol: str = "全部") -> pd.DataFrame:
         "涨跌幅",
         "_",
     ]
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "代码",
+                "名称",
+                "最新价",
+                "涨跌幅",
+                "股东名称",
+                "持股变动信息-增减",
+                "持股变动信息-变动数量",
+                "持股变动信息-占总股本比例",
+                "持股变动信息-占流通股比例",
+                "变动后持股情况-持股总数",
+                "变动后持股情况-占总股本比例",
+                "变动后持股情况-持流通股数",
+                "变动后持股情况-占流通股比例",
+                "变动开始日",
+                "变动截止日",
+                "公告日",
+            ]
+        )
     big_df = big_df[
         [
             "代码",

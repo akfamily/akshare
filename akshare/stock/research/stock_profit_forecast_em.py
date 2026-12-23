@@ -38,7 +38,7 @@ def stock_profit_forecast_em(symbol: str = "") -> pd.DataFrame:
         params.update({"filter": f'(INDUSTRY_BOARD="{symbol}")'})
     r = http.get(url, params=params)
     data_json = r.json()
-    page_num = int(data_json["result"]["pages"])
+    page_num = int((data_json.get("result") or {}).get("pages") or 0)
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(1, page_num + 1), leave=False):
@@ -52,9 +52,23 @@ def stock_profit_forecast_em(symbol: str = "") -> pd.DataFrame:
         )
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
 
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "序号",
+                "代码",
+                "名称",
+                "研报数",
+                "机构投资评级(近六个月)-买入",
+                "机构投资评级(近六个月)-增持",
+                "机构投资评级(近六个月)-中性",
+                "机构投资评级(近六个月)-减持",
+                "机构投资评级(近六个月)-卖出",
+            ]
+        )
     big_df = big_df.reset_index()
     big_df["index"] = big_df.index + 1
     year1 = str(big_df["YEAR1"].mode().values[0])

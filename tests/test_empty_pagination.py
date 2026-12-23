@@ -11,16 +11,31 @@ from types import SimpleNamespace
 
 import pandas as pd
 
+from akshare.bond import bond_em
+from akshare.bond import bond_gb_sina
 from akshare.energy import energy_oil_em
+from akshare.exceptions import APIError, InvalidParameterError
 from akshare.fund import fund_em
+from akshare.fund import fund_etf_sse
 from akshare.futures import futures_basis
 from akshare.futures import futures_inventory_99 as inventory_99
+from akshare.macro import macro_china
+from akshare.option import option_daily_stats_sse_szse
+from akshare.option import option_finance_sina
+from akshare.stock.finance import stock_finance_hk_em
+from akshare.stock.finance import stock_finance_us_em
 from akshare.stock.finance import stock_yjbb_em as yjbb_module
 from akshare.stock.finance import stock_yjyg_em as yjyg_module
+from akshare.stock.flow import stock_dzjy_em
 from akshare.stock.flow import stock_fund_em
 from akshare.stock.flow import stock_hsgt_em as hsgt_module
+from akshare.stock.flow import stock_lhb_em
+from akshare.stock.flow import stock_margin_sse
 from akshare.stock.holder import stock_gdhs
+from akshare.stock.holder import stock_gpzy_em
+from akshare.stock.issue import stock_register_em
 from akshare.stock.other import stock_esg_sina
+from akshare.stock.quote import stock_summary
 
 
 class _Resp:
@@ -274,3 +289,148 @@ def test_stock_zh_a_gdhs_detail_em_empty(monkeypatch):
     assert df.empty
     assert len(df.columns) == 15
     assert df.columns[0] == "股东户数统计截止日"
+
+
+def test_stock_dzjy_mrmx_empty(monkeypatch):
+    _patch_get(monkeypatch, stock_dzjy_em, {"result": None, "success": False})
+    df = stock_dzjy_em.stock_dzjy_mrmx(
+        symbol="A股", start_date="20991231", end_date="20991231"
+    )
+    assert df.empty
+    assert len(df.columns) == 13
+    assert df.columns[0] == "序号"
+
+
+def test_stock_gpzy_pledge_ratio_em_empty(monkeypatch):
+    _patch_get(monkeypatch, stock_gpzy_em, {"result": None, "success": False})
+    df = stock_gpzy_em.stock_gpzy_pledge_ratio_em(date="20991231")
+    assert df.empty
+    assert len(df.columns) == 13
+
+
+def test_macro_china_gdp_empty(monkeypatch):
+    _patch_get(monkeypatch, macro_china, {"result": None, "success": False})
+    df = macro_china.macro_china_gdp()
+    assert df.empty
+    assert len(df.columns) == 9
+    assert df.columns[0] == "季度"
+
+
+def test_bond_zh_us_yield_em_empty(monkeypatch):
+    _patch_get(monkeypatch, bond_em, {"result": None, "success": False})
+    df = bond_em.bond_zh_us_yield_em()
+    assert df.empty
+    assert len(df.columns) == 13
+    assert df.columns[0] == "日期"
+
+
+def test_stock_register_em_empty(monkeypatch):
+    _patch_get(monkeypatch, stock_register_em, {"result": None, "success": False})
+    df = stock_register_em.stock_register_all_em()
+    assert df.empty
+    assert len(df.columns) == 12
+
+
+def test_stock_lhb_stock_detail_em_empty(monkeypatch):
+    _patch_get(monkeypatch, stock_lhb_em, {"result": None, "success": False})
+    df = stock_lhb_em.stock_lhb_stock_detail_em(
+        symbol="000001", date="20991231", flag="买入"
+    )
+    assert df.empty
+    assert list(df.columns) == [
+        "序号",
+        "交易营业部名称",
+        "买入金额",
+        "买入金额-占总成交比例",
+        "卖出金额",
+        "卖出金额-占总成交比例",
+        "净额",
+        "类型",
+    ]
+
+
+def test_option_sse_min_sina_empty(monkeypatch):
+    _patch_get(monkeypatch, option_finance_sina, {"result": None})
+    df = option_finance_sina.option_sse_min_sina(symbol="10003720")
+    assert df.empty
+    assert list(df.columns) == ["日期", "时间", "价格", "成交", "持仓", "均价"]
+
+
+def test_option_sse_list_sina_empty(monkeypatch):
+    _patch_get(monkeypatch, option_finance_sina, {"result": None})
+    df = option_finance_sina.option_sse_list_sina(symbol="50ETF")
+    assert df.empty
+    assert list(df.columns) == ["到期月份"]
+
+
+def test_bond_gb_zh_sina_invalid_symbol():
+    try:
+        bond_gb_sina.bond_gb_zh_sina(symbol="不存在的国债")
+    except InvalidParameterError as exc:
+        assert "不存在的国债" in str(exc)
+    else:
+        raise AssertionError("应当抛出 InvalidParameterError")
+
+
+def test_option_daily_stats_sse_empty(monkeypatch):
+    _patch_get(monkeypatch, option_daily_stats_sse_szse, {"result": None})
+    df = option_daily_stats_sse_szse.option_daily_stats_sse(date="20991231")
+    assert df.empty
+    assert len(df.columns) == 12
+    assert df.columns[0] == "合约标的代码"
+
+
+def test_stock_margin_sse_empty(monkeypatch):
+    _patch_get(monkeypatch, stock_margin_sse, {"result": None})
+    df = stock_margin_sse.stock_margin_sse(start_date="20990101", end_date="20990102")
+    assert df.empty
+    assert len(df.columns) == 7
+    assert df.columns[0] == "信用交易日期"
+
+
+def test_fund_etf_scale_sse_empty(monkeypatch):
+    _patch_get(monkeypatch, fund_etf_sse, {"result": None})
+    df = fund_etf_sse.fund_etf_scale_sse(date="20991231")
+    assert df.empty
+    assert list(df.columns) == [
+        "序号",
+        "基金代码",
+        "基金简称",
+        "ETF类型",
+        "统计日期",
+        "基金份额",
+    ]
+
+
+def test_stock_deal_daily_sse_empty(monkeypatch):
+    _patch_get(monkeypatch, stock_summary, {"result": None})
+    df = stock_summary.stock_deal_daily_sse(date="20991231")
+    assert df.empty
+    assert list(df.columns) == [
+        "单日情况",
+        "股票",
+        "主板A",
+        "主板B",
+        "科创板",
+        "股票回购",
+    ]
+
+
+def test_stock_financial_us_report_em_invalid_symbol(monkeypatch):
+    _patch_get(monkeypatch, stock_finance_us_em, {"result": None, "success": False})
+    try:
+        stock_finance_us_em.stock_financial_us_report_em(symbol="ZZZZ")
+    except InvalidParameterError as exc:
+        assert "ZZZZ" in str(exc)
+    else:
+        raise AssertionError("应当抛出 InvalidParameterError")
+
+
+def test_stock_financial_hk_report_em_invalid_symbol(monkeypatch):
+    _patch_get(monkeypatch, stock_finance_hk_em, {"result": None, "success": False})
+    try:
+        stock_finance_hk_em.stock_financial_hk_report_em(symbol="99999")
+    except APIError:
+        pass
+    else:
+        raise AssertionError("应当抛出 APIError")

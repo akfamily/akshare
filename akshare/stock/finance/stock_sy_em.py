@@ -53,7 +53,21 @@ def stock_sy_profile_em() -> pd.DataFrame:
 
     r = http.get(url, params=params)
     data_json = r.json()
-    data_df = pd.DataFrame(data_json["result"]["data"])
+    rows = (data_json.get("result") or {}).get("data") or []
+    if not rows:
+        return pd.DataFrame(
+            columns=[
+                "报告期",
+                "商誉",
+                "商誉减值",
+                "净资产",
+                "商誉占净资产比例",
+                "商誉减值占净资产比例",
+                "净利润规模",
+                "商誉减值占净利润比例",
+            ]
+        )
+    data_df = pd.DataFrame(rows)
     data_df.columns = [
         "_",
         "报告期",
@@ -121,14 +135,33 @@ def stock_sy_yq_em(date: str = "20251231") -> pd.DataFrame:
     data_json = r.json()
     big_df = pd.DataFrame()
     _check_result(data_json, date)
-    total_page = int(data_json["result"]["pages"])
+    total_page = int((data_json.get("result") or {}).get("pages") or 0)
     tqdm = get_tqdm()
     for page in tqdm(range(1, total_page + 1), leave=False):
         params.update({"pageNumber": page})
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "序号",
+                "股票代码",
+                "股票简称",
+                "业绩变动原因",
+                "最新商誉报告期",
+                "最新一期商誉",
+                "上年商誉",
+                "预计净利润-下限",
+                "预计净利润-上限",
+                "业绩变动幅度-下限",
+                "业绩变动幅度-上限",
+                "上年度同期净利润",
+                "公告日期",
+                "交易市场",
+            ]
+        )
     big_df = big_df.reset_index()
     big_df["index"] = big_df["index"] + 1
     big_df = big_df.rename(
@@ -230,14 +263,30 @@ def stock_sy_jz_em(date: str = "20251231") -> pd.DataFrame:
     data_json = r.json()
     big_df = pd.DataFrame()
     _check_result(data_json, date)
-    total_page = int(data_json["result"]["pages"])
+    total_page = int((data_json.get("result") or {}).get("pages") or 0)
     tqdm = get_tqdm()
     for page in tqdm(range(1, total_page + 1), leave=False):
         params.update({"pageNumber": page})
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "序号",
+                "股票代码",
+                "股票简称",
+                "商誉",
+                "商誉减值",
+                "商誉占净资产比例",
+                "商誉减值占净资产比例",
+                "净利润",
+                "商誉减值占净利润比例",
+                "公告日期",
+                "交易市场",
+            ]
+        )
     big_df = big_df.reset_index()
     big_df["index"] = big_df["index"] + 1
     big_df = big_df.rename(
@@ -331,14 +380,29 @@ def stock_sy_em(date: str = "20251231") -> pd.DataFrame:
     data_json = r.json()
     big_df = pd.DataFrame()
     _check_result(data_json, date)
-    total_page = int(data_json["result"]["pages"])
+    total_page = int((data_json.get("result") or {}).get("pages") or 0)
     tqdm = get_tqdm()
     for page in tqdm(range(1, total_page + 1), leave=False):
         params.update({"pageNumber": page})
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "序号",
+                "股票代码",
+                "股票简称",
+                "商誉",
+                "商誉占净资产比例",
+                "净利润",
+                "净利润同比",
+                "上年商誉",
+                "公告日期",
+                "交易市场",
+            ]
+        )
     big_df = big_df.reset_index()
     big_df["index"] = big_df["index"] + 1
     big_df = big_df.rename(
@@ -423,14 +487,25 @@ def stock_sy_hy_em(date: str = "20251231") -> pd.DataFrame:
     data_json = r.json()
     big_df = pd.DataFrame()
     _check_result(data_json, date)
-    total_page = int(data_json["result"]["pages"])
+    total_page = int((data_json.get("result") or {}).get("pages") or 0)
     tqdm = get_tqdm()
     for page in tqdm(range(1, total_page + 1), leave=False):
         params.update({"pageNumber": page})
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "行业名称",
+                "公司家数",
+                "商誉规模",
+                "净资产",
+                "商誉规模占净资产规模比例",
+                "净利润规模",
+            ]
+        )
     big_df = big_df.reset_index(drop=True)
     big_df = big_df.rename(
         columns={

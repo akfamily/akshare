@@ -7,6 +7,7 @@ https://data.eastmoney.com/shibor/shibor.aspx
 """
 
 import pandas as pd
+from akshare.exceptions import InvalidParameterError
 from akshare.utils import http
 from akshare.utils.tqdm import get_tqdm
 
@@ -68,6 +69,15 @@ def interest_rate_interbank_em(
         "11月": "211",
         "1年": "301",
     }
+    for name, value, mapping in (
+        ("market", market, market_map),
+        ("symbol", symbol, symbol_map),
+        ("indicator", indicator, indicator_map),
+    ):
+        if value not in mapping:
+            raise InvalidParameterError(
+                f"不支持的 {name}: {value}，可选值为: {list(mapping)}"
+            )
     url = "https://datacenter-web.eastmoney.com/api/data/v1/get"
     params = {
         "reportName": "RPT_IMP_INTRESTRATEN",
@@ -88,7 +98,7 @@ def interest_rate_interbank_em(
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    total_page = data_json["result"]["pages"]
+    total_page = int((data_json.get("result") or {}).get("pages") or 0)
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(1, total_page + 1), leave=False):
@@ -102,8 +112,10 @@ def interest_rate_interbank_em(
         )
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
+    if big_df.empty:
+        return pd.DataFrame(columns=["报告日", "利率", "涨跌"])
     big_df.columns = [
         "报告日",
         "-",

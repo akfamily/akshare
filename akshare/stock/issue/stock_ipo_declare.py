@@ -35,15 +35,31 @@ def stock_ipo_declare_em() -> pd.DataFrame:
     }
     r = http.get(url, params=params, headers=headers)
     data_json = r.json()
-    page_num = data_json["result"]["pages"]
+    page_num = (data_json.get("result") or {}).get("pages") or 0
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(1, page_num + 1), leave=False):
         params.update({"pageNumber": page})
         r = http.get(url, params=params, headers=headers)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "序号",
+                "企业名称",
+                "最新状态",
+                "注册地",
+                "保荐机构",
+                "律师事务所",
+                "会计师事务所",
+                "拟上市地点",
+                "更新日期",
+                "IS_REGISTER",
+                "招股说明书",
+            ]
+        )
     big_df = big_df.reset_index()
     big_df["index"] = big_df.index + 1
 

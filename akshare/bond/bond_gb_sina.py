@@ -8,6 +8,7 @@ https://vip.stock.finance.sina.com.cn/mkt/#hs_z
 
 import pandas as pd
 
+from akshare.exceptions import InvalidParameterError
 from akshare.utils import http
 
 
@@ -31,10 +32,17 @@ def bond_gb_zh_sina(symbol: str = "中国10年期国债") -> pd.DataFrame:
         "中国20年期国债": "CN20YT",
         "中国30年期国债": "CN30YT",
     }
+    if symbol not in symbol_map:
+        raise InvalidParameterError(
+            f"不支持的 symbol: {symbol}，可选值为: {list(symbol_map)}"
+        )
     url = f"https://bond.finance.sina.com.cn/hq/gb/daily?symbol={symbol_map[symbol]}"
     r = http.get(url)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    rows = (data_json.get("result") or {}).get("data") or []
+    if not rows:
+        return pd.DataFrame(columns=["date", "open", "high", "low", "close", "volume"])
+    temp_df = pd.DataFrame(rows)
     temp_df.columns = [
         "date",
         "open",
@@ -76,10 +84,17 @@ def bond_gb_us_sina(symbol: str = "美国10年期国债") -> pd.DataFrame:
         "美国20年期国债": "US20YT",
         "美国30年期国债": "US30YT",
     }
+    if symbol not in symbol_map:
+        raise InvalidParameterError(
+            f"不支持的 symbol: {symbol}，可选值为: {list(symbol_map)}"
+        )
     url = f"https://bond.finance.sina.com.cn/hq/gb/daily?symbol={symbol_map[symbol]}"
     r = http.get(url)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    rows = (data_json.get("result") or {}).get("data") or []
+    if not rows:
+        return pd.DataFrame(columns=["date", "open", "high", "low", "close", "volume"])
+    temp_df = pd.DataFrame(rows)
     temp_df.columns = [
         "date",
         "open",

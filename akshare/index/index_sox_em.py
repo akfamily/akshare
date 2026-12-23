@@ -33,15 +33,28 @@ def index_us_sox_em() -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    total_page = data_json["result"]["pages"]
+    total_page = int((data_json.get("result") or {}).get("pages") or 0)
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(1, total_page + 1), leave=False):
         params.update({"pageNumber": page})
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat([big_df, temp_df], ignore_index=True)
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "日期",
+                "最新值",
+                "涨跌幅",
+                "近3月涨跌幅",
+                "近6月涨跌幅",
+                "近1年涨跌幅",
+                "近2年涨跌幅",
+                "近3年涨跌幅",
+            ]
+        )
     big_df = big_df.drop_duplicates()
     big_df = big_df.rename(
         columns={

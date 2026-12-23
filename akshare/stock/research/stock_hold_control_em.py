@@ -37,7 +37,7 @@ def stock_hold_management_detail_em() -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    total_page = data_json["result"]["pages"]
+    total_page = int((data_json.get("result") or {}).get("pages") or 0)
     big_df = pd.DataFrame()
     for page in tqdm(range(1, total_page + 1), leave=False):
         params.update(
@@ -50,9 +50,30 @@ def stock_hold_management_detail_em() -> pd.DataFrame:
         )
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
 
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "日期",
+                "代码",
+                "名称",
+                "变动人",
+                "变动股数",
+                "成交均价",
+                "变动金额",
+                "变动原因",
+                "变动比例",
+                "变动后持股数",
+                "持股种类",
+                "董监高人员姓名",
+                "职务",
+                "变动人与董监高的关系",
+                "开始时持有",
+                "结束后持有",
+            ]
+        )
     big_df = big_df.rename(
         columns={
             "SECURITY_CODE": "代码",
@@ -136,7 +157,29 @@ def stock_hold_management_person_em(
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    rows = (data_json.get("result") or {}).get("data") or []
+    if not rows:
+        return pd.DataFrame(
+            columns=[
+                "日期",
+                "代码",
+                "名称",
+                "变动人",
+                "变动股数",
+                "成交均价",
+                "变动金额",
+                "变动原因",
+                "变动比例",
+                "变动后持股数",
+                "持股种类",
+                "董监高人员姓名",
+                "职务",
+                "变动人与董监高的关系",
+                "开始时持有",
+                "结束后持有",
+            ]
+        )
+    temp_df = pd.DataFrame(rows)
     temp_df = temp_df.rename(
         columns={
             "SECURITY_CODE": "代码",

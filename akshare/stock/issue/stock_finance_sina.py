@@ -52,34 +52,25 @@ def stock_financial_report_sina(
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    df_columns = [
-        item["date_value"] for item in data_json["result"]["data"]["report_date"]
-    ]
+    data = (data_json.get("result") or {}).get("data") or {}
+    df_columns = [item["date_value"] for item in data.get("report_date") or []]
+    if not df_columns:
+        return pd.DataFrame()
     big_df = pd.DataFrame()
     temp_df = pd.DataFrame()
     for date_str in df_columns:
-        temp_df = pd.DataFrame(
-            data_json["result"]["data"]["report_list"][date_str]["data"]
-        )
+        temp_df = pd.DataFrame(data["report_list"][date_str]["data"])
         temp_df = temp_df[["item_title", "item_value"]]
         temp_df["item_value"] = pd.to_numeric(temp_df["item_value"], errors="coerce")
         temp_tail_df = pd.DataFrame.from_dict(
             data={
-                "数据源": data_json["result"]["data"]["report_list"][date_str][
-                    "data_source"
-                ],
-                "是否审计": data_json["result"]["data"]["report_list"][date_str][
-                    "is_audit"
-                ],
-                "公告日期": data_json["result"]["data"]["report_list"][date_str][
-                    "publish_date"
-                ],
-                "币种": data_json["result"]["data"]["report_list"][date_str][
-                    "rCurrency"
-                ],
-                "类型": data_json["result"]["data"]["report_list"][date_str]["rType"],
+                "数据源": data["report_list"][date_str]["data_source"],
+                "是否审计": data["report_list"][date_str]["is_audit"],
+                "公告日期": data["report_list"][date_str]["publish_date"],
+                "币种": data["report_list"][date_str]["rCurrency"],
+                "类型": data["report_list"][date_str]["rType"],
                 "更新日期": datetime.fromtimestamp(
-                    data_json["result"]["data"]["report_list"][date_str]["update_time"]
+                    data["report_list"][date_str]["update_time"]
                 ).isoformat(),
             },
             orient="index",
@@ -117,13 +108,15 @@ def stock_financial_abstract(symbol: str = "600004") -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    key_list = list(data_json["result"]["data"]["report_list"].keys())
-    temp_df = pd.DataFrame(
-        data_json["result"]["data"]["report_list"][key_list[0]]["data"]
-    )
+    data = (data_json.get("result") or {}).get("data") or {}
+    report_list = data.get("report_list") or {}
+    key_list = list(report_list.keys())
+    if not key_list:
+        return pd.DataFrame()
+    temp_df = pd.DataFrame(report_list[key_list[0]]["data"])
     big_df = temp_df["item_title"]
     for item in key_list:
-        temp_df = pd.DataFrame(data_json["result"]["data"]["report_list"][item]["data"])
+        temp_df = pd.DataFrame(report_list[item]["data"])
         big_df = pd.concat(
             objs=[big_df, temp_df["item_value"]], axis=1, ignore_index=True
         )
@@ -228,8 +221,10 @@ def stock_financial_analysis_indicator_em(
         }
     r = http.get(url, params=params)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
-    return temp_df
+    rows = (data_json.get("result") or {}).get("data") or []
+    if not rows:
+        return pd.DataFrame()
+    return pd.DataFrame(rows)
 
 
 def stock_financial_analysis_indicator(

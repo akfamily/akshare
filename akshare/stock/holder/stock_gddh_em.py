@@ -34,7 +34,7 @@ def stock_gddh_em() -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    total_page = data_json["result"]["pages"]
+    total_page = (data_json.get("result") or {}).get("pages") or 0
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(1, total_page + 1), leave=False):
@@ -45,8 +45,25 @@ def stock_gddh_em() -> pd.DataFrame:
         )
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat(objs=[big_df, temp_df], axis=0, ignore_index=True)
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "代码",
+                "简称",
+                "股东大会名称",
+                "召开开始日",
+                "股权登记日",
+                "现场登记日",
+                "网络投票时间-开始日",
+                "网络投票时间-结束日",
+                "决议公告日",
+                "公告日",
+                "序列号",
+                "提案",
+            ]
+        )
     big_df = big_df.rename(
         columns={
             "SECURITY_CODE": "代码",

@@ -34,7 +34,25 @@ def stock_value_em(symbol: str = "300766") -> pd.DataFrame:
         "filter": f'(SECURITY_CODE="{symbol}")',
     }
     data_json = make_request_with_retry_json(url, params=params)
-    temp_json = data_json["result"]["data"]
+    temp_json = (data_json.get("result") or {}).get("data") or []
+    if not temp_json:
+        return pd.DataFrame(
+            columns=[
+                "数据日期",
+                "当日收盘价",
+                "当日涨跌幅",
+                "总市值",
+                "流通市值",
+                "总股本",
+                "流通股本",
+                "PE(TTM)",
+                "PE(静)",
+                "市净率",
+                "PEG值",
+                "市现率",
+                "市销率",
+            ]
+        )
     temp_df = pd.DataFrame(temp_json)
     temp_df = temp_df.rename(
         columns={

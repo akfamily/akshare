@@ -39,7 +39,12 @@ def fund_etf_scale_sse(date: str = "20250115") -> pd.DataFrame:
     }
     r = http.get(url, params=params, headers=headers)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"])
+    rows = data_json.get("result") or []
+    if not rows:
+        return pd.DataFrame(
+            columns=["序号", "基金代码", "基金简称", "ETF类型", "统计日期", "基金份额"]
+        )
+    temp_df = pd.DataFrame(rows)
     temp_df = temp_df.rename(
         columns={
             "NUM": "序号",

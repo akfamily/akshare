@@ -34,7 +34,27 @@ def stock_qsjy_em(date: str = "20200731") -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    rows = (data_json.get("result") or {}).get("data") or []
+    if not rows:
+        return pd.DataFrame(
+            columns=[
+                "简称",
+                "代码",
+                "当月净利润-净利润",
+                "当月净利润-同比增长",
+                "当月净利润-环比增长",
+                "当年累计净利润-累计净利润",
+                "当年累计净利润-同比增长",
+                "当月营业收入-营业收入",
+                "当月营业收入-环比增长",
+                "当月营业收入-同比增长",
+                "当年累计营业收入-累计营业收入",
+                "当年累计营业收入-同比增长",
+                "净资产-净资产",
+                "净资产-同比增长",
+            ]
+        )
+    temp_df = pd.DataFrame(rows)
     temp_df.columns = [
         "代码",
         "简称",

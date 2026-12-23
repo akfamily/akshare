@@ -54,7 +54,21 @@ def stock_restricted_release_summary_em(
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    result = data_json.get("result") or {}
+    if not result.get("data"):
+        return pd.DataFrame(
+            columns=[
+                "序号",
+                "解禁时间",
+                "当日解禁股票家数",
+                "解禁数量",
+                "实际解禁数量",
+                "实际解禁市值",
+                "沪深300指数",
+                "沪深300指数涨跌幅",
+            ]
+        )
+    temp_df = pd.DataFrame(result["data"])
     temp_df = temp_df.reset_index()
     temp_df["index"] = temp_df["index"] + 1
     temp_df = temp_df.rename(
@@ -130,7 +144,7 @@ def stock_restricted_release_detail_em(
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    total_page = data_json["result"]["pages"]
+    total_page = int((data_json.get("result") or {}).get("pages") or 0)
     big_df = pd.DataFrame()
     for page in tqdm(range(1, total_page + 1), leave=False):
         params.update(
@@ -140,9 +154,26 @@ def stock_restricted_release_detail_em(
         )
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
 
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "序号",
+                "股票代码",
+                "股票简称",
+                "解禁时间",
+                "限售股类型",
+                "解禁数量",
+                "实际解禁数量",
+                "实际解禁市值",
+                "占解禁前流通市值比例",
+                "解禁前一交易日收盘价",
+                "解禁前20日涨跌幅",
+                "解禁后20日涨跌幅",
+            ]
+        )
     big_df = big_df.reset_index()
     big_df["index"] = big_df["index"] + 1
     big_df = big_df.rename(
@@ -226,9 +257,26 @@ def stock_restricted_release_queue_em(symbol: str = "600000") -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    if not data_json["result"]:
-        return pd.DataFrame()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    result = data_json.get("result") or {}
+    if not result.get("data"):
+        return pd.DataFrame(
+            columns=[
+                "序号",
+                "解禁时间",
+                "解禁股东数",
+                "解禁数量",
+                "实际解禁数量",
+                "未解禁数量",
+                "实际解禁数量市值",
+                "占总市值比例",
+                "占流通市值比例",
+                "解禁前一交易日收盘价",
+                "限售股类型",
+                "解禁前20日涨跌幅",
+                "解禁后20日涨跌幅",
+            ]
+        )
+    temp_df = pd.DataFrame(result["data"])
     temp_df = temp_df.reset_index()
     temp_df["index"] = temp_df["index"] + 1
     temp_df = temp_df.rename(
@@ -322,7 +370,22 @@ def stock_restricted_release_stockholder_em(
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    result = data_json.get("result") or {}
+    if not result.get("data"):
+        return pd.DataFrame(
+            columns=[
+                "序号",
+                "股东名称",
+                "解禁数量",
+                "实际解禁数量",
+                "解禁市值",
+                "锁定期",
+                "剩余未解禁数量",
+                "限售股类型",
+                "进度",
+            ]
+        )
+    temp_df = pd.DataFrame(result["data"])
     temp_df = temp_df.reset_index()
     temp_df["index"] = temp_df["index"] + 1
     temp_df = temp_df.rename(

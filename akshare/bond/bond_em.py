@@ -34,7 +34,7 @@ def bond_zh_us_yield_em(start_date: str = "19901219") -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    total_page = data_json["result"]["pages"]
+    total_page = int((data_json.get("result") or {}).get("pages") or 0)
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(1, total_page + 1), leave=False):
@@ -51,7 +51,7 @@ def bond_zh_us_yield_em(start_date: str = "19901219") -> pd.DataFrame:
         }
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         for col in temp_df.columns:
             if temp_df[col].isnull().all():  # 检查列是否包含 None 或 NaN
                 temp_df[col] = pd.to_numeric(temp_df[col], errors="coerce")
@@ -66,6 +66,24 @@ def bond_zh_us_yield_em(start_date: str = "19901219") -> pd.DataFrame:
         ):
             break
 
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "日期",
+                "中国国债收益率2年",
+                "中国国债收益率5年",
+                "中国国债收益率10年",
+                "中国国债收益率30年",
+                "中国国债收益率10年-2年",
+                "中国GDP年增率",
+                "美国国债收益率2年",
+                "美国国债收益率5年",
+                "美国国债收益率10年",
+                "美国国债收益率30年",
+                "美国国债收益率10年-2年",
+                "美国GDP年增率",
+            ]
+        )
     big_df = big_df.rename(
         columns={
             "SOLAR_DATE": "日期",

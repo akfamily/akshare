@@ -36,17 +36,59 @@ def stock_analyst_rank_em(year: str = "2024") -> pd.DataFrame:
         "limit": "top100",
     }
     r = http.get(url, params=params, headers=headers)
+    if r.status_code == 204 or not r.text.strip():
+        return pd.DataFrame(
+            columns=[
+                "序号",
+                "分析师名称",
+                "分析师单位",
+                "年度指数",
+                f"{year}年收益率",
+                "3个月收益率",
+                "6个月收益率",
+                "12个月收益率",
+                "成分股个数",
+                f"{year}最新个股评级-股票名称",
+                f"{year}最新个股评级-股票代码",
+                "分析师ID",
+                "行业代码",
+                "行业",
+                "更新日期",
+                "年度",
+            ]
+        )
     data_json = r.json()
-    total_page = data_json["result"]["pages"]
+    total_page = int((data_json.get("result") or {}).get("pages") or 0)
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(1, total_page + 1), leave=False):
         params.update({"pageNumber": page})
         r = http.get(url, params=params, headers=headers)
         data_json = r.json()
-        data_df = pd.DataFrame(data_json["result"]["data"])
+        data_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat(objs=[big_df, data_df], ignore_index=True)
 
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "序号",
+                "分析师名称",
+                "分析师单位",
+                "年度指数",
+                f"{year}年收益率",
+                "3个月收益率",
+                "6个月收益率",
+                "12个月收益率",
+                "成分股个数",
+                f"{year}最新个股评级-股票名称",
+                f"{year}最新个股评级-股票代码",
+                "分析师ID",
+                "行业代码",
+                "行业",
+                "更新日期",
+                "年度",
+            ]
+        )
     big_df = big_df.reset_index()
     big_df["index"] = list(range(1, len(big_df) + 1))
     big_df.columns = [
@@ -130,7 +172,22 @@ def stock_analyst_detail_em(
         }
         r = http.get(url, params=params, headers=headers)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        rows = (data_json.get("result") or {}).get("data") or []
+        if not rows:
+            return pd.DataFrame(
+                columns=[
+                    "序号",
+                    "股票代码",
+                    "股票名称",
+                    "调入日期",
+                    "最新评级日期",
+                    "当前评级名称",
+                    "成交价格(前复权)",
+                    "最新价格",
+                    "阶段涨跌幅",
+                ]
+            )
+        temp_df = pd.DataFrame(rows)
         temp_df = temp_df.reset_index()
         temp_df["index"] = list(range(1, len(temp_df) + 1))
         temp_df = temp_df.rename(
@@ -185,7 +242,21 @@ def stock_analyst_detail_em(
         }
         r = http.get(url, params=params, headers=headers)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        rows = (data_json.get("result") or {}).get("data") or []
+        if not rows:
+            return pd.DataFrame(
+                columns=[
+                    "序号",
+                    "股票代码",
+                    "股票名称",
+                    "调入日期",
+                    "调出日期",
+                    "调入时评级名称",
+                    "调出原因",
+                    "累计涨跌幅",
+                ]
+            )
+        temp_df = pd.DataFrame(rows)
         temp_df = temp_df.reset_index()
         temp_df["index"] = list(range(1, len(temp_df) + 1))
         temp_df = temp_df.rename(
@@ -232,7 +303,10 @@ def stock_analyst_detail_em(
         }
         r = http.get(url, params=params, headers=headers)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        rows = (data_json.get("result") or {}).get("data") or []
+        if not rows:
+            return pd.DataFrame(columns=["date", "value"])
+        temp_df = pd.DataFrame(rows)
         temp_df = temp_df[
             [
                 "TRADE_DATE",

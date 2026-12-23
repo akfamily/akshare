@@ -34,15 +34,32 @@ def stock_register_all_em() -> pd.DataFrame:
     }
     r = http.get(url, params=params, headers=headers)
     data_json = r.json()
-    page_num = data_json["result"]["pages"]
+    page_num = (data_json.get("result") or {}).get("pages") or 0
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(1, page_num + 1), leave=False):
         params.update({"pageNumber": page})
         r = http.get(url, params=params, headers=headers)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "序号",
+                "企业名称",
+                "最新状态",
+                "注册地",
+                "行业",
+                "保荐机构",
+                "律师事务所",
+                "会计师事务所",
+                "更新日期",
+                "受理日期",
+                "拟上市地点",
+                "招股说明书",
+            ]
+        )
     big_df = big_df.reset_index()
     big_df["index"] = big_df.index + 1
     big_df = big_df.rename(
@@ -107,15 +124,32 @@ def stock_register_kcb() -> pd.DataFrame:
     }
     r = http.get(url, params=params, headers=headers)
     data_json = r.json()
-    page_num = data_json["result"]["pages"]
+    page_num = (data_json.get("result") or {}).get("pages") or 0
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(1, page_num + 1), leave=False):
         params.update({"pageNumber": page})
         r = http.get(url, params=params, headers=headers)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "序号",
+                "企业名称",
+                "最新状态",
+                "注册地",
+                "行业",
+                "保荐机构",
+                "律师事务所",
+                "会计师事务所",
+                "更新日期",
+                "受理日期",
+                "拟上市地点",
+                "招股说明书",
+            ]
+        )
     big_df = big_df.reset_index()
     big_df["index"] = big_df.index + 1
     big_df = big_df.rename(
@@ -180,15 +214,32 @@ def stock_register_cyb() -> pd.DataFrame:
     }
     r = http.get(url, params=params, headers=headers)
     data_json = r.json()
-    page_num = data_json["result"]["pages"]
+    page_num = (data_json.get("result") or {}).get("pages") or 0
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(1, page_num + 1), leave=False):
         params.update({"pageNumber": page})
         r = http.get(url, params=params, headers=headers)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "序号",
+                "企业名称",
+                "最新状态",
+                "注册地",
+                "行业",
+                "保荐机构",
+                "律师事务所",
+                "会计师事务所",
+                "更新日期",
+                "受理日期",
+                "拟上市地点",
+                "招股说明书",
+            ]
+        )
     big_df = big_df.reset_index()
     big_df["index"] = big_df.index + 1
     big_df = big_df.rename(
@@ -253,15 +304,32 @@ def stock_register_bj() -> pd.DataFrame:
     }
     r = http.get(url, params=params, headers=headers)
     data_json = r.json()
-    page_num = data_json["result"]["pages"]
+    page_num = (data_json.get("result") or {}).get("pages") or 0
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(1, page_num + 1), leave=False):
         params.update({"pageNumber": page})
         r = http.get(url, params=params, headers=headers)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "序号",
+                "企业名称",
+                "最新状态",
+                "注册地",
+                "行业",
+                "保荐机构",
+                "律师事务所",
+                "会计师事务所",
+                "更新日期",
+                "受理日期",
+                "拟上市地点",
+                "招股说明书",
+            ]
+        )
     big_df = big_df.reset_index()
     big_df["index"] = big_df.index + 1
     big_df = big_df.rename(
@@ -326,15 +394,32 @@ def stock_register_sh() -> pd.DataFrame:
     }
     r = http.get(url, params=params, headers=headers)
     data_json = r.json()
-    page_num = data_json["result"]["pages"]
+    page_num = (data_json.get("result") or {}).get("pages") or 0
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(1, page_num + 1), leave=False):
         params.update({"pageNumber": page})
         r = http.get(url, params=params, headers=headers)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "序号",
+                "企业名称",
+                "最新状态",
+                "注册地",
+                "行业",
+                "保荐机构",
+                "律师事务所",
+                "会计师事务所",
+                "更新日期",
+                "受理日期",
+                "拟上市地点",
+                "招股说明书",
+            ]
+        )
     big_df = big_df.reset_index()
     big_df["index"] = big_df.index + 1
     big_df = big_df.rename(
@@ -399,15 +484,32 @@ def stock_register_sz() -> pd.DataFrame:
     }
     r = http.get(url, params=params, headers=headers)
     data_json = r.json()
-    page_num = data_json["result"]["pages"]
+    page_num = (data_json.get("result") or {}).get("pages") or 0
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(1, page_num + 1), leave=False):
         params.update({"pageNumber": page})
         r = http.get(url, params=params, headers=headers)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "序号",
+                "企业名称",
+                "最新状态",
+                "注册地",
+                "行业",
+                "保荐机构",
+                "律师事务所",
+                "会计师事务所",
+                "更新日期",
+                "受理日期",
+                "拟上市地点",
+                "招股说明书",
+            ]
+        )
     big_df = big_df.reset_index()
     big_df["index"] = big_df.index + 1
     big_df = big_df.rename(
@@ -471,15 +573,34 @@ def stock_register_db() -> pd.DataFrame:
     }
     r = http.get(url, params=params, headers=headers)
     data_json = r.json()
-    page_num = data_json["result"]["pages"]
+    page_num = (data_json.get("result") or {}).get("pages") or 0
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(1, page_num + 1), leave=False):
         params.update({"pageNumber": page})
         r = http.get(url, params=params, headers=headers)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "序号",
+                "企业名称",
+                "证券代码",
+                "证券简称",
+                "经营范围",
+                "最近年度",
+                "最近一年营业收入",
+                "最近一年净利润",
+                "最近两年累计净利润",
+                "最近三年累计营业收入",
+                "最近三年累计研发投入",
+                "最近三年研发投入占比",
+                "最近三年累计经营现金流",
+                "总市值",
+            ]
+        )
     big_df = big_df.reset_index()
     big_df["index"] = range(1, len(big_df) + 1)
     big_df = big_df.rename(

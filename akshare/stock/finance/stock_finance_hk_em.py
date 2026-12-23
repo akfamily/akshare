@@ -37,7 +37,7 @@ def _get_hk_financial_report_list(stock: str) -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    result_data = data_json.get("result", {}).get("data", [])
+    result_data = (data_json.get("result") or {}).get("data") or []
     if not result_data:
         raise APIError(f"东方财富港股财务摘要接口未返回有效数据: {stock}")
     report_list = result_data[0].get("REPORT_LIST", [])
@@ -112,7 +112,24 @@ def stock_financial_hk_report_em(
         }
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        rows = (data_json.get("result") or {}).get("data") or []
+        if not rows:
+            return pd.DataFrame(
+                columns=[
+                    "证券代码",
+                    "股票代码",
+                    "股票简称",
+                    "机构代码",
+                    "报告期",
+                    "报告期类型代码",
+                    "财年截止日",
+                    "项目代码",
+                    "项目名称",
+                    "金额",
+                    "标准报告期",
+                ]
+            )
+        temp_df = pd.DataFrame(rows)
         temp_df = temp_df.rename(
             columns={
                 "SECUCODE": "证券代码",
@@ -146,7 +163,24 @@ def stock_financial_hk_report_em(
         }
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        rows = (data_json.get("result") or {}).get("data") or []
+        if not rows:
+            return pd.DataFrame(
+                columns=[
+                    "证券代码",
+                    "股票代码",
+                    "股票简称",
+                    "机构代码",
+                    "报告期",
+                    "报告期类型代码",
+                    "财年截止日",
+                    "START_DATE",
+                    "项目代码",
+                    "项目名称",
+                    "金额",
+                ]
+            )
+        temp_df = pd.DataFrame(rows)
         temp_df = temp_df.rename(
             columns={
                 "SECUCODE": "证券代码",
@@ -180,7 +214,24 @@ def stock_financial_hk_report_em(
         }
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        rows = (data_json.get("result") or {}).get("data") or []
+        if not rows:
+            return pd.DataFrame(
+                columns=[
+                    "证券代码",
+                    "股票代码",
+                    "股票简称",
+                    "机构代码",
+                    "报告期",
+                    "报告期类型代码",
+                    "财年截止日",
+                    "START_DATE",
+                    "项目代码",
+                    "项目名称",
+                    "金额",
+                ]
+            )
+        temp_df = pd.DataFrame(rows)
         temp_df = temp_df.rename(
             columns={
                 "SECUCODE": "证券代码",
@@ -233,7 +284,10 @@ def stock_financial_hk_analysis_indicator_em(
         params.update({"filter": f"""(SECUCODE="{symbol}.HK")"""})
     r = http.get(url, params=params)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    rows = (data_json.get("result") or {}).get("data") or []
+    if not rows:
+        return pd.DataFrame()
+    temp_df = pd.DataFrame(rows)
     if (
         not temp_df.empty
         and "REPORT_DATE" in temp_df.columns

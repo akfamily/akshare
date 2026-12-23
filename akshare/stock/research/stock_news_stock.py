@@ -68,7 +68,19 @@ def stock_news_em(symbol: str = "603777") -> pd.DataFrame:
     data_json = json.loads(
         data_text.strip("jQuery35101792940631092459_1764599530165(")[:-1]
     )
-    temp_df = pd.DataFrame(data_json["result"]["cmsArticleWebOld"])
+    rows = (data_json.get("result") or {}).get("cmsArticleWebOld") or []
+    if not rows:
+        return pd.DataFrame(
+            columns=[
+                "关键词",
+                "新闻标题",
+                "新闻内容",
+                "发布时间",
+                "文章来源",
+                "新闻链接",
+            ]
+        )
+    temp_df = pd.DataFrame(rows)
     temp_df["url"] = "http://finance.eastmoney.com/a/" + temp_df["code"] + ".html"
     temp_df = temp_df.rename(
         columns={

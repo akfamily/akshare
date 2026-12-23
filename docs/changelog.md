@@ -8,6 +8,17 @@ tocdepth: 2
 
 ## 1.20.x
 
+(v1-20-90)=
+### 1.20.90 fix: return empty DataFrames with standard columns when upstream result is empty
+
+1. 东方财富数据中心接口在上游返回 `result` 为 `null` 或缺少 `result` 键时，不再抛 `TypeError: 'NoneType' object is not subscriptable`、`KeyError` 或 `ValueError: No objects to concatenate`，统一返回带标准列名的空表。涉及分页接口的 `pages`/`data` 取值和单次查询接口的 `data` 取值，覆盖 stock_dzjy_em、stock_lhb_em、stock_gdfx_em、stock_gpzy_em、stock_fund_hold、stock_yzxdr_em、stock_fhps_em、stock_gsrl_em、stock_restricted_em、stock_report_em、stock_comment_em、stock_profile_em、stock_zh_comparison_em、stock_analyst_em、stock_hold_control_em、stock_profit_forecast_em、stock_qsjy_em、stock_zdhtmx_em、stock_value_em、stock_sy_em、stock_account_em、stock_hsgt_em、stock_margin_em、stock_gddh_em、stock_gdzjc_em、stock_dxsyl_em、stock_ipo_declare、stock_ipo_review、stock_ipo_tutor、stock_register_em、stock_repurchase_em、stock_tfp_em、stock_zf_pg、stock_hk_comparison_em、stock_hk_dividend_payout_em 等
+2. 东方财富宏观接口（macro_china、macro_australia、macro_canada、macro_china_hk、macro_germany、macro_japan、macro_swiss、macro_uk、macro_usa）在 `result` 为空时返回带标准列名的空表
+3. 东方财富其他类目接口一并处理：bond_cb_info_em、bond_cb_value_analysis_em、bond_cb_list_em、bond_zh_us_yield_em、energy_oil_hist、index_sox_em、interest_rate_lpr_em、interest_rate_interbank_em、option_lhb_em、futures_comex_em、futures_inventory_em
+4. stock_financial_us_report_em 与 stock_financial_us_analysis_indicator_em 对无效美股代码抛出明确的 `InvalidParameterError`，不再抛 `IndexError`；stock_financial_hk_report_em 对无效港股代码抛出 `APIError`；stock_analyst_rank_em 对上游返回 HTTP 204 空响应时返回空表
+5. 新浪期权接口（option_finance_sina 的 option_sse_list_sina、option_sse_expire_day_sina、option_sse_min_sina，option_commodity_sina 的 option_commodity_contract_table_sina）在 `result` 为空时返回带标准列名的空表；bond_gb_zh_sina、bond_gb_us_sina、index_global_hist_sina、index_commodity_price_sina、option_commodity_contract_sina、option_commodity_contract_table_sina 和 interest_rate_interbank_em 传入不支持的参数时抛出明确的 `InvalidParameterError`
+6. 上交所、深交所接口（option_daily_stats_sse、option_risk_indicator_sse、stock_margin_sse、stock_margin_detail_sse、stock_margin_ratio_pa、fund_etf_scale_sse、stock_summary_szse、stock_deal_daily_sse、stock_share_hold_change_sse、stock_share_hold_change_szse、stock_info_sz_change_name）在查询日期无数据时返回带标准列名的空表，不再抛 `KeyError` 或列数不匹配的 `ValueError`
+7. stock_news_em 无搜索结果时返回带标准列名的空表
+
 (v1-20-89)=
 ### 1.20.89 fix: research_yz_rv overnight return, empty-data pagination, futures invalid symbol and index_stock_cons overlap
 

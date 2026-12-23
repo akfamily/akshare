@@ -36,7 +36,7 @@ def stock_margin_account_info() -> pd.DataFrame:
     }
     r = http.get(url=url, params=params)
     data_json = r.json()
-    total_page = data_json["result"]["pages"]
+    total_page = (data_json.get("result") or {}).get("pages") or 0
     tqdm = get_tqdm()
     big_df = pd.DataFrame()
     for page in tqdm(range(1, total_page + 1), leave=False):
@@ -50,9 +50,27 @@ def stock_margin_account_info() -> pd.DataFrame:
         )
         r = http.get(url=url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
 
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "日期",
+                "融资余额",
+                "融券余额",
+                "融资买入额",
+                "融券卖出额",
+                "证券公司数量",
+                "营业部数量",
+                "个人投资者数量",
+                "机构投资者数量",
+                "参与交易的投资者数量",
+                "有融资融券负债的投资者数量",
+                "担保物总价值",
+                "平均维持担保比例",
+            ]
+        )
     big_df = big_df.rename(
         columns={
             "STATISTICS_DATE": "日期",

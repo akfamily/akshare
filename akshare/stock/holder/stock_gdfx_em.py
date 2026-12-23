@@ -37,15 +37,34 @@ def stock_gdfx_free_holding_statistics_em(
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    total_page = data_json["result"]["pages"]
+    total_page = int((data_json.get("result") or {}).get("pages") or 0)
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(1, total_page + 1), leave=False):
         params.update({"pageNumber": page})
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "序号",
+                "股东名称",
+                "股东类型",
+                "统计次数",
+                "公告日后涨幅统计-10个交易日-平均涨幅",
+                "公告日后涨幅统计-10个交易日-最大涨幅",
+                "公告日后涨幅统计-10个交易日-最小涨幅",
+                "公告日后涨幅统计-30个交易日-平均涨幅",
+                "公告日后涨幅统计-30个交易日-最大涨幅",
+                "公告日后涨幅统计-30个交易日-最小涨幅",
+                "公告日后涨幅统计-60个交易日-平均涨幅",
+                "公告日后涨幅统计-60个交易日-最大涨幅",
+                "公告日后涨幅统计-60个交易日-最小涨幅",
+                "持有个股",
+            ]
+        )
     big_df = big_df.reset_index()
     big_df["index"] = big_df.index + 1
     big_df = big_df.rename(
@@ -138,16 +157,35 @@ def stock_gdfx_holding_statistics_em(date: str = "20260930") -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    total_page = data_json["result"]["pages"]
+    total_page = int((data_json.get("result") or {}).get("pages") or 0)
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(1, total_page + 1), leave=False):
         params.update({"pageNumber": page})
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat([big_df, temp_df], ignore_index=True)
 
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "序号",
+                "股东名称",
+                "股东类型",
+                "统计次数",
+                "公告日后涨幅统计-10个交易日-平均涨幅",
+                "公告日后涨幅统计-10个交易日-最大涨幅",
+                "公告日后涨幅统计-10个交易日-最小涨幅",
+                "公告日后涨幅统计-30个交易日-平均涨幅",
+                "公告日后涨幅统计-30个交易日-最大涨幅",
+                "公告日后涨幅统计-30个交易日-最小涨幅",
+                "公告日后涨幅统计-60个交易日-平均涨幅",
+                "公告日后涨幅统计-60个交易日-最大涨幅",
+                "公告日后涨幅统计-60个交易日-最小涨幅",
+                "持有个股",
+            ]
+        )
     big_df = big_df.reset_index()
     big_df["index"] = big_df.index + 1
     big_df = big_df.rename(
@@ -240,16 +278,31 @@ def stock_gdfx_free_holding_change_em(date: str = "20260930") -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    total_page = data_json["result"]["pages"]
+    total_page = int((data_json.get("result") or {}).get("pages") or 0)
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(1, total_page + 1), leave=False):
         params.update({"pageNumber": page})
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
 
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "序号",
+                "股东名称",
+                "股东类型",
+                "期末持股只数统计-总持有",
+                "期末持股只数统计-新进",
+                "期末持股只数统计-增加",
+                "期末持股只数统计-不变",
+                "期末持股只数统计-减少",
+                "流通市值统计",
+                "持有个股",
+            ]
+        )
     big_df = big_df.reset_index()
     big_df["index"] = big_df.index + 1
     big_df = big_df.rename(
@@ -322,16 +375,31 @@ def stock_gdfx_holding_change_em(date: str = "20260930") -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    total_page = data_json["result"]["pages"]
+    total_page = int((data_json.get("result") or {}).get("pages") or 0)
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(1, total_page + 1), leave=False):
         params.update({"pageNumber": page})
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
 
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "序号",
+                "股东名称",
+                "股东类型",
+                "期末持股只数统计-总持有",
+                "期末持股只数统计-新进",
+                "期末持股只数统计-增加",
+                "期末持股只数统计-不变",
+                "期末持股只数统计-减少",
+                "流通市值统计",
+                "持有个股",
+            ]
+        )
     big_df = big_df.reset_index()
     big_df["index"] = big_df.index + 1
     big_df = big_df.rename(
@@ -504,16 +572,33 @@ def stock_gdfx_free_holding_detail_em(date: str = "20260930") -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    total_page = data_json["result"]["pages"]
+    total_page = int((data_json.get("result") or {}).get("pages") or 0)
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(1, total_page + 1), leave=False):
         params.update({"pageNumber": page})
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat([big_df, temp_df], ignore_index=True)
 
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "序号",
+                "股东名称",
+                "股东类型",
+                "股票代码",
+                "股票简称",
+                "报告期",
+                "期末持股-数量",
+                "期末持股-数量变化",
+                "期末持股-数量变化比例",
+                "期末持股-持股变动",
+                "期末持股-流通市值",
+                "公告日",
+            ]
+        )
     big_df = big_df.reset_index()
     big_df["index"] = big_df.index + 1
     big_df = big_df.rename(
@@ -600,16 +685,34 @@ def stock_gdfx_holding_detail_em(
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    total_page = data_json["result"]["pages"]
+    total_page = int((data_json.get("result") or {}).get("pages") or 0)
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(1, total_page + 1), leave=False):
         params.update({"pageNumber": page})
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
 
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "序号",
+                "股东名称",
+                "股东类型",
+                "股票代码",
+                "股票简称",
+                "报告期",
+                "期末持股-数量",
+                "期末持股-数量变化",
+                "期末持股-数量变化比例",
+                "期末持股-持股变动",
+                "期末持股-流通市值",
+                "公告日",
+                "股东排名",
+            ]
+        )
     big_df = big_df.reset_index()
     big_df["index"] = big_df.index + 1
     big_df = big_df.rename(
@@ -686,16 +789,36 @@ def stock_gdfx_free_holding_analyse_em(date: str = "20230930") -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    total_page = data_json["result"]["pages"]
+    total_page = int((data_json.get("result") or {}).get("pages") or 0)
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(1, total_page + 1), leave=False):
         params.update({"pageNumber": page})
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
 
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "序号",
+                "股东名称",
+                "股东类型",
+                "股票代码",
+                "股票简称",
+                "报告期",
+                "期末持股-数量",
+                "期末持股-数量变化",
+                "期末持股-数量变化比例",
+                "期末持股-持股变动",
+                "期末持股-流通市值",
+                "公告日",
+                "公告日后涨跌幅-10个交易日",
+                "公告日后涨跌幅-30个交易日",
+                "公告日后涨跌幅-60个交易日",
+            ]
+        )
     big_df = big_df.reset_index()
     big_df["index"] = big_df.index + 1
     big_df = big_df.rename(
@@ -783,16 +906,36 @@ def stock_gdfx_holding_analyse_em(date: str = "20230331") -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    total_page = data_json["result"]["pages"]
+    total_page = int((data_json.get("result") or {}).get("pages") or 0)
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(1, total_page + 1), leave=False):
         params.update({"pageNumber": page})
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
 
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "序号",
+                "股东名称",
+                "股东类型",
+                "股票代码",
+                "股票简称",
+                "报告期",
+                "期末持股-数量",
+                "期末持股-数量变化",
+                "期末持股-数量变化比例",
+                "期末持股-持股变动",
+                "期末持股-流通市值",
+                "公告日",
+                "公告日后涨跌幅-10个交易日",
+                "公告日后涨跌幅-30个交易日",
+                "公告日后涨跌幅-60个交易日",
+            ]
+        )
     big_df = big_df.reset_index()
     big_df["index"] = big_df["index"] + 1
     big_df = big_df.rename(
@@ -886,16 +1029,28 @@ def stock_gdfx_free_holding_teamwork_em(symbol: str = "社保") -> pd.DataFrame:
     params.update(symbol_dict)
     r = http.get(url, params=params)
     data_json = r.json()
-    total_page = data_json["result"]["pages"]
+    total_page = int((data_json.get("result") or {}).get("pages") or 0)
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(1, total_page + 1), leave=False):
         params.update({"pageNumber": page})
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
 
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "序号",
+                "股东名称",
+                "股东类型",
+                "协同股东名称",
+                "协同股东类型",
+                "协同次数",
+                "个股详情",
+            ]
+        )
     big_df = big_df.reset_index()
     big_df["index"] = big_df.index + 1
     big_df = big_df.rename(
@@ -948,16 +1103,28 @@ def stock_gdfx_holding_teamwork_em(symbol: str = "社保") -> pd.DataFrame:
     params.update(symbol_dict)
     r = http.get(url, params=params)
     data_json = r.json()
-    total_page = data_json["result"]["pages"]
+    total_page = int((data_json.get("result") or {}).get("pages") or 0)
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(1, total_page + 1), leave=False):
         params.update({"pageNumber": page})
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
 
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "序号",
+                "股东名称",
+                "股东类型",
+                "协同股东名称",
+                "协同股东类型",
+                "协同次数",
+                "个股详情",
+            ]
+        )
     big_df = big_df.reset_index()
     big_df["index"] = big_df.index + 1
     big_df = big_df.rename(

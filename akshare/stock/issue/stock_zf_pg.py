@@ -40,7 +40,7 @@ def stock_qbzf_em() -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    total_page = data_json["result"]["pages"]
+    total_page = (data_json.get("result") or {}).get("pages") or 0
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(1, total_page + 1), leave=False):
@@ -51,9 +51,25 @@ def stock_qbzf_em() -> pd.DataFrame:
         )
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
 
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "股票代码",
+                "股票简称",
+                "增发代码",
+                "发行方式",
+                "发行总数",
+                "网上发行",
+                "发行价格",
+                "最新价",
+                "发行日期",
+                "增发上市日期",
+                "锁定期",
+            ]
+        )
     big_df = big_df.rename(
         columns={
             "SECURITY_NAME_ABBR": "股票简称",
@@ -120,7 +136,7 @@ def stock_pg_em() -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    total_page = data_json["result"]["pages"]
+    total_page = (data_json.get("result") or {}).get("pages") or 0
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(1, total_page + 1), leave=False):
@@ -131,7 +147,7 @@ def stock_pg_em() -> pd.DataFrame:
         )
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
     big_df.columns = [
         "_",
@@ -158,6 +174,24 @@ def stock_pg_em() -> pd.DataFrame:
         "_",
         "最新价",
     ]
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "股票代码",
+                "股票简称",
+                "配售代码",
+                "配股数量",
+                "配股比例",
+                "配股价",
+                "最新价",
+                "配股前总股本",
+                "配股后总股本",
+                "股权登记日",
+                "缴款起始日期",
+                "缴款截止日期",
+                "上市日",
+            ]
+        )
     big_df = big_df[
         [
             "股票代码",

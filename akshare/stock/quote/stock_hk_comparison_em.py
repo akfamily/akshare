@@ -52,8 +52,9 @@ def stock_hk_growth_comparison_em(symbol: str = "03900") -> pd.DataFrame:
         "TOASSET_YOY_RANK": "总资产同比增长率排名",
     }
     temp_df = pd.DataFrame(columns=field_mapping.values())
-    if data_json["result"] is not None:
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+    result = data_json.get("result") or {}
+    if result.get("data"):
+        temp_df = pd.DataFrame(result["data"])
         temp_df = temp_df.rename(columns=field_mapping)
         temp_df = temp_df[field_mapping.values()]
     return temp_df
@@ -109,8 +110,9 @@ def stock_hk_valuation_comparison_em(symbol: str = "03900") -> pd.DataFrame:
         "PCE_LYR_RANK": "市现率-LYR排名",
     }
     temp_df = pd.DataFrame(columns=field_mapping.values())
-    if data_json["result"] is not None:
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+    result = data_json.get("result") or {}
+    if result.get("data"):
+        temp_df = pd.DataFrame(result["data"])
         temp_df = temp_df.rename(columns=field_mapping)
         temp_df = temp_df[field_mapping.values()]
     return temp_df
@@ -158,8 +160,9 @@ def stock_hk_scale_comparison_em(symbol: str = "03900") -> pd.DataFrame:
         "GROSS_PROFIT_RANK": "净利润排名",
     }
     temp_df = pd.DataFrame(columns=field_mapping.values())
-    if data_json["result"] is not None:
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+    result = data_json.get("result") or {}
+    if result.get("data"):
+        temp_df = pd.DataFrame(result["data"])
         temp_df = temp_df.rename(columns=field_mapping)
         temp_df = temp_df[field_mapping.values()]
     return temp_df

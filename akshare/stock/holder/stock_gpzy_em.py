@@ -39,15 +39,28 @@ def stock_gpzy_profile_em() -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    total_page = data_json["result"]["pages"]
+    total_page = (data_json.get("result") or {}).get("pages") or 0
     big_df = pd.DataFrame()
     for page in range(1, total_page + 1):
         params.update({"pageNumber": page})
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
 
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "交易日期",
+                "A股质押总比例",
+                "质押公司数量",
+                "质押笔数",
+                "质押总股数",
+                "质押总市值",
+                "沪深300指数",
+                "涨跌幅",
+            ]
+        )
     big_df = big_df.rename(
         columns={
             "TRADE_DATE": "交易日期",
@@ -112,16 +125,34 @@ def stock_gpzy_pledge_ratio_em(date: str = "20240906") -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    total_page = data_json["result"]["pages"]
+    total_page = int((data_json.get("result") or {}).get("pages") or 0)
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(1, total_page + 1), leave=False):
         params.update({"pageNumber": page})
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
 
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "序号",
+                "股票代码",
+                "股票简称",
+                "交易日期",
+                "所属行业",
+                "质押比例",
+                "质押股数",
+                "质押市值",
+                "质押笔数",
+                "无限售股质押数",
+                "限售股质押数",
+                "近一年涨跌幅",
+                "所属行业代码",
+            ]
+        )
     big_df = big_df.reset_index()
     big_df["index"] = big_df.index + 1
     big_df = big_df.rename(
@@ -190,7 +221,7 @@ def _get_page_num_gpzy_market_pledge_ratio_detail(filter: str = None) -> int:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    total_page = math.ceil(int(data_json["result"]["count"]) / 500)
+    total_page = math.ceil(int((data_json.get("result") or {}).get("count") or 0) / 500)
     return total_page
 
 
@@ -219,8 +250,28 @@ def _stock_gpzy_pledge_ratio_detail_em(filter: str = None) -> pd.DataFrame:
         }
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "序号",
+                "股票代码",
+                "股票简称",
+                "股东名称",
+                "质押股份数量",
+                "占所持股份比例",
+                "占总股本比例",
+                "质押机构",
+                "最新价",
+                "质押日收盘价",
+                "预估平仓线",
+                "质押开始日期",
+                "质押结束日期",
+                "状态",
+                "公告日期",
+            ]
+        )
     big_df = big_df.reset_index()
     big_df["index"] = big_df.index + 1
     big_df = big_df.rename(
@@ -323,7 +374,21 @@ def stock_gpzy_distribute_statistics_company_em() -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    rows = (data_json.get("result") or {}).get("data") or []
+    if not rows:
+        return pd.DataFrame(
+            columns=[
+                "序号",
+                "质押机构",
+                "质押公司数量",
+                "质押笔数",
+                "质押数量",
+                "未达预警线比例",
+                "达到预警线未达平仓线比例",
+                "达到平仓线比例",
+            ]
+        )
+    temp_df = pd.DataFrame(rows)
     temp_df = temp_df.reset_index()
     temp_df["index"] = temp_df.index + 1
     temp_df = temp_df.rename(
@@ -388,7 +453,21 @@ def stock_gpzy_distribute_statistics_bank_em() -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    rows = (data_json.get("result") or {}).get("data") or []
+    if not rows:
+        return pd.DataFrame(
+            columns=[
+                "序号",
+                "质押机构",
+                "质押公司数量",
+                "质押笔数",
+                "质押数量",
+                "未达预警线比例",
+                "达到预警线未达平仓线比例",
+                "达到平仓线比例",
+            ]
+        )
+    temp_df = pd.DataFrame(rows)
     temp_df = temp_df.reset_index()
     temp_df["index"] = temp_df.index + 1
     temp_df = temp_df.rename(
@@ -451,7 +530,21 @@ def stock_gpzy_industry_data_em() -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    rows = (data_json.get("result") or {}).get("data") or []
+    if not rows:
+        return pd.DataFrame(
+            columns=[
+                "序号",
+                "行业",
+                "平均质押比例",
+                "公司家数",
+                "质押总笔数",
+                "质押总股本",
+                "最新质押市值",
+                "统计时间",
+            ]
+        )
+    temp_df = pd.DataFrame(rows)
     temp_df = temp_df.reset_index()
     temp_df["index"] = temp_df.index + 1
     temp_df = temp_df.rename(

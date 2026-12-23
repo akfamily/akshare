@@ -31,14 +31,36 @@ def stock_repurchase_em() -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    total_page = data_json["result"]["pages"]
+    total_page = (data_json.get("result") or {}).get("pages") or 0
     big_df = pd.DataFrame()
     for page in tqdm(range(1, int(total_page) + 1), leave=False):
         params.update({"pageNumber": page})
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat([big_df, temp_df], ignore_index=True)
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "股票代码",
+                "股票简称",
+                "最新价",
+                "计划回购价格区间",
+                "计划回购数量区间-下限",
+                "计划回购数量区间-上限",
+                "占公告前一日总股本比例-下限",
+                "占公告前一日总股本比例-上限",
+                "计划回购金额区间-下限",
+                "计划回购金额区间-上限",
+                "回购起始时间",
+                "实施进度",
+                "已回购股份价格区间-下限",
+                "已回购股份价格区间-上限",
+                "已回购股份数量",
+                "已回购金额",
+                "最新公告日期",
+            ]
+        )
     big_df = big_df.rename(
         {
             "DIM_SCODE": "股票代码",

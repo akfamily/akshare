@@ -331,14 +331,14 @@ def bond_cb_list_em() -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    total_page = data_json["result"]["pages"]
+    total_page = int((data_json.get("result") or {}).get("pages") or 0)
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(1, total_page + 1), leave=False):
         params.update({"pageNumber": page})
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
 
     big_df.columns = [
@@ -583,8 +583,10 @@ def bond_cb_info_em(
         )
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame.from_dict(data_json["result"]["data"])
-        return temp_df
+        rows = (data_json.get("result") or {}).get("data") or []
+        if not rows:
+            return pd.DataFrame()
+        return pd.DataFrame.from_dict(rows)
     elif indicator == "中签号":
         params.update(
             {
@@ -594,8 +596,10 @@ def bond_cb_info_em(
         )
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame.from_dict(data_json["result"]["data"])
-        return temp_df
+        rows = (data_json.get("result") or {}).get("data") or []
+        if not rows:
+            return pd.DataFrame()
+        return pd.DataFrame.from_dict(rows)
     elif indicator == "筹资用途":
         params.update(
             {
@@ -607,8 +611,10 @@ def bond_cb_info_em(
         )
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame.from_dict(data_json["result"]["data"])
-        return temp_df
+        rows = (data_json.get("result") or {}).get("data") or []
+        if not rows:
+            return pd.DataFrame()
+        return pd.DataFrame.from_dict(rows)
     elif indicator == "重要日期":
         params.update(
             {
@@ -618,8 +624,10 @@ def bond_cb_info_em(
         )
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame.from_dict(data_json["result"]["data"])
-        return temp_df
+        rows = (data_json.get("result") or {}).get("data") or []
+        if not rows:
+            return pd.DataFrame()
+        return pd.DataFrame.from_dict(rows)
     else:
         return pd.DataFrame()
 
@@ -647,7 +655,19 @@ def bond_cb_value_analysis_em(symbol: str = "113527") -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    rows = (data_json.get("result") or {}).get("data") or []
+    if not rows:
+        return pd.DataFrame(
+            columns=[
+                "日期",
+                "收盘价",
+                "纯债价值",
+                "转股价值",
+                "纯债溢价率",
+                "转股溢价率",
+            ]
+        )
+    temp_df = pd.DataFrame(rows)
     temp_df = temp_df.rename(
         columns={
             "DATE": "日期",

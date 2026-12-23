@@ -34,7 +34,12 @@ def stock_gsrl_gsdt_em(date: str = "20230808") -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    result = data_json.get("result") or {}
+    if not result.get("data"):
+        return pd.DataFrame(
+            columns=["序号", "代码", "简称", "事件类型", "具体事项", "交易日"]
+        )
+    temp_df = pd.DataFrame(result["data"])
     temp_df = temp_df.reset_index()
     temp_df["index"] = temp_df["index"] + 1
     temp_df = temp_df.rename(

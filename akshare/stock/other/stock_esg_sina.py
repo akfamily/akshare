@@ -23,7 +23,20 @@ def stock_esg_msci_sina() -> pd.DataFrame:
     url = "https://global.finance.sina.com.cn/api/openapi.php/EsgService.getMsciEsgStocks?p=1&num=100"
     r = http.get(url)
     data_json = r.json()
-    page_num = math.ceil(int(data_json["result"]["data"]["total"]) / 100)
+    total = int(((data_json.get("result") or {}).get("data") or {}).get("total") or 0)
+    page_num = math.ceil(total / 100)
+    if page_num == 0:
+        return pd.DataFrame(
+            columns=[
+                "股票代码",
+                "ESG评分",
+                "环境总评",
+                "社会责任总评",
+                "治理总评",
+                "评级日期",
+                "交易市场",
+            ]
+        )
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(1, page_num + 1), leave=False):
@@ -35,7 +48,8 @@ def stock_esg_msci_sina() -> pd.DataFrame:
         url = f"https://global.finance.sina.com.cn/api/openapi.php/EsgService.getMsciEsgStocks?p={page}&num=100"
         r = http.get(url, headers=headers)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"]["data"])
+        rows = ((data_json.get("result") or {}).get("data") or {}).get("data") or []
+        temp_df = pd.DataFrame(rows)
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
 
     big_df = big_df.rename(
@@ -109,7 +123,26 @@ def stock_esg_rft_sina() -> pd.DataFrame:
     url = "https://global.finance.sina.com.cn/api/openapi.php/EsgService.getRftEsgStocks?p=1&num=20000"
     r = http.get(url)
     data_json = r.json()
-    big_df = pd.DataFrame(data_json["result"]["data"]["data"])
+    rows = ((data_json.get("result") or {}).get("data") or {}).get("data") or []
+    if not rows:
+        return pd.DataFrame(
+            columns=[
+                "股票代码",
+                "ESG评分",
+                "ESG评分日期",
+                "环境总评",
+                "环境总评日期",
+                "社会责任总评",
+                "社会责任总评日期",
+                "治理总评",
+                "治理总评日期",
+                "争议总评",
+                "争议总评日期",
+                "行业",
+                "交易所",
+            ]
+        )
+    big_df = pd.DataFrame(rows)
     big_df = big_df.rename(
         columns={
             "symbol": "股票代码",
@@ -225,14 +258,33 @@ def stock_esg_hz_sina() -> pd.DataFrame:
     params = {"p": 1, "num": "100"}
     r = http.get(url, params=params)
     data_json = r.json()
-    total_page = math.ceil(int(data_json["result"]["data"]["total"]) / 100)
+    total = int(((data_json.get("result") or {}).get("data") or {}).get("total") or 0)
+    total_page = math.ceil(total / 100)
+    if total_page == 0:
+        return pd.DataFrame(
+            columns=[
+                "日期",
+                "股票代码",
+                "交易市场",
+                "股票名称",
+                "ESG评分",
+                "ESG等级",
+                "环境",
+                "环境等级",
+                "社会",
+                "社会等级",
+                "公司治理",
+                "公司治理等级",
+            ]
+        )
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(1, total_page + 1), leave=False):
         params = {"p": str(page), "num": "100"}
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"]["data"])
+        rows = ((data_json.get("result") or {}).get("data") or {}).get("data") or []
+        temp_df = pd.DataFrame(rows)
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
 
     big_df = big_df.rename(

@@ -136,7 +136,20 @@ def stock_report_fund_hold_detail(
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    result = data_json.get("result") or {}
+    if not result.get("data"):
+        return pd.DataFrame(
+            columns=[
+                "序号",
+                "股票代码",
+                "股票简称",
+                "持股数",
+                "持股市值",
+                "占总股本比例",
+                "占流通股本比例",
+            ]
+        )
+    temp_df = pd.DataFrame(result["data"])
     temp_df = temp_df.reset_index()
     temp_df["index"] = temp_df.index + 1
     temp_df.columns = [

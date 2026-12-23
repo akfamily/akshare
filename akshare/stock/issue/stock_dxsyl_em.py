@@ -38,15 +38,37 @@ def stock_dxsyl_em() -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    total_page = data_json["result"]["pages"]
+    total_page = (data_json.get("result") or {}).get("pages") or 0
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(1, total_page + 1), leave=False):
         params.update({"pageNumber": page})
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat([big_df, temp_df], ignore_index=True)
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "序号",
+                "股票代码",
+                "股票简称",
+                "发行价",
+                "最新价",
+                "网上-发行中签率",
+                "网上-有效申购股数",
+                "网上-有效申购户数",
+                "网上-超额认购倍数",
+                "网下-配售中签率",
+                "网下-有效申购股数",
+                "网下-有效申购户数",
+                "网下-配售认购倍数",
+                "总发行数量",
+                "开盘溢价",
+                "首日涨幅",
+                "上市日期",
+            ]
+        )
     big_df = big_df.reset_index()
     big_df["index"] = big_df.index + 1
     big_df = big_df.rename(
@@ -155,16 +177,42 @@ def stock_xgsglb_em(symbol: str = "全部股票") -> pd.DataFrame:
         }
         r = http.get(url, params=params)
         data_json = r.json()
-        total_page = data_json["result"]["pages"]
+        total_page = int((data_json.get("result") or {}).get("pages") or 0)
         big_df = pd.DataFrame()
         tqdm = get_tqdm()
         for page in tqdm(range(1, 1 + int(total_page)), leave=False):
             params.update({"pageNumber": page})
             r = http.get(url, params=params)
             data_json = r.json()
-            temp_df = pd.DataFrame(data_json["result"]["data"])
+            temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
             big_df = pd.concat([big_df, temp_df], ignore_index=True)
-
+        if big_df.empty:
+            return pd.DataFrame(
+                columns=[
+                    "代码",
+                    "简称",
+                    "申购代码",
+                    "发行总数",
+                    "网上-发行数量",
+                    "网上-申购上限",
+                    "网上-顶格所需资金",
+                    "发行价格",
+                    "申购日",
+                    "中签率",
+                    "稳获百股需配资金",
+                    "最新价格-价格",
+                    "最新价格-累计涨幅",
+                    "上市首日-上市日",
+                    "上市首日-均价",
+                    "上市首日-涨幅",
+                    "上市首日-每百股获利",
+                    "上市首日-约合年化收益",
+                    "发行市盈率",
+                    "行业市盈率",
+                    "参与申购资金",
+                    "参与申购人数",
+                ]
+            )
         big_df = big_df.rename(
             columns={
                 "ORG_CODE": "-",
@@ -290,15 +338,44 @@ def stock_xgsglb_em(symbol: str = "全部股票") -> pd.DataFrame:
         }
         r = http.get(url, params=params)
         data_json = r.json()
-        total_page = data_json["result"]["pages"]
+        total_page = int((data_json.get("result") or {}).get("pages") or 0)
         big_df = pd.DataFrame()
         tqdm = get_tqdm()
         for page in tqdm(range(1, total_page + 1), leave=False):
             params.update({"pageNumber": page})
             r = http.get(url, params=params)
             data_json = r.json()
-            temp_df = pd.DataFrame(data_json["result"]["data"])
+            temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
             big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
+        if big_df.empty:
+            return pd.DataFrame(
+                columns=[
+                    "股票代码",
+                    "股票简称",
+                    "申购代码",
+                    "交易所",
+                    "板块",
+                    "发行总数",
+                    "网上发行",
+                    "顶格申购需配市值",
+                    "申购上限",
+                    "发行价格",
+                    "最新价",
+                    "首日收盘价",
+                    "申购日期",
+                    "中签号公布日",
+                    "中签缴款日期",
+                    "上市日期",
+                    "发行市盈率",
+                    "行业市盈率",
+                    "中签率",
+                    "询价累计报价倍数",
+                    "配售对象报价家数",
+                    "连续一字板数量",
+                    "涨幅",
+                    "每中一签获利",
+                ]
+            )
         big_df = big_df.rename(
             columns={
                 "SECURITY_CODE": "股票代码",

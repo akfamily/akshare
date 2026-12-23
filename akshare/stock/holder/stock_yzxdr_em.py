@@ -42,7 +42,7 @@ def stock_yzxdr_em(date: str = "20240930") -> pd.DataFrame:
     r = http.get(url, params=params)
     data_text = r.text
     data_json = jsonish.loads(data_text[data_text.find("{") : -1])
-    total_pages = data_json["result"]["pages"]
+    total_pages = int((data_json.get("result") or {}).get("pages") or 0)
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(1, total_pages + 1), leave=False):
@@ -55,9 +55,24 @@ def stock_yzxdr_em(date: str = "20240930") -> pd.DataFrame:
         r = http.get(url, params=params)
         data_text = r.text
         data_json = jsonish.loads(data_text[data_text.find("{") : -1])
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
 
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "序号",
+                "股票代码",
+                "股票简称",
+                "一致行动人",
+                "股东排名",
+                "持股数量",
+                "持股比例",
+                "持股数量变动",
+                "行业",
+                "公告日期",
+            ]
+        )
     big_df = big_df.reset_index()
     big_df["index"] = range(1, len(big_df) + 1)
     big_df.columns = [

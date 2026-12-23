@@ -64,7 +64,26 @@ def stock_hsgt_fund_flow_summary_em() -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    rows = (data_json.get("result") or {}).get("data") or []
+    if not rows:
+        return pd.DataFrame(
+            columns=[
+                "交易日",
+                "类型",
+                "板块",
+                "资金方向",
+                "交易状态",
+                "成交净买额",
+                "资金净流入",
+                "当日资金余额",
+                "上涨数",
+                "持平数",
+                "下跌数",
+                "相关指数",
+                "指数涨跌幅",
+            ]
+        )
+    temp_df = pd.DataFrame(rows)
     temp_df.columns = [
         "交易日",
         "-",
@@ -1310,7 +1329,7 @@ def stock_hsgt_individual_detail_em(
     r = http.get(url, params=params)
     data_json = r.json()
     try:
-        data_json["result"]["pages"]
+        (data_json.get("result") or {}).get("pages") or 0
     except TypeError:
         params.update(
             {
@@ -1322,15 +1341,30 @@ def stock_hsgt_individual_detail_em(
         r = http.get(url, params=params)
         data_json = r.json()
     _require_hold_result(data_json, symbol, start_date, end_date)
-    total_page = data_json["result"]["pages"]
+    total_page = (data_json.get("result") or {}).get("pages") or 0
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(1, int(total_page) + 1), leave=False):
         params.update({"pageNumber": page})
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "持股日期",
+                "当日收盘价",
+                "当日涨跌幅",
+                "机构名称",
+                "持股数量",
+                "持股市值",
+                "持股数量占A股百分比",
+                "持股市值变化-1日",
+                "持股市值变化-5日",
+                "持股市值变化-10日",
+            ]
+        )
     big_df = big_df.rename(
         columns={
             "SECUCODE": "-",

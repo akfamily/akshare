@@ -39,7 +39,17 @@ def macro_usa_pending_home_sales_em() -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    rows = (data_json.get("result") or {}).get("data") or []
+    if not rows:
+        return pd.DataFrame(
+            columns=[
+                "时间",
+                "前值",
+                "现值",
+                "发布日期",
+            ]
+        )
+    temp_df = pd.DataFrame(rows)
     temp_df = temp_df.rename(
         columns={
             "REPORT_DATE_CH": "时间",
@@ -82,7 +92,9 @@ def macro_usa_cpi_yoy() -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    data_list = data_json["result"]["data"]
+    data_list = (data_json.get("result") or {}).get("data") or []
+    if not data_list:
+        return pd.DataFrame(columns=["时间", "发布日期", "现值", "前值"])
     temp_df = pd.DataFrame(
         data_list, columns=["REPORT_DATE", "PUBLISH_DATE", "VALUE", "PRE_VALUE"]
     )

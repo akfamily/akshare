@@ -465,7 +465,10 @@ def __get_report_date_list_delisted_em(symbol: str = "SZ000013") -> list:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    rows = (data_json.get("result") or {}).get("data") or []
+    if not rows:
+        return []
+    temp_df = pd.DataFrame(rows)
     report_date_list = [item[0] for item in temp_df["REPORT_DATE"].str.split(" ")]
     report_date_list = ["'" + item + "'" for item in report_date_list]
     return report_date_list
@@ -481,6 +484,8 @@ def stock_balance_sheet_by_report_delisted_em(symbol: str = "SZ000013") -> pd.Da
     :rtype: pandas.DataFrame
     """
     report_date_list = __get_report_date_list_delisted_em(symbol)
+    if not report_date_list:
+        return pd.DataFrame()
     url = "https://datacenter.eastmoney.com/securities/api/data/get"
     params = {
         "type": "RPT_F10_FINANCE_GBALANCE",
@@ -496,7 +501,10 @@ def stock_balance_sheet_by_report_delisted_em(symbol: str = "SZ000013") -> pd.Da
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    rows = (data_json.get("result") or {}).get("data") or []
+    if not rows:
+        return pd.DataFrame()
+    temp_df = pd.DataFrame(rows)
     temp_df["REPORT_DATE"] = pd.to_datetime(temp_df["REPORT_DATE"]).dt.date
     temp_df = temp_df.sort_values(
         by=["REPORT_DATE"], ascending=False, ignore_index=True
@@ -514,6 +522,8 @@ def stock_profit_sheet_by_report_delisted_em(symbol: str = "SZ000013") -> pd.Dat
     :rtype: pandas.DataFrame
     """
     report_date_list = __get_report_date_list_delisted_em(symbol)
+    if not report_date_list:
+        return pd.DataFrame()
     url = "https://datacenter.eastmoney.com/securities/api/data/get"
     params = {
         "type": "RPT_F10_FINANCE_GINCOME",
@@ -529,7 +539,10 @@ def stock_profit_sheet_by_report_delisted_em(symbol: str = "SZ000013") -> pd.Dat
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    rows = (data_json.get("result") or {}).get("data") or []
+    if not rows:
+        return pd.DataFrame()
+    temp_df = pd.DataFrame(rows)
     temp_df["REPORT_DATE"] = pd.to_datetime(temp_df["REPORT_DATE"]).dt.date
     temp_df = temp_df.sort_values(
         by=["REPORT_DATE"], ascending=False, ignore_index=True
@@ -549,6 +562,8 @@ def stock_cash_flow_sheet_by_report_delisted_em(
     :rtype: pandas.DataFrame
     """
     report_date_list = __get_report_date_list_delisted_em(symbol)
+    if not report_date_list:
+        return pd.DataFrame()
     url = "https://datacenter.eastmoney.com/securities/api/data/get"
     params = {
         "type": "RPT_F10_FINANCE_GCASHFLOW",
@@ -564,7 +579,10 @@ def stock_cash_flow_sheet_by_report_delisted_em(
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    rows = (data_json.get("result") or {}).get("data") or []
+    if not rows:
+        return pd.DataFrame()
+    temp_df = pd.DataFrame(rows)
     temp_df["REPORT_DATE"] = pd.to_datetime(temp_df["REPORT_DATE"]).dt.date
     temp_df = temp_df.sort_values(
         by=["REPORT_DATE"], ascending=False, ignore_index=True

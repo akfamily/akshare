@@ -43,7 +43,10 @@ def stock_margin_ratio_pa(symbol: str = "深市", date: str = "20260113") -> pd.
     }
     r = http.post(url, json=payload)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["data"]["list"])
+    rows = (data_json.get("data") or {}).get("list") or []
+    if not rows:
+        return pd.DataFrame(columns=["证券代码", "证券简称", "融资比例", "融券比例"])
+    temp_df = pd.DataFrame(rows)
     temp_df = temp_df.rename(
         columns={
             "fiMarginRatio": "融资比例",
@@ -98,7 +101,20 @@ def stock_margin_sse(
     }
     r = http.get(url, params=params, headers=headers)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"])
+    rows = data_json.get("result") or []
+    if not rows:
+        return pd.DataFrame(
+            columns=[
+                "信用交易日期",
+                "融资余额",
+                "融资买入额",
+                "融券余量",
+                "融券余量金额",
+                "融券卖出量",
+                "融资融券余额",
+            ]
+        )
+    temp_df = pd.DataFrame(rows)
     temp_df.columns = [
         "_",
         "信用交易日期",
@@ -165,7 +181,22 @@ def stock_margin_detail_sse(date: str = "20230922") -> pd.DataFrame:
     }
     r = http.get(url, params=params, headers=headers)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"])
+    rows = data_json.get("result") or []
+    if not rows:
+        return pd.DataFrame(
+            columns=[
+                "信用交易日期",
+                "标的证券代码",
+                "标的证券简称",
+                "融资余额",
+                "融资买入额",
+                "融资偿还额",
+                "融券余量",
+                "融券卖出量",
+                "融券偿还量",
+            ]
+        )
+    temp_df = pd.DataFrame(rows)
     temp_df.columns = [
         "_",
         "信用交易日期",

@@ -8,6 +8,7 @@ https://emweb.eastmoney.com/PC_USF10/pages/index.html?code=TSLA&type=web&color=w
 
 import pandas as pd
 
+from akshare.exceptions import InvalidParameterError
 from akshare.utils import http
 from akshare.utils.params import reject_old_symbol_usage
 from akshare.utils.cons import headers
@@ -39,7 +40,12 @@ def __stock_financial_us_report_query_market_em(symbol: str = "TSLA") -> str:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    stock_code = data_json["result"]["data"][0]["SECUCODE"]
+    rows = (data_json.get("result") or {}).get("data") or []
+    if not rows:
+        raise InvalidParameterError(
+            f"东方财富没有找到美股代码 {symbol} 的信息，请检查代码是否正确"
+        )
+    stock_code = rows[0]["SECUCODE"]
     return stock_code
 
 
@@ -84,7 +90,10 @@ def __stock_financial_us_report_em(
     }
     r = http.get(url, params=params, headers=headers)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    rows = (data_json.get("result") or {}).get("data") or []
+    if not rows:
+        return "()"
+    temp_df = pd.DataFrame(rows)
     temp_tuple = tuple(dict.fromkeys(temp_df["REPORT"].tolist()))
     if indicator == "年报":
         tuple_data = tuple(item.strip() for item in temp_tuple if "FY" in item)
@@ -158,7 +167,22 @@ def stock_financial_us_report_em(
     }
     r = http.get(url, params=params, headers=headers)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    rows = (data_json.get("result") or {}).get("data") or []
+    if not rows:
+        return pd.DataFrame(
+            columns=[
+                "证券代码",
+                "股票代码",
+                "股票简称",
+                "报告期",
+                "报告类型",
+                "报告期名称",
+                "项目代码",
+                "金额",
+                "项目名称",
+            ]
+        )
+    temp_df = pd.DataFrame(rows)
     temp_df = temp_df.rename(
         columns={
             "SECUCODE": "证券代码",
@@ -228,8 +252,10 @@ def stock_financial_us_analysis_indicator_em(
         raise ValueError("请输入正确的 indicator 参数")
     r = http.get(url, params=params)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
-    return temp_df
+    rows = (data_json.get("result") or {}).get("data") or []
+    if not rows:
+        return pd.DataFrame()
+    return pd.DataFrame(rows)
 
 
 if __name__ == "__main__":

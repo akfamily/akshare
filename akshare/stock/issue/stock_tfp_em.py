@@ -34,15 +34,29 @@ def stock_tfp_em(date: str = "20240426") -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    total_page = data_json["result"]["pages"]
+    total_page = (data_json.get("result") or {}).get("pages") or 0
     big_df = pd.DataFrame()
     for page in range(1, total_page + 1):
         params.update({"pageNumber": page})
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
 
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "序号",
+                "代码",
+                "名称",
+                "停牌时间",
+                "停牌截止时间",
+                "停牌期限",
+                "停牌原因",
+                "所属市场",
+                "预计复牌时间",
+            ]
+        )
     big_df = big_df.reset_index()
     big_df.columns = [
         "序号",

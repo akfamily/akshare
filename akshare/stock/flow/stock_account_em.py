@@ -35,7 +35,24 @@ def stock_account_statistics_em() -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    rows = (data_json.get("result") or {}).get("data") or []
+    if not rows:
+        return pd.DataFrame(
+            columns=[
+                "数据日期",
+                "新增投资者-数量",
+                "新增投资者-环比",
+                "新增投资者-同比",
+                "期末投资者-总量",
+                "期末投资者-A股账户",
+                "期末投资者-B股账户",
+                "沪深总市值",
+                "沪深户均市值",
+                "上证指数-收盘",
+                "上证指数-涨跌幅",
+            ]
+        )
+    temp_df = pd.DataFrame(rows)
     temp_df.columns = [
         "数据日期",
         "新增投资者-数量",

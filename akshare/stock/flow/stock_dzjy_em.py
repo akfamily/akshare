@@ -33,14 +33,28 @@ def stock_dzjy_sctj() -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    total_page = int(data_json["result"]["pages"])
+    total_page = int((data_json.get("result") or {}).get("pages") or 0)
     big_df = pd.DataFrame()
     for page in range(1, total_page + 1):
         params.update({"pageNumber": page})
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "序号",
+                "交易日期",
+                "上证指数",
+                "上证指数涨跌幅",
+                "大宗交易成交总额",
+                "溢价成交总额",
+                "溢价成交总额占比",
+                "折价成交总额",
+                "折价成交总额占比",
+            ]
+        )
     big_df = big_df.reset_index()
     big_df["index"] = big_df["index"] + 1
     big_df = big_df.rename(
@@ -125,9 +139,38 @@ def stock_dzjy_mrmx(
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    if not data_json["result"]["data"]:
-        return pd.DataFrame()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    result = data_json.get("result") or {}
+    if not result.get("data"):
+        if symbol in {"A股"}:
+            columns = [
+                "序号",
+                "交易日期",
+                "证券代码",
+                "证券简称",
+                "涨跌幅",
+                "收盘价",
+                "成交价",
+                "折溢率",
+                "成交量",
+                "成交额",
+                "成交额/流通市值",
+                "买方营业部",
+                "卖方营业部",
+            ]
+        else:
+            columns = [
+                "序号",
+                "交易日期",
+                "证券代码",
+                "证券简称",
+                "成交价",
+                "成交量",
+                "成交额",
+                "买方营业部",
+                "卖方营业部",
+            ]
+        return pd.DataFrame(columns=columns)
+    temp_df = pd.DataFrame(result["data"])
     temp_df = temp_df.reset_index()
     temp_df["index"] = temp_df.index + 1
     if symbol in {"A股"}:
@@ -388,7 +431,25 @@ def stock_dzjy_mrtj(
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    result = data_json.get("result") or {}
+    if not result.get("data"):
+        return pd.DataFrame(
+            columns=[
+                "序号",
+                "交易日期",
+                "证券代码",
+                "证券简称",
+                "涨跌幅",
+                "收盘价",
+                "成交价",
+                "折溢率",
+                "成交笔数",
+                "成交总量",
+                "成交总额",
+                "成交总额/流通市值",
+            ]
+        )
+    temp_df = pd.DataFrame(result["data"])
     temp_df = temp_df.reset_index()
     temp_df["index"] = temp_df.index + 1
     temp_df = temp_df.rename(
@@ -484,14 +545,35 @@ def stock_dzjy_hygtj(symbol: str = "近三月") -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    total_page = data_json["result"]["pages"]
+    total_page = int((data_json.get("result") or {}).get("pages") or 0)
     big_df = pd.DataFrame()
-    for page in range(1, int(total_page) + 1):
+    for page in range(1, total_page + 1):
         params.update({"pageNumber": page})
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "序号",
+                "证券代码",
+                "证券简称",
+                "最新价",
+                "涨跌幅",
+                "最近上榜日",
+                "上榜次数-总计",
+                "上榜次数-溢价",
+                "上榜次数-折价",
+                "总成交额",
+                "折溢率",
+                "成交总额/流通市值",
+                "上榜日后平均涨跌幅-1日",
+                "上榜日后平均涨跌幅-5日",
+                "上榜日后平均涨跌幅-10日",
+                "上榜日后平均涨跌幅-20日",
+            ]
+        )
     big_df = big_df.reset_index()
     big_df["index"] = big_df.index + 1
     big_df = big_df.rename(
@@ -591,14 +673,28 @@ def stock_dzjy_hyyybtj(symbol: str = "近3日") -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    total_page = data_json["result"]["pages"]
+    total_page = int((data_json.get("result") or {}).get("pages") or 0)
     big_df = pd.DataFrame()
-    for page in range(1, int(total_page) + 1):
+    for page in range(1, total_page + 1):
         params.update({"pageNumber": page})
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "序号",
+                "最近上榜日",
+                "营业部名称",
+                "次数总计-买入",
+                "次数总计-卖出",
+                "成交金额统计-买入",
+                "成交金额统计-卖出",
+                "成交金额统计-净买入额",
+                "买入的股票",
+            ]
+        )
     big_df = big_df.reset_index()
     big_df["index"] = big_df.index + 1
     big_df = big_df.rename(
@@ -674,14 +770,33 @@ def stock_dzjy_yybph(symbol: str = "近三月") -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    total_page = data_json["result"]["pages"]
+    total_page = int((data_json.get("result") or {}).get("pages") or 0)
     big_df = pd.DataFrame()
-    for page in range(1, int(total_page) + 1):
+    for page in range(1, total_page + 1):
         params.update({"pageNumber": page})
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "序号",
+                "营业部名称",
+                "上榜后1天-买入次数",
+                "上榜后1天-平均涨幅",
+                "上榜后1天-上涨概率",
+                "上榜后5天-买入次数",
+                "上榜后5天-平均涨幅",
+                "上榜后5天-上涨概率",
+                "上榜后10天-买入次数",
+                "上榜后10天-平均涨幅",
+                "上榜后10天-上涨概率",
+                "上榜后20天-买入次数",
+                "上榜后20天-平均涨幅",
+                "上榜后20天-上涨概率",
+            ]
+        )
 
     big_df = big_df.reset_index()
     big_df["index"] = big_df.index + 1

@@ -37,16 +37,26 @@ def interest_rate_lpr_em() -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    total_page = data_json["result"]["pages"]
+    total_page = int((data_json.get("result") or {}).get("pages") or 0)
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(1, total_page + 1), leave=False):
         params.update({"pageNumber": page})
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
 
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "日期",
+                "1年期LPR",
+                "5年期以上LPR",
+                "短期贷款利率",
+                "中长期贷款利率",
+            ]
+        )
     big_df["TRADE_DATE"] = pd.to_datetime(big_df["TRADE_DATE"], errors="coerce").dt.date
     big_df["LPR1Y"] = pd.to_numeric(big_df["LPR1Y"], errors="coerce")
     big_df["LPR5Y"] = pd.to_numeric(big_df["LPR5Y"], errors="coerce")

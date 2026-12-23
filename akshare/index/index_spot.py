@@ -8,6 +8,7 @@ https://finance.sina.com.cn/futuremarket/spotprice.shtml#titlePos_0
 
 import pandas as pd
 
+from akshare.exceptions import InvalidParameterError
 from akshare.utils import http
 
 
@@ -26,11 +27,18 @@ def index_commodity_price_sina(symbol: str = "波罗的海干散货指数") -> p
         "钢坯价格指数": "GP",
         "澳大利亚粉矿价格": "PB",
     }
+    if symbol not in symbol_url_dict:
+        raise InvalidParameterError(
+            f"不支持的 symbol: {symbol}，可选值为: {list(symbol_url_dict)}"
+        )
     params = {"symbol": symbol_url_dict[symbol], "table": "0"}
     r = http.get(url, params=params)
     r.encoding = "gbk"
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"]["data"])
+    rows = ((data_json.get("result") or {}).get("data") or {}).get("data") or []
+    if not rows:
+        return pd.DataFrame(columns=["日期", "指数", "涨跌额", "涨跌幅"])
+    temp_df = pd.DataFrame(rows)
     temp_df = temp_df[["opendate", "price", "zde", "zdf"]]
     temp_df.columns = ["日期", "指数", "涨跌额", "涨跌幅"]
     temp_df["日期"] = pd.to_datetime(

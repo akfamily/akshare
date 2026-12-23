@@ -38,7 +38,27 @@ def stock_hk_security_profile_em(symbol: str = "03900") -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    rows = (data_json.get("result") or {}).get("data") or []
+    if not rows:
+        return pd.DataFrame(
+            columns=[
+                "证券代码",
+                "证券简称",
+                "上市日期",
+                "证券类型",
+                "发行价",
+                "发行量(股)",
+                "每手股数",
+                "每股面值",
+                "交易所",
+                "板块",
+                "年结日",
+                "ISIN（国际证券识别编码）",
+                "是否沪港通标的",
+                "是否深港通标的",
+            ]
+        )
+    temp_df = pd.DataFrame(rows)
     field_mapping = {
         "BOARD": "板块",
         "GANGGUTONGBIAODIHU": "是否沪港通标的",
@@ -104,7 +124,30 @@ def stock_hk_company_profile_em(symbol: str = "03900") -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    rows = (data_json.get("result") or {}).get("data") or []
+    if not rows:
+        return pd.DataFrame(
+            columns=[
+                "公司名称",
+                "英文名称",
+                "注册地",
+                "注册地址",
+                "公司成立日期",
+                "所属行业",
+                "董事长",
+                "公司秘书",
+                "员工人数",
+                "办公地址",
+                "公司网址",
+                "E-MAIL",
+                "年结日",
+                "联系电话",
+                "核数师",
+                "传真",
+                "公司介绍",
+            ]
+        )
+    temp_df = pd.DataFrame(rows)
     field_mapping = {
         "ACCOUNT_FIRM": "核数师",
         "ADDRESS": "办公地址",
@@ -181,7 +224,34 @@ def stock_hk_financial_indicator_em(symbol: str = "03900") -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    rows = (data_json.get("result") or {}).get("data") or []
+    if not rows:
+        return pd.DataFrame(
+            columns=[
+                "基本每股收益(元)",
+                "每股净资产(元)",
+                "法定股本(股)",
+                "每手股",
+                "每股股息TTM(港元)",
+                "派息比率(%)",
+                "已发行股本(股)",
+                "已发行股本-H股(股)",
+                "每股经营现金流(元)",
+                "股息率TTM(%)",
+                "总市值(港元)",
+                "港股市值(港元)",
+                "营业总收入",
+                "营业总收入滚动环比增长(%)",
+                "销售净利率(%)",
+                "净利润",
+                "净利润滚动环比增长(%)",
+                "股东权益回报率(%)",
+                "市盈率",
+                "市净率",
+                "总资产回报率(%)",
+            ]
+        )
+    temp_df = pd.DataFrame(rows)
     field_mapping = {
         "SECURITY_CODE": "股票代码",
         "BASIC_EPS": "基本每股收益(元)",
@@ -284,8 +354,9 @@ def stock_hk_dividend_payout_em(symbol: str = "03900") -> pd.DataFrame:
     ]
 
     temp_df = pd.DataFrame(columns=columns)
-    if data_json["result"] is not None:
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+    result = data_json.get("result") or {}
+    if result.get("data"):
+        temp_df = pd.DataFrame(result["data"])
         temp_df = temp_df.rename(columns=field_mapping)
         temp_df = temp_df[columns]
         temp_df["最新公告日期"] = pd.to_datetime(

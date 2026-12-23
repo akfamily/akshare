@@ -42,16 +42,39 @@ def stock_fhps_em(date: str = "20231231") -> pd.DataFrame:
 
     r = http.get(url, params=params)
     data_json = r.json()
-    total_pages = int(data_json["result"]["pages"])
+    total_pages = int((data_json.get("result") or {}).get("pages") or 0)
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(1, total_pages + 1), leave=False):
         params.update({"pageNumber": page})
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
 
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "代码",
+                "名称",
+                "送转股份-送转总比例",
+                "送转股份-送转比例",
+                "送转股份-转股比例",
+                "现金分红-现金分红比例",
+                "现金分红-股息率",
+                "每股收益",
+                "每股净资产",
+                "每股公积金",
+                "每股未分配利润",
+                "净利润同比增长",
+                "总股本",
+                "预案公告日",
+                "股权登记日",
+                "除权除息日",
+                "方案进度",
+                "最新公告日期",
+            ]
+        )
     big_df.columns = [
         "_",
         "名称",
@@ -164,16 +187,40 @@ def stock_fhps_detail_em(symbol: str = "300073") -> pd.DataFrame:
 
     r = http.get(url, params=params)
     data_json = r.json()
-    total_pages = int(data_json["result"]["pages"])
+    total_pages = int((data_json.get("result") or {}).get("pages") or 0)
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(1, total_pages + 1), leave=False):
         params.update({"pageNumber": page})
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
 
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "报告期",
+                "业绩披露日期",
+                "送转股份-送转总比例",
+                "送转股份-送股比例",
+                "送转股份-转股比例",
+                "现金分红-现金分红比例",
+                "现金分红-现金分红比例描述",
+                "现金分红-股息率",
+                "每股收益",
+                "每股净资产",
+                "每股公积金",
+                "每股未分配利润",
+                "净利润同比增长",
+                "总股本",
+                "预案公告日",
+                "股权登记日",
+                "除权除息日",
+                "方案进度",
+                "最新公告日期",
+            ]
+        )
     big_df.columns = [
         "_",
         "-",

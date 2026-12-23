@@ -43,7 +43,23 @@ def option_lhb_em(
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    rows = (data_json.get("result") or {}).get("data") or []
+    if not rows:
+        return pd.DataFrame(
+            columns=[
+                "交易类型",
+                "交易日期",
+                "证券代码",
+                "标的名称",
+                "名次",
+                "机构",
+                "交易量",
+                "增减",
+                "净认沽量",
+                "占总交易量比例",
+            ]
+        )
+    temp_df = pd.DataFrame(rows)
     if indicator == "期权交易情况-认沽交易量":
         temp_df = temp_df.iloc[:7, :]
         temp_df.columns = [

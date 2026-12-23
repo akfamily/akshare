@@ -32,7 +32,11 @@ def futures_inventory_em(symbol: str = "A") -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
+    if temp_df.empty:
+        raise ValueError(
+            f"请输入正确的 symbol, 可选项为: {futures_inventory_em_symbol_dict}"
+        )
     symbol_dict = dict(zip(temp_df["TRADE_TYPE"], temp_df["TRADE_CODE"]))
     if symbol in symbol_dict.keys():
         product_id = symbol_dict[symbol]
@@ -54,7 +58,10 @@ def futures_inventory_em(symbol: str = "A") -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    rows = (data_json.get("result") or {}).get("data") or []
+    if not rows:
+        return pd.DataFrame(columns=["日期", "库存", "增减"])
+    temp_df = pd.DataFrame(rows)
     temp_df.columns = ["-", "日期", "库存", "增减"]
     temp_df = temp_df[["日期", "库存", "增减"]]
     temp_df = temp_df.sort_values(["日期"])

@@ -40,7 +40,23 @@ def option_risk_indicator_sse(date: str = "20240626") -> pd.DataFrame:
     }
     r = http.get(url, params=params, headers=headers)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"])
+    rows = data_json.get("result") or []
+    if not rows:
+        return pd.DataFrame(
+            columns=[
+                "交易日期",
+                "合约编码",
+                "合约交易代码",
+                "合约简称",
+                "Delta",
+                "Theta",
+                "Gamma",
+                "Vega",
+                "Rho",
+                "隐含波动率",
+            ]
+        )
+    temp_df = pd.DataFrame(rows)
     temp_df = temp_df[
         [
             "TRADE_DATE",

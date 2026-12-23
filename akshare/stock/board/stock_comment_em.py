@@ -38,16 +38,35 @@ def stock_comment_em() -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    total_page = data_json["result"]["pages"]
+    total_page = int((data_json.get("result") or {}).get("pages") or 0)
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(1, total_page + 1), leave=False):
         params.update({"pageNumber": page})
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
 
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "序号",
+                "代码",
+                "名称",
+                "最新价",
+                "涨跌幅",
+                "换手率",
+                "市盈率",
+                "主力成本",
+                "机构参与度",
+                "综合得分",
+                "上升",
+                "目前排名",
+                "关注指数",
+                "交易日",
+            ]
+        )
     big_df = big_df.reset_index()
     big_df["index"] = big_df.index + 1
     big_df.columns = [
@@ -138,7 +157,10 @@ def stock_comment_detail_zlkp_jgcyd_em(symbol: str = "600000") -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    result = data_json.get("result") or {}
+    if not result.get("data"):
+        return pd.DataFrame(columns=["交易日", "机构参与度"])
+    temp_df = pd.DataFrame(result["data"])
     temp_df = temp_df[["TRADE_DATE", "ORG_PARTICIPATE"]]
     temp_df.columns = ["交易日", "机构参与度"]
     temp_df["交易日"] = pd.to_datetime(temp_df["交易日"], errors="coerce").dt.date
@@ -169,7 +191,10 @@ def stock_comment_detail_zhpj_lspf_em(symbol: str = "600000") -> pd.DataFrame:
     }
     r = http.get(url=url, params=params)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    result = data_json.get("result") or {}
+    if not result.get("data"):
+        return pd.DataFrame(columns=["交易日", "评分"])
+    temp_df = pd.DataFrame(result["data"])
     temp_df = temp_df.rename(
         columns={
             "TOTAL_SCORE": "评分",
@@ -206,7 +231,10 @@ def stock_comment_detail_scrd_focus_em(symbol: str = "600000") -> pd.DataFrame:
     }
     r = http.get(url=url, params=params)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    result = data_json.get("result") or {}
+    if not result.get("data"):
+        return pd.DataFrame(columns=["交易日", "用户关注指数"])
+    temp_df = pd.DataFrame(result["data"])
     temp_df = temp_df.rename(
         columns={
             "MARKET_FOCUS": "用户关注指数",
@@ -256,7 +284,18 @@ def stock_comment_detail_scrd_desire_em(
     jsonp_data = r.text
     json_str = re.search(r"\((.*)\)", jsonp_data).group(1)
     data_json = json.loads(json_str)
-    data_list = data_json["result"]["data"]
+    data_list = (data_json.get("result") or {}).get("data") or []
+    if not data_list:
+        return pd.DataFrame(
+            columns=[
+                "交易日期",
+                "股票代码",
+                "参与意愿",
+                "5日平均参与意愿",
+                "参与意愿变化",
+                "5日平均变化",
+            ]
+        )
     temp_df = pd.DataFrame(data_list)
     temp_df["TRADE_DATE"] = pd.to_datetime(
         temp_df["TRADE_DATE"], errors="coerce"

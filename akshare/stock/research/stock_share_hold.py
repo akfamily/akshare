@@ -64,8 +64,28 @@ def stock_share_hold_change_sse(symbol: str = "600000") -> pd.DataFrame:
         )
         r = http.get(url, headers=headers, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"])
-        big_df = pd.concat(objs=[big_df, temp_df], axis=0, ignore_index=True)
+        rows = data_json.get("result") or []
+        if rows:
+            temp_df = pd.DataFrame(rows)
+            big_df = pd.concat(objs=[big_df, temp_df], axis=0, ignore_index=True)
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "公司代码",
+                "公司名称",
+                "姓名",
+                "职务",
+                "股票种类",
+                "货币种类",
+                "本次变动前持股数",
+                "变动数",
+                "本次变动平均价格",
+                "变动后持股数",
+                "变动原因",
+                "变动日期",
+                "填报日期",
+            ]
+        )
     big_df = big_df.rename(
         columns={
             "STOCK_TYPE": "股票种类",
@@ -149,8 +169,27 @@ def stock_share_hold_change_szse(symbol: str = "全部") -> pd.DataFrame:
         )
         r = http.get(url, headers=headers, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json[0]["data"])
-        big_df = pd.concat(objs=[big_df, temp_df], axis=0, ignore_index=True)
+        rows = data_json[0].get("data") or []
+        if rows:
+            temp_df = pd.DataFrame(rows)
+            big_df = pd.concat(objs=[big_df, temp_df], axis=0, ignore_index=True)
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "证券代码",
+                "证券简称",
+                "董监高姓名",
+                "变动日期",
+                "变动股份数量",
+                "成交均价",
+                "变动原因",
+                "变动比例",
+                "当日结存股数",
+                "股份变动人姓名",
+                "职务",
+                "变动人与董监高的关系",
+            ]
+        )
     big_df = big_df.rename(
         columns={
             "zqdm": "证券代码",
@@ -221,7 +260,24 @@ def stock_share_hold_change_bse(symbol: str = "430489") -> pd.DataFrame:
     data_text = r.text
     data_text = data_text.strip("null(").strip(")")
     data_json = json.loads(data_text)
-    total_page = data_json[0]["result"]["totalPages"]
+    first = data_json[0] if data_json else {}
+    result = first.get("result") or {}
+    total_page = int(result.get("totalPages") or 0)
+    if not total_page:
+        return pd.DataFrame(
+            columns=[
+                "代码",
+                "简称",
+                "姓名",
+                "职务",
+                "变动日期",
+                "变动股数",
+                "变动前持股数",
+                "变动后持股数",
+                "变动均价",
+                "变动原因",
+            ]
+        )
     big_df = pd.DataFrame()
     for page in tqdm(range(0, total_page), leave=False):
         params.update(
@@ -233,8 +289,10 @@ def stock_share_hold_change_bse(symbol: str = "430489") -> pd.DataFrame:
         data_text = r.text
         data_text = data_text.strip("null(").strip(")")
         data_json = json.loads(data_text)
-        temp_df = pd.DataFrame(data_json[0]["result"]["content"])
-        big_df = pd.concat(objs=[big_df, temp_df], axis=0, ignore_index=True)
+        rows = (data_json[0].get("result") or {}).get("content") or []
+        if rows:
+            temp_df = pd.DataFrame(rows)
+            big_df = pd.concat(objs=[big_df, temp_df], axis=0, ignore_index=True)
     big_df = big_df.rename(
         columns={
             "changeAmount": "变动股数",

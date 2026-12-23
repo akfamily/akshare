@@ -40,6 +40,14 @@ def stock_summary_szse(date: str = "20240830") -> pd.DataFrame:
     with warnings.catch_warnings(record=True):
         warnings.simplefilter("always")
         temp_df = pd.read_excel(BytesIO(r.content), engine="openpyxl")
+    if (
+        temp_df.empty
+        or "证券类别" not in temp_df.columns
+        or temp_df["证券类别"].astype(str).str.contains("没有找到符合条件的数据").any()
+    ):
+        return pd.DataFrame(
+            columns=["证券类别", "数量", "成交金额", "总市值", "流通市值"]
+        )
     temp_df["证券类别"] = temp_df["证券类别"].str.strip()
     temp_df.iloc[:, 2:] = temp_df.iloc[:, 2:].map(lambda x: x.replace(",", ""))
     temp_df = temp_df.rename(
@@ -279,7 +287,12 @@ def stock_deal_daily_sse(date: str = "20241216") -> pd.DataFrame:
     }
     r = http.get(url, params=params, headers=headers)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"])
+    rows = data_json.get("result") or []
+    if not rows:
+        return pd.DataFrame(
+            columns=["单日情况", "股票", "主板A", "主板B", "科创板", "股票回购"]
+        )
+    temp_df = pd.DataFrame(rows)
     temp_df = temp_df.T
     temp_df = temp_df.reset_index()
     if len(temp_df.columns) == 5:

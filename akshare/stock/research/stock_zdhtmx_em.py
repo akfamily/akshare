@@ -41,7 +41,7 @@ def stock_zdhtmx_em(
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    total_page = data_json["result"]["pages"]
+    total_page = int((data_json.get("result") or {}).get("pages") or 0)
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page in tqdm(range(1, total_page + 1), leave=False):
@@ -52,8 +52,28 @@ def stock_zdhtmx_em(
         )
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat(objs=[big_df, temp_df], axis=0, ignore_index=True)
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "序号",
+                "股票代码",
+                "股票简称",
+                "签署主体",
+                "签署主体-与上市公司关系",
+                "其他签署方",
+                "其他签署方-与上市公司关系",
+                "合同类型",
+                "合同名称",
+                "合同金额",
+                "上年度营业收入",
+                "占上年度营业收入比例",
+                "最新财务报表的营业收入",
+                "签署日期",
+                "公告日期",
+            ]
+        )
     big_df = big_df.reset_index()
     big_df["index"] = big_df["index"] + 1
     big_df = big_df.rename(

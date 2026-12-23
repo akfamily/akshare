@@ -62,8 +62,9 @@ def stock_zh_growth_comparison_em(symbol: str = "SZ000895") -> pd.DataFrame:
     }
 
     temp_df = pd.DataFrame(columns=field_mapping.values())
-    if data_json["result"] is not None:
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+    result = data_json.get("result") or {}
+    if result.get("data"):
+        temp_df = pd.DataFrame(result["data"])
         temp_df = temp_df.rename(columns=field_mapping)
         temp_df = temp_df[field_mapping.values()]
 
@@ -94,7 +95,33 @@ def stock_zh_valuation_comparison_em(symbol: str = "SZ000895") -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    rows = (data_json.get("result") or {}).get("data") or []
+    if not rows:
+        return pd.DataFrame(
+            columns=[
+                "排名",
+                "代码",
+                "简称",
+                "PEG",
+                "市盈率-TTM",
+                "市盈率-25E",
+                "市盈率-26E",
+                "市盈率-27E",
+                "市销率-24A",
+                "市销率-TTM",
+                "市销率-25E",
+                "市销率-26E",
+                "市销率-27E",
+                "市净率-24A",
+                "市净率-MRQ",
+                "市现率1-24A",
+                "市现率1-TTM",
+                "市现率2-24A",
+                "市现率2-TTM",
+                "EV/EBITDA-24A",
+            ]
+        )
+    temp_df = pd.DataFrame(rows)
     field_mapping_result = {
         "CORRE_SECUCODE": "对应证券代码",
         "CORRE_SECURITY_CODE": "代码",
@@ -149,9 +176,7 @@ def stock_zh_valuation_comparison_em(symbol: str = "SZ000895") -> pd.DataFrame:
     ]
     temp_df = pd.concat([temp_df.iloc[-1:], temp_df.iloc[:-1]]).reset_index(drop=True)
     temp_df["排名"] = temp_df["排名"].astype(str)
-    temp_df.iloc[0, 0] = (
-        f"{temp_df.iloc[0, 0]}/{data_json['result']['data'][0]['TOTAL_COUNT']}"
-    )
+    temp_df.iloc[0, 0] = f"{temp_df.iloc[0, 0]}/{rows[0]['TOTAL_COUNT']}"
     row1 = temp_df.iloc[1].copy()
     row2 = temp_df.iloc[2].copy()
     # 交换位置
@@ -209,8 +234,9 @@ def stock_zh_dupont_comparison_em(symbol: str = "SZ000895") -> pd.DataFrame:
     }
 
     temp_df = pd.DataFrame(columns=field_mapping.values())
-    if data_json["result"] is not None:
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+    result = data_json.get("result") or {}
+    if result.get("data"):
+        temp_df = pd.DataFrame(result["data"])
         temp_df = temp_df.rename(columns=field_mapping)
         temp_df = temp_df[field_mapping.values()]
 
@@ -261,8 +287,9 @@ def stock_zh_scale_comparison_em(symbol: str = "SZ000895") -> pd.DataFrame:
     }
 
     temp_df = pd.DataFrame(columns=field_mapping.values())
-    if data_json["result"] is not None:
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+    result = data_json.get("result") or {}
+    if result.get("data"):
+        temp_df = pd.DataFrame(result["data"])
         temp_df = temp_df.rename(columns=field_mapping)
         temp_df = temp_df[field_mapping.values()]
 
