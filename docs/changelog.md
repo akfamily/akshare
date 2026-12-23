@@ -8,6 +8,11 @@ tocdepth: 2
 
 ## 1.20.x
 
+(v1-20-94)=
+### 1.20.94 fix: fix futures_spot_price_daily interface
+
+1. 修复 futures_spot_price_daily 在 start_date 大于 end_date 时因循环不执行而隐式返回 None 的问题：参数校验改为抛出 ValueError，并在无数据时返回空表，保证返回类型始终为 DataFrame
+
 (v1-20-93)=
 ### 1.20.93 feat: add new zhenqi air quality interfaces
 

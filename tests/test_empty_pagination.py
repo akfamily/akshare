@@ -10,6 +10,7 @@ Desc: 上游返回空数据时不再因 pd.concat(空列表) 报错的离线测�
 from types import SimpleNamespace
 
 import pandas as pd
+import pytest
 
 from akshare.bond import bond_em
 from akshare.bond import bond_gb_sina
@@ -195,6 +196,24 @@ def test_futures_spot_price_daily_empty(monkeypatch):
     )
     df = futures_basis.futures_spot_price_daily(
         start_date="20240102", end_date="20240103", symbols="CU"
+    )
+    assert isinstance(df, pd.DataFrame)
+    assert df.empty
+
+
+def test_futures_spot_price_daily_reversed_dates():
+    with pytest.raises(ValueError, match="start_date 不能大于 end_date"):
+        futures_basis.futures_spot_price_daily(
+            start_date="20240103", end_date="20240102", symbols="CU"
+        )
+
+
+def test_futures_spot_price_daily_all_non_trading(monkeypatch):
+    monkeypatch.setattr(
+        futures_basis, "futures_spot_price", lambda *args, **kwargs: None
+    )
+    df = futures_basis.futures_spot_price_daily(
+        start_date="20240106", end_date="20240107", symbols="CU"
     )
     assert isinstance(df, pd.DataFrame)
     assert df.empty
