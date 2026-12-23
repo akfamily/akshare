@@ -161,7 +161,7 @@ def stock_fund_flow_individual_rank_em(indicator: str = "5日") -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    total_page = math.ceil(data_json["data"]["total"] / 100)
+    total_page = math.ceil(((data_json.get("data") or {}).get("total") or 0) / 100)
     temp_list = []
     tqdm = get_tqdm()
     for page in tqdm(range(1, total_page + 1), leave=False):
@@ -172,9 +172,18 @@ def stock_fund_flow_individual_rank_em(indicator: str = "5日") -> pd.DataFrame:
         )
         r = http.get(url, params=params)
         data_json = r.json()
-        inner_temp_df = pd.DataFrame(data_json["data"]["diff"])
+        diff = (data_json.get("data") or {}).get("diff") or []
+        if not diff:
+            continue
+        inner_temp_df = pd.DataFrame(diff)
         temp_list.append(inner_temp_df)
-    temp_df = pd.concat(temp_list, ignore_index=True)
+    if temp_list:
+        temp_df = pd.concat(temp_list, ignore_index=True)
+    else:
+        # 空数据时仍保留 reset_index 后应具备的列数，后续按位置改列名才不会报错
+        temp_df = pd.DataFrame(
+            columns=range(len(indicator_map[indicator][1].split(",")) + 1)
+        )
     temp_df = temp_df.reset_index()
     temp_df["index"] = range(1, len(temp_df) + 1)
     if indicator == "今日":
@@ -497,7 +506,7 @@ def stock_fund_flow_sector_rank_em(
     }
     r = http.get(url, params=params, headers=headers)
     data_json = r.json()
-    total_page = math.ceil(data_json["data"]["total"] / 100)
+    total_page = math.ceil(((data_json.get("data") or {}).get("total") or 0) / 100)
     temp_list = []
     tqdm = get_tqdm()
     for page in tqdm(range(1, total_page + 1), leave=False):
@@ -508,9 +517,18 @@ def stock_fund_flow_sector_rank_em(
         )
         r = http.get(url, params=params, headers=headers)
         data_json = r.json()
-        inner_temp_df = pd.DataFrame(data_json["data"]["diff"])
+        diff = (data_json.get("data") or {}).get("diff") or []
+        if not diff:
+            continue
+        inner_temp_df = pd.DataFrame(diff)
         temp_list.append(inner_temp_df)
-    temp_df = pd.concat(temp_list, ignore_index=True)
+    if temp_list:
+        temp_df = pd.concat(temp_list, ignore_index=True)
+    else:
+        # 空数据时仍保留后续按位置改列名所需的列数
+        temp_df = pd.DataFrame(
+            columns=range(len(indicator_map[indicator][2].split(",")) + 1)
+        )
 
     def _coerce_numeric_columns(
         data: pd.DataFrame, numeric_columns: list[str]

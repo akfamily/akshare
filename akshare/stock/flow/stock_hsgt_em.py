@@ -986,19 +986,6 @@ def stock_hsgt_hist_em(symbol: str = "北向资金") -> pd.DataFrame:
         "client": "WEB",
         "filter": f'(MUTUAL_TYPE="00{symbol_map[symbol]}")',
     }
-    r = http.get(url, params=params)
-    data_json = r.json()
-    total_page = data_json["result"]["pages"]
-    temp_list = []
-    tqdm = get_tqdm()
-    for page in tqdm(range(1, int(total_page) + 1), leave=False):
-        params.update({"pageNumber": page})
-        r = http.get(url, params=params)
-        data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
-        temp_list.append(temp_df)
-
-    big_df = pd.concat(objs=temp_list, ignore_index=True)
     if symbol == "北向资金":
         index_name = "沪深300"
     elif symbol == "沪股通":
@@ -1009,6 +996,41 @@ def stock_hsgt_hist_em(symbol: str = "北向资金") -> pd.DataFrame:
         index_name = "沪深300"
     else:
         index_name = "恒生指数"
+    columns = [
+        "日期",
+        "当日成交净买额",
+        "买入成交额",
+        "卖出成交额",
+        "历史累计净买额",
+        "当日资金流入",
+        "当日余额",
+        "持股市值",
+        "领涨股",
+        "领涨股-涨跌幅",
+        index_name,
+        f"{index_name}-涨跌幅",
+        "领涨股-代码",
+    ]
+    r = http.get(url, params=params)
+    data_json = r.json()
+    total_page = int((data_json.get("result") or {}).get("pages") or 0)
+    if total_page == 0:
+        return pd.DataFrame(columns=columns)
+    temp_list = []
+    tqdm = get_tqdm()
+    for page in tqdm(range(1, total_page + 1), leave=False):
+        params.update({"pageNumber": page})
+        r = http.get(url, params=params)
+        data_json = r.json()
+        rows = (data_json.get("result") or {}).get("data") or []
+        if not rows:
+            continue
+        temp_df = pd.DataFrame(rows)
+        temp_list.append(temp_df)
+
+    if not temp_list:
+        return pd.DataFrame(columns=columns)
+    big_df = pd.concat(objs=temp_list, ignore_index=True)
 
     big_df = big_df.rename(
         columns={
@@ -1028,23 +1050,7 @@ def stock_hsgt_hist_em(symbol: str = "北向资金") -> pd.DataFrame:
             "HOLD_MARKET_CAP": "持股市值",
         },
     )
-    big_df = big_df[
-        [
-            "日期",
-            "当日成交净买额",
-            "买入成交额",
-            "卖出成交额",
-            "历史累计净买额",
-            "当日资金流入",
-            "当日余额",
-            "持股市值",
-            "领涨股",
-            "领涨股-涨跌幅",
-            index_name,
-            f"{index_name}-涨跌幅",
-            "领涨股-代码",
-        ]
-    ]
+    big_df = big_df[columns]
     big_df["日期"] = pd.to_datetime(big_df["日期"], errors="coerce").dt.date
     big_df = big_df.sort_values(["日期"], ignore_index=True)
     big_df["当日资金流入"] = (
@@ -1094,21 +1100,34 @@ def __stock_hsgt_individual_zh_hk_em(symbol: str = "00700") -> pd.DataFrame:
         "client": "WEB",
         "filter": f"""(SECUCODE="{symbol}.HK")(MUTUAL_TYPE="002")""",
     }
+    columns = [
+        "持股日期",
+        "当日收盘价",
+        "当日涨跌幅",
+        "持股数量",
+        "持股市值",
+        "持股数量占A股百分比",
+        "持股市值变化-1日",
+        "持股市值变化-5日",
+        "持股市值变化-10日",
+    ]
     r = http.get(url, params=params)
     data_json = r.json()
-    total_page = data_json["result"]["pages"]
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    total_page = int((data_json.get("result") or {}).get("pages") or 0)
+    if total_page == 0:
+        return pd.DataFrame(columns=columns)
+    frames = []
     for page in range(1, total_page + 1):
         params.update({"pageNumber": str(page)})
         r = http.get(url, params=params)
         data_json = r.json()
-        if page == 1:
-            temp_df = pd.DataFrame(data_json["result"]["data"])
-        else:
-            temp_df = pd.concat(
-                objs=[temp_df, pd.DataFrame(data_json["result"]["data"])],
-                ignore_index=True,
-            )
+        rows = (data_json.get("result") or {}).get("data") or []
+        if not rows:
+            continue
+        frames.append(pd.DataFrame(rows))
+    if not frames:
+        return pd.DataFrame(columns=columns)
+    temp_df = pd.concat(frames, ignore_index=True)
 
     temp_df = temp_df.rename(
         columns={
@@ -1131,19 +1150,7 @@ def __stock_hsgt_individual_zh_hk_em(symbol: str = "00700") -> pd.DataFrame:
             "HOLD_MARKETCAP_CHG10": "持股市值变化-10日",
         },
     )
-    temp_df = temp_df[
-        [
-            "持股日期",
-            "当日收盘价",
-            "当日涨跌幅",
-            "持股数量",
-            "持股市值",
-            "持股数量占A股百分比",
-            "持股市值变化-1日",
-            "持股市值变化-5日",
-            "持股市值变化-10日",
-        ]
-    ]
+    temp_df = temp_df[columns]
     temp_df["持股日期"] = pd.to_datetime(temp_df["持股日期"], errors="coerce").dt.date
     temp_df["当日收盘价"] = pd.to_numeric(temp_df["当日收盘价"], errors="coerce")
     temp_df["当日涨跌幅"] = pd.to_numeric(temp_df["当日涨跌幅"], errors="coerce")
@@ -1186,21 +1193,34 @@ def __stock_hsgt_individual_zh_a_em(symbol: str = "002008") -> pd.DataFrame:
         "client": "WEB",
         "filter": f"""(SECURITY_CODE="{symbol}")(INTERVAL_TYPE="1")""",
     }
+    columns = [
+        "持股日期",
+        "当日收盘价",
+        "当日涨跌幅",
+        "持股数量",
+        "持股市值",
+        "持股数量占A股百分比",
+        "今日增持股数",
+        "今日增持资金",
+        "今日持股市值变化",
+    ]
     r = http.get(url, params=params)
     data_json = r.json()
-    total_page = data_json["result"]["pages"]
-    temp_df = pd.DataFrame(data_json["result"]["data"])
+    total_page = int((data_json.get("result") or {}).get("pages") or 0)
+    if total_page == 0:
+        return pd.DataFrame(columns=columns)
+    frames = []
     for page in range(1, total_page + 1):
         params.update({"pageNumber": str(page)})
         r = http.get(url, params=params)
         data_json = r.json()
-        if page == 1:
-            temp_df = pd.DataFrame(data_json["result"]["data"])
-        else:
-            temp_df = pd.concat(
-                objs=[temp_df, pd.DataFrame(data_json["result"]["data"])],
-                ignore_index=True,
-            )
+        rows = (data_json.get("result") or {}).get("data") or []
+        if not rows:
+            continue
+        frames.append(pd.DataFrame(rows))
+    if not frames:
+        return pd.DataFrame(columns=columns)
+    temp_df = pd.concat(frames, ignore_index=True)
 
     temp_df = temp_df.rename(
         columns={
@@ -1223,19 +1243,7 @@ def __stock_hsgt_individual_zh_a_em(symbol: str = "002008") -> pd.DataFrame:
             "PREDICT_AMC": "今日增持资金",
         },
     )
-    temp_df = temp_df[
-        [
-            "持股日期",
-            "当日收盘价",
-            "当日涨跌幅",
-            "持股数量",
-            "持股市值",
-            "持股数量占A股百分比",
-            "今日增持股数",
-            "今日增持资金",
-            "今日持股市值变化",
-        ]
-    ]
+    temp_df = temp_df[columns]
     temp_df["持股日期"] = pd.to_datetime(temp_df["持股日期"], errors="coerce").dt.date
     temp_df["当日收盘价"] = pd.to_numeric(temp_df["当日收盘价"], errors="coerce")
     temp_df["当日涨跌幅"] = pd.to_numeric(temp_df["当日涨跌幅"], errors="coerce")

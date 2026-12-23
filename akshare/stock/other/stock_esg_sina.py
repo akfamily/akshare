@@ -173,15 +173,31 @@ def stock_esg_zd_sina() -> pd.DataFrame:
     params = {"p": "1", "num": "100"}
     r = http.get(url, params=params)
     data_json = r.json()
+    columns = [
+        "股票代码",
+        "ESG评分",
+        "环境总评",
+        "社会责任总评",
+        "治理总评",
+        "评分日期",
+    ]
+    result = (data_json.get("result") or {}).get("data") or {}
+    total_page = math.ceil(int(result.get("total") or 0) / 100)
+    if total_page == 0:
+        return pd.DataFrame(columns=columns)
     tqdm = get_tqdm()
-    total_page = math.ceil(int(data_json["result"]["data"]["total"]) / 100)
     temp_list = []
     for page in tqdm(range(1, total_page + 1), leave=False):
         params = {"p": str(page), "num": "100"}
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"]["data"])
+        rows = ((data_json.get("result") or {}).get("data") or {}).get("data") or []
+        if not rows:
+            continue
+        temp_df = pd.DataFrame(rows)
         temp_list.append(temp_df)
+    if not temp_list:
+        return pd.DataFrame(columns=columns)
     big_df = pd.concat(temp_list, ignore_index=True)
     big_df = big_df.rename(
         columns={
@@ -193,16 +209,7 @@ def stock_esg_zd_sina() -> pd.DataFrame:
             "governance_score": "治理总评",
         },
     )
-    big_df = big_df[
-        [
-            "股票代码",
-            "ESG评分",
-            "环境总评",
-            "社会责任总评",
-            "治理总评",
-            "评分日期",
-        ]
-    ]
+    big_df = big_df[columns]
     big_df["评分日期"] = pd.to_datetime(big_df["评分日期"], errors="coerce").dt.date
     return big_df
 

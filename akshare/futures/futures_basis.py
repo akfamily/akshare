@@ -69,6 +69,8 @@ def futures_spot_price_daily(
     while start_date <= end_date:
         temp_df = futures_spot_price(start_date, symbols)
         if temp_df is False:
+            if not df_list:
+                return pd.DataFrame()
             return pd.concat(df_list).reset_index(drop=True)
         elif temp_df is not None:
             df_list.append(temp_df)
@@ -77,6 +79,7 @@ def futures_spot_price_daily(
         temp_df = pd.concat(df_list)
         temp_df = temp_df.reset_index(drop=True)
         return temp_df
+    return pd.DataFrame()
 
 
 def futures_spot_price(date: str = "20240430", symbols: str = "") -> pd.DataFrame:

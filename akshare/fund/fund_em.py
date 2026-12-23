@@ -54,6 +54,24 @@ def _empty_fund_value_estimation_em_df() -> pd.DataFrame:
     )
 
 
+def _empty_nav_hist_df(columns: list[str]) -> pd.DataFrame:
+    """
+    返回净值历史接口的标准空表，列类型与有数据时一致。
+
+    :param columns: 输出列名
+    :type columns: list[str]
+    :return: 标准空表
+    :rtype: pandas.DataFrame
+    """
+    float_columns = {"每万份收益", "7日年化收益率", "单位净值", "累计净值", "日增长率"}
+    return pd.DataFrame(
+        {
+            column: pd.Series(dtype="float64" if column in float_columns else "object")
+            for column in columns
+        }
+    )
+
+
 def _fetch_fund_value_estimation_index_page(page: int) -> str:
     """
     获取东方财富基金净值估算静态页面内容
@@ -761,14 +779,22 @@ def fund_money_yield_hist_em(symbol: str = "000009") -> pd.DataFrame:
     r = http.get(url, params=params, headers=headers)
     data_json = r.json()
     total_page = math.ceil(int(data_json["TotalCount"]) / 20)
+    columns = ["净值日期", "每万份收益", "7日年化收益率", "申购状态", "赎回状态"]
+    if total_page == 0:
+        return _empty_nav_hist_df(columns)
     tqdm = get_tqdm()
     big_list = []
     for page in tqdm(range(1, total_page + 1), leave=False):
         params.update({"pageIndex": page})
         r = http.get(url, params=params, headers=headers)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["Data"]["LSJZList"])
+        lsjz_list = (data_json.get("Data") or {}).get("LSJZList") or []
+        if not lsjz_list:
+            continue
+        temp_df = pd.DataFrame(lsjz_list)
         big_list.append(temp_df)
+    if not big_list:
+        return _empty_nav_hist_df(columns)
     big_df = pd.concat(big_list, ignore_index=True)
     big_df = big_df.rename(
         columns={
@@ -780,7 +806,7 @@ def fund_money_yield_hist_em(symbol: str = "000009") -> pd.DataFrame:
         }
     )
     big_df = big_df.sort_values(by=["净值日期"], ignore_index=True)
-    big_df = big_df[["净值日期", "每万份收益", "7日年化收益率", "申购状态", "赎回状态"]]
+    big_df = big_df[columns]
     big_df["净值日期"] = pd.to_datetime(big_df["净值日期"], errors="coerce").dt.date
     big_df["每万份收益"] = pd.to_numeric(big_df["每万份收益"], errors="coerce")
     big_df["7日年化收益率"] = pd.to_numeric(big_df["7日年化收益率"], errors="coerce")
@@ -813,14 +839,30 @@ def fund_financial_nav_hist_em(symbol: str = "000134") -> pd.DataFrame:
     r = http.get(url, params=params, headers=headers)
     data_json = r.json()
     total_page = math.ceil(int(data_json["TotalCount"]) / 20)
+    columns = [
+        "净值日期",
+        "单位净值",
+        "累计净值",
+        "日增长率",
+        "申购状态",
+        "赎回状态",
+        "分红送配",
+    ]
+    if total_page == 0:
+        return _empty_nav_hist_df(columns)
     tqdm = get_tqdm()
     big_list = []
     for page in tqdm(range(1, total_page + 1), leave=False):
         params.update({"pageIndex": page})
         r = http.get(url, params=params, headers=headers)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["Data"]["LSJZList"])
+        lsjz_list = (data_json.get("Data") or {}).get("LSJZList") or []
+        if not lsjz_list:
+            continue
+        temp_df = pd.DataFrame(lsjz_list)
         big_list.append(temp_df)
+    if not big_list:
+        return _empty_nav_hist_df(columns)
     temp_df = pd.concat(big_list, ignore_index=True)
     temp_df = temp_df.rename(
         columns={
@@ -833,17 +875,7 @@ def fund_financial_nav_hist_em(symbol: str = "000134") -> pd.DataFrame:
             "FHSP": "分红送配",
         }
     )
-    temp_df = temp_df[
-        [
-            "净值日期",
-            "单位净值",
-            "累计净值",
-            "日增长率",
-            "申购状态",
-            "赎回状态",
-            "分红送配",
-        ]
-    ]
+    temp_df = temp_df[columns]
     temp_df = temp_df.sort_values(["净值日期"], ignore_index=True)
     temp_df["净值日期"] = pd.to_datetime(temp_df["净值日期"], errors="coerce").dt.date
     temp_df["单位净值"] = pd.to_numeric(temp_df["单位净值"], errors="coerce")
@@ -878,14 +910,22 @@ def fund_graded_nav_hist_em(symbol: str = "150232") -> pd.DataFrame:
     r = http.get(url, params=params, headers=headers)
     data_json = r.json()
     total_page = math.ceil(int(data_json["TotalCount"]) / 20)
+    columns = ["净值日期", "单位净值", "累计净值", "日增长率", "申购状态", "赎回状态"]
+    if total_page == 0:
+        return _empty_nav_hist_df(columns)
     tqdm = get_tqdm()
     big_list = []
     for page in tqdm(range(1, total_page + 1), leave=False):
         params.update({"pageIndex": page})
         r = http.get(url, params=params, headers=headers)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["Data"]["LSJZList"])
+        lsjz_list = (data_json.get("Data") or {}).get("LSJZList") or []
+        if not lsjz_list:
+            continue
+        temp_df = pd.DataFrame(lsjz_list)
         big_list.append(temp_df)
+    if not big_list:
+        return _empty_nav_hist_df(columns)
     big_df = pd.concat(big_list, ignore_index=True)
     big_df = big_df.rename(
         columns={
@@ -898,9 +938,7 @@ def fund_graded_nav_hist_em(symbol: str = "150232") -> pd.DataFrame:
         }
     )
     big_df = big_df.sort_values(by=["净值日期"], ignore_index=True)
-    big_df = big_df[
-        ["净值日期", "单位净值", "累计净值", "日增长率", "申购状态", "赎回状态"]
-    ]
+    big_df = big_df[columns]
     big_df["净值日期"] = pd.to_datetime(big_df["净值日期"], errors="coerce").dt.date
     big_df["单位净值"] = pd.to_numeric(big_df["单位净值"], errors="coerce")
     big_df["累计净值"] = pd.to_numeric(big_df["累计净值"], errors="coerce")
@@ -977,7 +1015,7 @@ def fund_exchange_nav_hist_em(
     data_json = r.json()
     total_page = math.ceil(data_json["TotalCount"] / 20)
     if total_page == 0:
-        return pd.DataFrame(columns=columns)
+        return _empty_nav_hist_df(columns)
     df_list = []
     tqdm = get_tqdm()
     for page in tqdm(range(1, total_page + 1), leave=False):
@@ -990,7 +1028,7 @@ def fund_exchange_nav_hist_em(
         temp_df = pd.DataFrame(lsjz_list)
         df_list.append(temp_df)
     if not df_list:
-        return pd.DataFrame(columns=columns)
+        return _empty_nav_hist_df(columns)
     big_df = pd.concat(df_list, ignore_index=True)
     big_df = big_df.rename(
         columns={

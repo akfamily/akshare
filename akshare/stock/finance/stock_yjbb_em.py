@@ -37,8 +37,28 @@ def stock_yjbb_em(date: str = "20260930") -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     data_json = r.json()
-    page_num = data_json["result"]["pages"]
-    big_df = pd.DataFrame()
+    result = data_json.get("result") or {}
+    page_num = int(result.get("pages") or 0)
+    columns = [
+        "序号",
+        "股票代码",
+        "股票简称",
+        "每股收益",
+        "营业总收入-营业总收入",
+        "营业总收入-同比增长",
+        "营业总收入-季度环比增长",
+        "净利润-净利润",
+        "净利润-同比增长",
+        "净利润-季度环比增长",
+        "每股净资产",
+        "净资产收益率",
+        "每股经营现金流量",
+        "销售毛利率",
+        "所处行业",
+        "最新公告日期",
+    ]
+    if page_num == 0:
+        return pd.DataFrame(columns=columns)
     tqdm = get_tqdm()
     big_list = []
     for page in tqdm(range(1, page_num + 1), leave=False):
@@ -49,8 +69,13 @@ def stock_yjbb_em(date: str = "20260930") -> pd.DataFrame:
         )
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        rows = (data_json.get("result") or {}).get("data") or []
+        if not rows:
+            continue
+        temp_df = pd.DataFrame(rows)
         big_list.append(temp_df)
+    if not big_list:
+        return pd.DataFrame(columns=columns)
     big_df = pd.concat(big_list, ignore_index=True)
     big_df = big_df.reset_index()
     big_df["index"] = range(1, len(big_df) + 1)
@@ -94,26 +119,7 @@ def stock_yjbb_em(date: str = "20260930") -> pd.DataFrame:
         "_",
         "_",
     ]
-    big_df = big_df[
-        [
-            "序号",
-            "股票代码",
-            "股票简称",
-            "每股收益",
-            "营业总收入-营业总收入",
-            "营业总收入-同比增长",
-            "营业总收入-季度环比增长",
-            "净利润-净利润",
-            "净利润-同比增长",
-            "净利润-季度环比增长",
-            "每股净资产",
-            "净资产收益率",
-            "每股经营现金流量",
-            "销售毛利率",
-            "所处行业",
-            "最新公告日期",
-        ]
-    ]
+    big_df = big_df[columns]
     big_df["每股收益"] = pd.to_numeric(big_df["每股收益"], errors="coerce")
     big_df["营业总收入-营业总收入"] = pd.to_numeric(
         big_df["营业总收入-营业总收入"], errors="coerce"

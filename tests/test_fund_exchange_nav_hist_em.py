@@ -80,6 +80,10 @@ def test_empty_range_returns_empty_frame_with_columns(monkeypatch):
     )
     assert df.empty
     assert list(df.columns) == COLUMNS
+    assert df["净值日期"].dtype == "object"
+    assert df["单位净值"].dtype == "float64"
+    assert df["累计净值"].dtype == "float64"
+    assert df["日增长率"].dtype == "float64"
     assert len(calls) == 1
 
 
@@ -93,6 +97,9 @@ def test_empty_lsjz_list_with_positive_total_count_returns_empty_frame(monkeypat
     )
     assert df.empty
     assert list(df.columns) == COLUMNS
+    assert df["单位净值"].dtype == "float64"
+    assert df["累计净值"].dtype == "float64"
+    assert df["日增长率"].dtype == "float64"
 
 
 def test_parses_formats_sorts_and_converts_numeric_types(monkeypatch):

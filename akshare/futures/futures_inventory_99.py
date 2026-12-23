@@ -69,6 +69,8 @@ def __get_99_symbol_map() -> pd.DataFrame:
         )
         df_list.append(temp_df)
 
+    if not df_list:
+        return pd.DataFrame(columns=["name", "code", "productId"])
     big_df = pd.concat(df_list, ignore_index=True)
     return big_df
 
