@@ -53,7 +53,9 @@ def test_research_yz_rv_uses_previous_close_for_overnight_return():
     data = pd.DataFrame(
         {"Open": OPEN, "High": HIGH, "Low": LOW, "Close": CLOSE}, index=INDEX
     )
+    original_columns = list(data.columns)
     result = research_yz_rv(data=data)
+    assert list(data.columns) == original_columns
     assert result["date"].astype(str).tolist() == ["2024-01-02", "2024-01-03"]
     expected = [_expected_rv([1, 2]), _expected_rv([3, 4, 5])]
     assert result["rv"].tolist() == pytest.approx(expected)

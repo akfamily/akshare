@@ -4,8 +4,6 @@ https://github.com/hugogobato/Yang-Zhang-s-Realized-Volatility-Automated-Estimat
 论文地址：https://www.jstor.org/stable/10.1086/209650
 """
 
-import warnings
-
 import numpy as np
 import pandas as pd
 
@@ -130,14 +128,13 @@ def research_yz_rv(data: pd.DataFrame) -> pd.DataFrame:
     """
         ""
     )
-    warnings.filterwarnings("ignore")
-
-    data["ui"] = np.log(np.divide(data["High"][1:], data["Open"][1:]))
-    data["ci"] = np.log(np.divide(data["Close"][1:], data["Open"][1:]))
-    data["di"] = np.log(np.divide(data["Low"][1:], data["Open"][1:]))
+    data = data.copy()
+    data["ui"] = np.log(data["High"] / data["Open"])
+    data["ci"] = np.log(data["Close"] / data["Open"])
+    data["di"] = np.log(data["Low"] / data["Open"])
     # 隔夜收益用上一根 K 线的收盘价；Series 相除会按索引对齐，因此不能用切片错位
-    data["oi"] = np.log(np.divide(data["Open"], data["Close"].shift(1)))
-    data = data[1:]
+    data["oi"] = np.log(data["Open"] / data["Close"].shift(1))
+    data = data.iloc[1:].copy()
     data["RS"] = data["ui"] * (data["ui"] - data["ci"]) + data["di"] * (
         data["di"] - data["ci"]
     )
