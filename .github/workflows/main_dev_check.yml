@@ -19,7 +19,7 @@ env:
 # 必须写完整版本号，由 Dependabot 的 github-actions 生态负责跟进升级。
 jobs:
   # 代码风格与静态检查与平台、Python 版本无关，单独跑一次即可，
-  # 不必在 3 OS × 5 Python 的矩阵里重复 15 遍。
+  # 不必在测试矩阵里重复多遍。
   # --only-group lint 仅安装 ruff（8 个包），不装 akshare 本体——lint 不需要它。
   # ruff 版本由 uv.lock 锁定，来源是 pyproject.toml 的 lint 组，因此不在此处写死版本号。
   lint:
@@ -43,6 +43,8 @@ jobs:
           uv run --locked --only-group lint ruff check .
 
   # 只跑测试，因此需要覆盖全部受支持的平台与 Python 版本。
+  # macOS 运行器池小、排队慢，只保留最低与最高两个 Python 版本（仍能发现对应平台的
+  # wheel 缺失与兼容问题），Ubuntu 与 Windows 覆盖全部版本。
   # 用 --locked 而非 --frozen：两者都严格按 uv.lock 安装，但 --frozen 只是"不更新锁文件",
   # 改了 pyproject.toml 却忘记重新 lock 时它会静默放过；--locked 断言锁文件无需变更，
   # 这种漂移会直接失败。依赖声明与锁文件脱节因此不可能进入主干。
@@ -54,8 +56,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest]
         python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
+        include:
+          - os: macos-latest
+            python-version: "3.11"
+          - os: macos-latest
+            python-version: "3.15"
 
     steps:
       - name: Checkout code
