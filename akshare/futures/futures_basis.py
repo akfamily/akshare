@@ -65,6 +65,8 @@ def futures_spot_price_daily(
         if end_date is not None
         else cons.convert_date(cons.get_latest_data_date(datetime.datetime.now()))
     )
+    if start_date > end_date:
+        raise ValueError(f"start_date（{start_date}）不能大于 end_date（{end_date}）")
     df_list = []
     while start_date <= end_date:
         temp_df = futures_spot_price(start_date, symbols)
@@ -77,6 +79,7 @@ def futures_spot_price_daily(
         temp_df = pd.concat(df_list)
         temp_df = temp_df.reset_index(drop=True)
         return temp_df
+    return pd.DataFrame()
 
 
 def futures_spot_price(date: str = "20240430", symbols: str = "") -> pd.DataFrame:
