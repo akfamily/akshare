@@ -692,7 +692,7 @@ def futures_zh_daily_sina(symbol: str = "RB0") -> pd.DataFrame:
     """
     中国各品种期货日频率数据
     https://finance.sina.com.cn/futures/quotes/V2105.shtml
-    :param symbol: 多个合约用英文逗号分隔；可以用 ",".join(futures_main_contract_sina(symbol="cffex")["合约"]) 获取，或者访问网页获取
+    :param symbol: 单个合约代码，如 RB0 或 RB2410
     :type symbol: str
     :return: 指定 symbol 的数据
     :rtype: pandas.DataFrame
@@ -708,6 +708,11 @@ def futures_zh_daily_sina(symbol: str = "RB0") -> pd.DataFrame:
     }
     r = http.get(url, params=params)
     temp_df = pd.DataFrame(json.loads(r.text.split("=(")[1].split(");")[0]))
+    if temp_df.empty:
+        raise ValueError(
+            f"未获取到 {symbol} 的日频数据，请检查合约代码是否正确"
+            "（单次仅支持单个合约，连续合约如 RB0）"
+        )
     temp_df = temp_df.rename(
         columns={
             "d": "date",
