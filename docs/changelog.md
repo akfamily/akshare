@@ -8,6 +8,11 @@ tocdepth: 2
 
 ## 1.20.x
 
+(v1-20-92)=
+### 1.20.92 fix: read zhenqi encryption keys from the legacy history page
+
+1. 真气网首页已改版为新版 Next.js 页面，不再内联加密密钥 `akb33`～`akb48`，导致 alternative_air_quality_hist_zhenqi 抛出 `DataParsingError`；现在改为优先从旧版 `/history` 页面读取密钥，取不到时再回退到首页，并补充离线测试
+
 (v1-20-91)=
 ### 1.20.91 fix: guard remaining empty results and validate symbols in SSE and Baidu interfaces
 

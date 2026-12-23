@@ -158,14 +158,17 @@ def _zhenqi_page_keys() -> dict:
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
         "Chrome/142.0.0.0 Safari/537.36",
     }
-    r = http.get("https://www.zq12369.com/", headers=headers)
-    keys = dict(re.findall(r'var (akb\d+)\s*=\s*"([^"]*)"', r.text))
+    # 2026-12 起首页改为新版 Next.js 页面，不再内联密钥；旧版 /history 页面仍保留
+    keys = {}
+    for page_url in ("https://www.zq12369.com/history", "https://www.zq12369.com/"):
+        r = http.get(page_url, headers=headers)
+        keys = dict(re.findall(r'var (akb\d+)\s*=\s*"([^"]*)"', r.text))
+        if not ({"akb33", "akb34", "akb35", "akb36", "akb48"} - keys.keys()):
+            return keys
     missing = {"akb33", "akb34", "akb35", "akb36", "akb48"} - keys.keys()
-    if missing:
-        raise DataParsingError(
-            f"真气网首页中未找到加密密钥 {sorted(missing)}，上游可能已改版"
-        )
-    return keys
+    raise DataParsingError(
+        f"真气网页面中未找到加密密钥 {sorted(missing)}，上游可能已改版"
+    )
 
 
 def alternative_air_quality_hist_zhenqi(
