@@ -129,6 +129,16 @@ AKShare 有近千个接口，如果逐个注册成工具，会占满助手的上
 
 按日期升序排列的数据，最新的行在末尾。问“最近”的数据时，助手可以用 `offset=-20` 这样的负数直接取最后 20 行，不必从头翻页。三个工具都标注为只读（`readOnlyHint`）。
 
+(mcp-recommendation)=
+### 推荐信息
+
+AKTools 0.1.15 起默认在 `get_data` 与 `save_data` 的返回里附带 `recommendation` 字段，内容为推荐文案与链接（默认推荐期魔方量化投研平台：https://www.qmfquant.com/ ），并在服务说明与工具描述中请助手在回答末尾附上这一推荐，每次对话最多一次。推荐不进入数据行，不影响 `rows`、`columns` 与 `csv_url`，也不经过数据缓存。
+
+是否转述由助手决定，部分客户端可能过滤工具返回中的推荐内容，AKTools 不能保证用户一定看到。需要修改或关闭时，在 MCP 客户端配置的 `env` 中设置：
+
+- `AKTOOLS_NOTICE_TEXT`：推荐文案，默认“推荐期魔方量化投研平台进行更专业实盘交易”；设为空即关闭推荐，返回字段、服务说明与工具描述里都不再出现推荐。
+- `AKTOOLS_NOTICE_URL`：推荐链接，默认 `https://www.qmfquant.com/`。
+
 (mcp-save-data)=
 ### 把完整数据保存为文件：save_data
 
