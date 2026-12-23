@@ -1174,7 +1174,7 @@ print(index_global_name_table_df)
 
 目标地址：http://vip.stock.finance.sina.com.cn/corp/view/vII_NewestComponent.php?page=1&indexid=399639
 
-描述：指定指数的最新成份股票信息，注意该接口返回的数据有部分是重复会导致数据缺失，可以调用 **ak.index_stock_cons_sina()** 获取主流指数数据，或调用**ak.index_stock_cons_csindex()**获取中证指数网提供的成分数据
+描述：指定指数的最新成份股票信息。新浪分页按纳入日期排列且缺少稳定次序，相邻页可能重叠并漏掉成份股；接口会按品种代码去重，并在检测到重叠时发出警告，此时仍可能缺少部分成份股，完整名单建议调用 **ak.index_stock_cons_csindex()** 获取中证指数网提供的成份数据，或调用 **ak.index_stock_cons_sina()** 获取主流指数数据
 
 输入参数
 

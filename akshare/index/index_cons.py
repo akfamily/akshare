@@ -8,6 +8,7 @@ Desc: 股票指数成份股数据，新浪有两个接口，这里使用老接�
 """
 
 import math
+import warnings
 from io import BytesIO, StringIO
 
 import pandas as pd
@@ -84,10 +85,29 @@ def index_stock_info() -> pd.DataFrame:
     return temp_df
 
 
+_CONS_COLUMNS = ["品种代码", "品种名称", "纳入日期"]
+
+
+def _normalize_cons_df(temp_df: pd.DataFrame) -> pd.DataFrame:
+    """
+    按列名选取成份股三列，并把品种代码补齐为 6 位
+
+    :param temp_df: 原始成份股表
+    :type temp_df: pandas.DataFrame
+    :return: 规范化后的成份股表
+    :rtype: pandas.DataFrame
+    """
+    temp_df = temp_df[_CONS_COLUMNS].copy()
+    temp_df["品种代码"] = temp_df["品种代码"].astype(str).str.zfill(6)
+    return temp_df.reset_index(drop=True)
+
+
 def index_stock_cons(symbol: str = "399639") -> pd.DataFrame:
     """
     最新股票指数的成份股目录
     https://vip.stock.finance.sina.com.cn/corp/view/vII_NewestComponent.php?page=1&indexid=399639
+    新浪分页按纳入日期排列且缺少稳定次序，相邻页可能重叠并漏掉成份股；
+    发现重复代码时按品种代码去重并给出警告，完整名单建议改用 index_stock_cons_csindex
     :param symbol: 指数代码，可以通过 ak.index_stock_info() 函数获取
     :type symbol: str
     :return: 最新股票指数的成份股目录
@@ -105,22 +125,25 @@ def index_stock_cons(symbol: str = "399639") -> pd.DataFrame:
         .split("&")[0]
     )
     if page_num == "#":
-        temp_df = pd.read_html(StringIO(r.text), header=0, skiprows=1)[3].iloc[:, :3]
-        temp_df["品种代码"] = temp_df["品种代码"].astype(str).str.zfill(6)
-        return temp_df
+        temp_df = pd.read_html(StringIO(r.text), header=0, skiprows=1)[3]
+        return _normalize_cons_df(temp_df)
 
-    temp_df = pd.DataFrame()
+    frames = []
     for page in range(1, int(page_num) + 1):
         url = f"https://vip.stock.finance.sina.com.cn/corp/view/vII_NewestComponent.php?page={page}&indexid={symbol}"
         r = http.get(url)
         r.encoding = "gb2312"
-        temp_df = pd.concat(
-            objs=[temp_df, pd.read_html(StringIO(r.text), header=1)[3]],
-            ignore_index=True,
+        frames.append(pd.read_html(StringIO(r.text), header=1)[3])
+    temp_df = _normalize_cons_df(pd.concat(objs=frames, ignore_index=True))
+    if temp_df["品种代码"].duplicated().any():
+        temp_df = temp_df.drop_duplicates(subset=["品种代码"], keep="first")
+        warnings.warn(
+            "新浪分页存在重叠，已按品种代码去重；该接口仍可能缺少部分成份股，"
+            "需要完整名单请改用 ak.index_stock_cons_csindex() 获取",
+            UserWarning,
+            stacklevel=2,
         )
-    temp_df = temp_df.iloc[:, :3]
-    temp_df["品种代码"] = temp_df["品种代码"].astype(str).str.zfill(6)
-    return temp_df
+    return temp_df.reset_index(drop=True)
 
 
 def index_stock_cons_csindex(symbol: str = "000300") -> pd.DataFrame:
