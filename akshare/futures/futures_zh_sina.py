@@ -649,11 +649,37 @@ def futures_zh_contract_realtime_sina(
             return data_df
 
 
+def _parse_sina_futures_jsonp(text: str, symbol: str, kind: str) -> list:
+    """
+    解析新浪期货接口返回的 JSONP 文本，空数据或格式异常时抛出明确的 ValueError
+
+    :param text: 响应文本
+    :type text: str
+    :param symbol: 合约代码，用于错误提示
+    :type symbol: str
+    :param kind: 数据类型，如“日频”或“分时”
+    :type kind: str
+    :return: 解析后的数据
+    :rtype: list
+    """
+    message = (
+        f"未获取到 {symbol} 的{kind}数据，请检查合约代码是否正确"
+        "（单次仅支持单个合约，连续合约如 RB0）"
+    )
+    try:
+        payload = json.loads(text.split("=(")[1].split(");")[0])
+    except (IndexError, ValueError) as err:
+        raise ValueError(message) from err
+    if not payload:
+        raise ValueError(message)
+    return payload
+
+
 def futures_zh_min_sina(symbol: str = "IF2008", period: str = "1") -> pd.DataFrame:
     """
     中国各品种期货分钟频率数据
     https://vip.stock.finance.sina.com.cn/quotes_service/view/qihuohangqing.html#titlePos_3
-    :param symbol: 多个合约用英文逗号分隔；可以用 ",".join(futures_main_contract_sina(symbol="cffex")["合约"]) 获取，或者访问网页获取
+    :param symbol: 单个合约代码，如 IF2008 或 RB0
     :type symbol: str
     :param period: choice of {"1": "1分钟", "5": "5分钟", "15": "15分钟", "30": "30分钟", "60": "60分钟"}
     :type period: str
@@ -666,7 +692,7 @@ def futures_zh_min_sina(symbol: str = "IF2008", period: str = "1") -> pd.DataFra
         "type": period,
     }
     r = http.get(url, params=params)
-    temp_df = pd.DataFrame(json.loads(r.text.split("=(")[1].split(");")[0]))
+    temp_df = pd.DataFrame(_parse_sina_futures_jsonp(r.text, symbol, "分时"))
     temp_df = temp_df.rename(
         columns={
             "d": "datetime",
@@ -707,12 +733,7 @@ def futures_zh_daily_sina(symbol: str = "RB0") -> pd.DataFrame:
         "type": "_".join([date[:4], date[4:6], date[6:]]),
     }
     r = http.get(url, params=params)
-    temp_df = pd.DataFrame(json.loads(r.text.split("=(")[1].split(");")[0]))
-    if temp_df.empty:
-        raise ValueError(
-            f"未获取到 {symbol} 的日频数据，请检查合约代码是否正确"
-            "（单次仅支持单个合约，连续合约如 RB0）"
-        )
+    temp_df = pd.DataFrame(_parse_sina_futures_jsonp(r.text, symbol, "日频"))
     temp_df = temp_df.rename(
         columns={
             "d": "date",
