@@ -35,10 +35,31 @@ def stock_yjkb_em(date: str = "20260930") -> pd.DataFrame:
         "filter": f"""(SECURITY_TYPE_CODE in ("058001001","058001008"))(TRADE_MARKET_CODE!="069001017")
         (REPORT_DATE='{"-".join([date[:4], date[4:6], date[6:]])}')""",
     }
+    columns = [
+        "序号",
+        "股票代码",
+        "股票简称",
+        "每股收益",
+        "营业收入-营业收入",
+        "营业收入-去年同期",
+        "营业收入-同比增长",
+        "营业收入-季度环比增长",
+        "净利润-净利润",
+        "净利润-去年同期",
+        "净利润-同比增长",
+        "净利润-季度环比增长",
+        "每股净资产",
+        "净资产收益率",
+        "所处行业",
+        "公告日期",
+    ]
     r = http.get(url, params=params)
     data_json = r.json()
+    result = data_json.get("result") or {}
+    total_page = int(result.get("pages") or 0)
+    if total_page == 0:
+        return pd.DataFrame(columns=columns)
     big_df = pd.DataFrame()
-    total_page = data_json["result"]["pages"]
     for page in tqdm(range(1, total_page + 1), leave=False):
         params.update(
             {
@@ -47,9 +68,14 @@ def stock_yjkb_em(date: str = "20260930") -> pd.DataFrame:
         )
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        rows = (data_json.get("result") or {}).get("data") or []
+        if not rows:
+            continue
+        temp_df = pd.DataFrame(rows)
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
 
+    if big_df.empty:
+        return pd.DataFrame(columns=columns)
     big_df = big_df.reset_index()
     big_df["index"] = range(1, len(big_df) + 1)
     big_df.columns = [
@@ -83,26 +109,7 @@ def stock_yjkb_em(date: str = "20260930") -> pd.DataFrame:
         "_",
         "_",
     ]
-    big_df = big_df[
-        [
-            "序号",
-            "股票代码",
-            "股票简称",
-            "每股收益",
-            "营业收入-营业收入",
-            "营业收入-去年同期",
-            "营业收入-同比增长",
-            "营业收入-季度环比增长",
-            "净利润-净利润",
-            "净利润-去年同期",
-            "净利润-同比增长",
-            "净利润-季度环比增长",
-            "每股净资产",
-            "净资产收益率",
-            "所处行业",
-            "公告日期",
-        ]
-    ]
+    big_df = big_df[columns]
     big_df["每股收益"] = pd.to_numeric(big_df["每股收益"], errors="coerce")
     big_df["营业收入-营业收入"] = pd.to_numeric(
         big_df["营业收入-营业收入"], errors="coerce"
@@ -152,10 +159,26 @@ def stock_yjyg_em(date: str = "20260930") -> pd.DataFrame:
         "columns": "ALL",
         "filter": f" (REPORT_DATE='{'-'.join([date[:4], date[4:6], date[6:]])}')",
     }
+    columns = [
+        "序号",
+        "股票代码",
+        "股票简称",
+        "预测指标",
+        "业绩变动",
+        "预测数值",
+        "业绩变动幅度",
+        "业绩变动原因",
+        "预告类型",
+        "上年同期值",
+        "公告日期",
+    ]
     r = http.get(url, params=params)
     data_json = r.json()
+    result = data_json.get("result") or {}
+    total_page = int(result.get("pages") or 0)
+    if total_page == 0:
+        return pd.DataFrame(columns=columns)
     big_df = pd.DataFrame()
-    total_page = data_json["result"]["pages"]
     for page in tqdm(range(1, total_page + 1), leave=False):
         params.update(
             {
@@ -164,9 +187,14 @@ def stock_yjyg_em(date: str = "20260930") -> pd.DataFrame:
         )
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        rows = (data_json.get("result") or {}).get("data") or []
+        if not rows:
+            continue
+        temp_df = pd.DataFrame(rows)
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
 
+    if big_df.empty:
+        return pd.DataFrame(columns=columns)
     big_df = big_df.reset_index()
     big_df["index"] = range(1, len(big_df) + 1)
     big_df.columns = [
@@ -199,21 +227,7 @@ def stock_yjyg_em(date: str = "20260930") -> pd.DataFrame:
         "_",
         "_",
     ]
-    big_df = big_df[
-        [
-            "序号",
-            "股票代码",
-            "股票简称",
-            "预测指标",
-            "业绩变动",
-            "预测数值",
-            "业绩变动幅度",
-            "业绩变动原因",
-            "预告类型",
-            "上年同期值",
-            "公告日期",
-        ]
-    ]
+    big_df = big_df[columns]
     big_df["公告日期"] = pd.to_datetime(big_df["公告日期"], errors="coerce").dt.date
     big_df["业绩变动幅度"] = pd.to_numeric(big_df["业绩变动幅度"], errors="coerce")
     big_df["预测数值"] = pd.to_numeric(big_df["预测数值"], errors="coerce")
@@ -287,9 +301,22 @@ def stock_yysj_em(symbol: str = "沪深A股", date: str = "20260930") -> pd.Data
                 (REPORT_DATE='{"-".join([date[:4], date[4:6], date[6:]])}')"""
             }
         )
+    columns = [
+        "序号",
+        "股票代码",
+        "股票简称",
+        "首次预约时间",
+        "一次变更日期",
+        "二次变更日期",
+        "三次变更日期",
+        "实际披露时间",
+    ]
     r = http.get(url, params=params)
     data_json = r.json()
-    total_page = data_json["result"]["pages"]
+    result = data_json.get("result") or {}
+    total_page = int(result.get("pages") or 0)
+    if total_page == 0:
+        return pd.DataFrame(columns=columns)
     big_df = pd.DataFrame()
     for page in tqdm(range(1, total_page + 1), leave=False):
         params.update(
@@ -299,9 +326,14 @@ def stock_yysj_em(symbol: str = "沪深A股", date: str = "20260930") -> pd.Data
         )
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        rows = (data_json.get("result") or {}).get("data") or []
+        if not rows:
+            continue
+        temp_df = pd.DataFrame(rows)
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
 
+    if big_df.empty:
+        return pd.DataFrame(columns=columns)
     big_df = big_df.reset_index(drop=True)
     big_df.insert(0, "序号", range(1, len(big_df) + 1))
     big_df = big_df.rename(
@@ -315,18 +347,7 @@ def stock_yysj_em(symbol: str = "沪深A股", date: str = "20260930") -> pd.Data
             "ACTUAL_PUBLISH_DATE": "实际披露时间",
         },
     )
-    big_df = big_df[
-        [
-            "序号",
-            "股票代码",
-            "股票简称",
-            "首次预约时间",
-            "一次变更日期",
-            "二次变更日期",
-            "三次变更日期",
-            "实际披露时间",
-        ]
-    ]
+    big_df = big_df[columns]
     big_df["首次预约时间"] = pd.to_datetime(
         big_df["首次预约时间"], errors="coerce"
     ).dt.date

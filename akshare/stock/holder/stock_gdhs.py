@@ -51,9 +51,29 @@ def stock_zh_a_gdhs(symbol: str = "20230930") -> pd.DataFrame:
             "client": "WEB",
             "filter": f"(END_DATE='{symbol[:4] + '-' + symbol[4:6] + '-' + symbol[6:]}')",
         }
+    columns = [
+        "代码",
+        "名称",
+        "最新价",
+        "涨跌幅",
+        "股东户数-本次",
+        "股东户数-上次",
+        "股东户数-增减",
+        "股东户数-增减比例",
+        "区间涨跌幅",
+        "股东户数统计截止日-本次",
+        "股东户数统计截止日-上次",
+        "户均持股市值",
+        "户均持股数量",
+        "总市值",
+        "总股本",
+        "公告日期",
+    ]
     r = http.get(url, params=params)
     data_json = r.json()
-    total_page_num = data_json["result"]["pages"]
+    total_page_num = int((data_json.get("result") or {}).get("pages") or 0)
+    if total_page_num == 0:
+        return pd.DataFrame(columns=columns)
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page_num in tqdm(range(1, total_page_num + 1), leave=False):
@@ -64,8 +84,13 @@ def stock_zh_a_gdhs(symbol: str = "20230930") -> pd.DataFrame:
         )
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        rows = (data_json.get("result") or {}).get("data") or []
+        if not rows:
+            continue
+        temp_df = pd.DataFrame(rows)
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
+    if big_df.empty:
+        return pd.DataFrame(columns=columns)
     big_df.columns = [
         "代码",
         "名称",
@@ -84,26 +109,7 @@ def stock_zh_a_gdhs(symbol: str = "20230930") -> pd.DataFrame:
         "最新价",
         "涨跌幅",
     ]
-    big_df = big_df[
-        [
-            "代码",
-            "名称",
-            "最新价",
-            "涨跌幅",
-            "股东户数-本次",
-            "股东户数-上次",
-            "股东户数-增减",
-            "股东户数-增减比例",
-            "区间涨跌幅",
-            "股东户数统计截止日-本次",
-            "股东户数统计截止日-上次",
-            "户均持股市值",
-            "户均持股数量",
-            "总市值",
-            "总股本",
-            "公告日期",
-        ]
-    ]
+    big_df = big_df[columns]
     big_df["最新价"] = pd.to_numeric(big_df["最新价"], errors="coerce")
     big_df["涨跌幅"] = pd.to_numeric(big_df["涨跌幅"], errors="coerce")
     big_df["股东户数-本次"] = pd.to_numeric(big_df["股东户数-本次"], errors="coerce")
@@ -151,9 +157,28 @@ def stock_zh_a_gdhs_detail_em(symbol: str = "000001") -> pd.DataFrame:
         "source": "WEB",
         "client": "WEB",
     }
+    columns = [
+        "股东户数统计截止日",
+        "区间涨跌幅",
+        "股东户数-本次",
+        "股东户数-上次",
+        "股东户数-增减",
+        "股东户数-增减比例",
+        "户均持股市值",
+        "户均持股数量",
+        "总市值",
+        "总股本",
+        "股本变动",
+        "股本变动原因",
+        "股东户数公告日期",
+        "代码",
+        "名称",
+    ]
     r = http.get(url, params=params)
     data_json = r.json()
-    total_page_num = data_json["result"]["pages"]
+    total_page_num = int((data_json.get("result") or {}).get("pages") or 0)
+    if total_page_num == 0:
+        return pd.DataFrame(columns=columns)
     big_df = pd.DataFrame()
     tqdm = get_tqdm()
     for page_num in tqdm(range(1, total_page_num + 1), leave=False):
@@ -164,8 +189,13 @@ def stock_zh_a_gdhs_detail_em(symbol: str = "000001") -> pd.DataFrame:
         )
         r = http.get(url, params=params)
         data_json = r.json()
-        temp_df = pd.DataFrame(data_json["result"]["data"])
+        rows = (data_json.get("result") or {}).get("data") or []
+        if not rows:
+            continue
+        temp_df = pd.DataFrame(rows)
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
+    if big_df.empty:
+        return pd.DataFrame(columns=columns)
     big_df.columns = [
         "代码",
         "名称",
@@ -186,25 +216,7 @@ def stock_zh_a_gdhs_detail_em(symbol: str = "000001") -> pd.DataFrame:
         "-",
         "-",
     ]
-    big_df = big_df[
-        [
-            "股东户数统计截止日",
-            "区间涨跌幅",
-            "股东户数-本次",
-            "股东户数-上次",
-            "股东户数-增减",
-            "股东户数-增减比例",
-            "户均持股市值",
-            "户均持股数量",
-            "总市值",
-            "总股本",
-            "股本变动",
-            "股本变动原因",
-            "股东户数公告日期",
-            "代码",
-            "名称",
-        ]
-    ]
+    big_df = big_df[columns]
     big_df["区间涨跌幅"] = pd.to_numeric(big_df["区间涨跌幅"], errors="coerce")
     big_df["股东户数-本次"] = pd.to_numeric(big_df["股东户数-本次"], errors="coerce")
     big_df["股东户数-上次"] = pd.to_numeric(big_df["股东户数-上次"], errors="coerce")

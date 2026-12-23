@@ -11,12 +11,15 @@ from types import SimpleNamespace
 
 import pandas as pd
 
+from akshare.energy import energy_oil_em
 from akshare.fund import fund_em
 from akshare.futures import futures_basis
 from akshare.futures import futures_inventory_99 as inventory_99
 from akshare.stock.finance import stock_yjbb_em as yjbb_module
+from akshare.stock.finance import stock_yjyg_em as yjyg_module
 from akshare.stock.flow import stock_fund_em
 from akshare.stock.flow import stock_hsgt_em as hsgt_module
+from akshare.stock.holder import stock_gdhs
 from akshare.stock.other import stock_esg_sina
 
 
@@ -190,3 +193,84 @@ def test_inventory_99_symbol_map_empty(monkeypatch):
     df = func()
     assert df.empty
     assert list(df.columns) == ["name", "code", "productId"]
+
+
+def test_energy_oil_detail_empty(monkeypatch):
+    _patch_get(monkeypatch, energy_oil_em, {"result": None, "success": False})
+    df = energy_oil_em.energy_oil_detail(date="20991231")
+    assert df.empty
+    assert list(df.columns) == [
+        "日期",
+        "地区",
+        "0号柴油",
+        "92号汽油",
+        "95号汽油",
+        "89号汽油",
+        "0号柴油涨跌",
+        "92号汽油涨跌",
+        "95号汽油涨跌",
+        "89号汽油涨跌",
+        "0号柴油调整前价格",
+        "92号汽油调整前价格",
+        "95号汽油调整前价格",
+        "89号汽油调整前价格",
+    ]
+
+
+def test_stock_yjkb_em_empty(monkeypatch):
+    _patch_get(monkeypatch, yjyg_module, {"result": None, "success": False})
+    df = yjyg_module.stock_yjkb_em(date="20991231")
+    assert df.empty
+    assert len(df.columns) == 16
+    assert list(df.columns[:3]) == ["序号", "股票代码", "股票简称"]
+
+
+def test_stock_yjyg_em_empty(monkeypatch):
+    _patch_get(monkeypatch, yjyg_module, {"result": None, "success": False})
+    df = yjyg_module.stock_yjyg_em(date="20991231")
+    assert df.empty
+    assert list(df.columns) == [
+        "序号",
+        "股票代码",
+        "股票简称",
+        "预测指标",
+        "业绩变动",
+        "预测数值",
+        "业绩变动幅度",
+        "业绩变动原因",
+        "预告类型",
+        "上年同期值",
+        "公告日期",
+    ]
+
+
+def test_stock_yysj_em_empty(monkeypatch):
+    _patch_get(monkeypatch, yjyg_module, {"result": None, "success": False})
+    df = yjyg_module.stock_yysj_em(symbol="沪深A股", date="20991231")
+    assert df.empty
+    assert list(df.columns) == [
+        "序号",
+        "股票代码",
+        "股票简称",
+        "首次预约时间",
+        "一次变更日期",
+        "二次变更日期",
+        "三次变更日期",
+        "实际披露时间",
+    ]
+
+
+def test_stock_zh_a_gdhs_empty(monkeypatch):
+    _patch_get(monkeypatch, stock_gdhs, {"result": None, "success": False})
+    df = stock_gdhs.stock_zh_a_gdhs(symbol="20991231")
+    assert df.empty
+    assert len(df.columns) == 16
+    assert list(df.columns[:3]) == ["代码", "名称", "最新价"]
+
+
+def test_stock_zh_a_gdhs_detail_em_empty(monkeypatch):
+    _patch_get(monkeypatch, stock_gdhs, {"result": None, "success": False})
+    df = stock_gdhs.stock_zh_a_gdhs_detail_em(symbol="999999")
+    assert df.empty
+    assert len(df.columns) == 15
+    assert df.columns[0] == "股东户数统计截止日"
