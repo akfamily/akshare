@@ -8,6 +8,12 @@ tocdepth: 2
 
 ## 1.20.x
 
+(v1-20-93)=
+### 1.20.93 feat: add new zhenqi air quality interfaces
+
+1. 新增 alternative_air_city_list_zhenqi（真气网城市列表，含拼音、省份及是否为 168 重点城市）、alternative_air_quality_point_zhenqi（全国监测点实时空气质量）、alternative_air_quality_realtime_zhenqi（全国城市实时空气质量）、alternative_air_quality_forecast_zhenqi（全国城市未来六天空气质量预报）四个接口，数据来自真气网新版站点
+2. alternative_air_quality_watch_point_zhenqi 在监测点接口无数据时返回空表，不再因缺少 rows 键抛 KeyError
+
 (v1-20-92)=
 ### 1.20.92 fix: read zhenqi encryption keys from the legacy history page
 

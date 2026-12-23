@@ -9,6 +9,7 @@ https://www.aqistudy.cn/
 """
 
 from akshare.datasets import get_data_file
+import json
 import re
 import warnings
 from io import StringIO
@@ -65,6 +66,13 @@ def has_month_data(href):
 _HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
     "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+}
+
+# 2026-12 起新版站点的页面与接口
+_NEW_HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+    "Referer": "https://www.zq12369.com/",
 }
 
 
@@ -142,7 +150,10 @@ def alternative_air_quality_watch_point_zhenqi(
     r = http.post(url, data=payload, headers=headers)
     data_text = r.text
     data_json = jsonish.loads(ctx.call("decode_result", data_text))
-    temp_df = pd.DataFrame(data_json["rows"])
+    rows = data_json.get("rows") or []
+    if not rows:
+        return pd.DataFrame()
+    temp_df = pd.DataFrame(rows)
     return temp_df
 
 
@@ -242,6 +253,337 @@ def alternative_air_quality_hist_zhenqi(
     return temp_df
 
 
+def _zhenqi_api_get(path: str) -> dict:
+    """
+    请求真气网新版站点的令牌保护接口
+    :param path: 接口路径，如 "/api/cities"
+    :type path: str
+    :return: 接口返回的 JSON 数据
+    :rtype: dict
+    """
+    token_resp = http.get(
+        "https://www.zq12369.com/api/token?scope=all", headers=_NEW_HEADERS
+    )
+    try:
+        token_json = token_resp.json()
+    except ValueError as exc:
+        raise APIError(
+            f"真气网访问令牌接口返回非 JSON 数据（HTTP {token_resp.status_code}）"
+        ) from exc
+    token = token_json.get("token")
+    if not token:
+        raise APIError(
+            f"真气网访问令牌获取失败：{token_json.get('error') or token_json}"
+        )
+    headers = dict(_NEW_HEADERS)
+    headers["x-zq-token"] = token
+    r = http.get(f"https://www.zq12369.com{path}", headers=headers)
+    try:
+        data_json = r.json()
+    except ValueError as exc:
+        raise APIError(
+            f"真气网接口 {path} 返回非 JSON 数据（HTTP {r.status_code}）"
+        ) from exc
+    if r.status_code != 200 or data_json.get("ok") is False:
+        message = data_json.get("error") or data_json.get("message") or r.text[:200]
+        raise APIError(f"真气网接口 {path} 返回错误（HTTP {r.status_code}）：{message}")
+    return data_json
+
+
+def _zhenqi_rsc_text(path: str) -> str:
+    """
+    获取真气网新版页面中 Next.js 服务端渲染的数据文本
+    :param path: 页面路径，如 "/map"
+    :type path: str
+    :return: 拼接并解码后的 RSC 数据文本
+    :rtype: str
+    """
+    r = http.get(f"https://www.zq12369.com{path}", headers=_NEW_HEADERS)
+    chunks = re.findall(r'self\.__next_f\.push\(\[1,"(.*?)"\]\)', r.text, re.S)
+    if not chunks:
+        raise DataParsingError(f"真气网页面 {path} 中未找到页面数据，上游可能已改版")
+    try:
+        return json.loads('"' + "".join(chunks) + '"')
+    except json.JSONDecodeError as exc:
+        raise DataParsingError(f"真气网页面 {path} 数据解析失败") from exc
+
+
+def _zhenqi_rsc_value(text: str, key: str):
+    """
+    从真气网 RSC 数据文本中取出指定键对应的 JSON 值
+    :param text: RSC 数据文本
+    :type text: str
+    :param key: 键名
+    :type key: str
+    :return: 解析后的值
+    :rtype: Any
+    """
+    marker = f'"{key}":'
+    index = text.find(marker)
+    if index < 0:
+        raise DataParsingError(f"真气网页面数据中未找到 {key}")
+    try:
+        value, _ = json.JSONDecoder().raw_decode(text[index + len(marker) :])
+    except json.JSONDecodeError as exc:
+        raise DataParsingError(f"真气网页面数据中 {key} 解析失败") from exc
+    return value
+
+
+def _zhenqi_rsc_list_values(text: str, key: str) -> list:
+    """
+    从真气网 RSC 数据文本中取出指定键对应的所有 JSON 数组值
+    :param text: RSC 数据文本
+    :type text: str
+    :param key: 键名
+    :type key: str
+    :return: 数组值列表
+    :rtype: list
+    """
+    values = []
+    for match in re.finditer(rf'"{re.escape(key)}":', text):
+        try:
+            value, _ = json.JSONDecoder().raw_decode(text[match.end() :])
+        except json.JSONDecodeError:
+            continue
+        if isinstance(value, list):
+            values.append(value)
+    return values
+
+
+def alternative_air_city_list_zhenqi() -> pd.DataFrame:
+    """
+    真气网-城市列表
+    https://www.zq12369.com/
+    :return: 城市名称、拼音、省份及是否为 168 重点城市
+    :rtype: pandas.DataFrame
+    """
+    data_json = _zhenqi_api_get("/api/cities")
+    rows = data_json.get("cities") or []
+    columns = ["城市", "拼音", "省份", "是否168城"]
+    if not rows:
+        return pd.DataFrame(columns=columns)
+    temp_df = pd.DataFrame(rows)
+    temp_df = temp_df.rename(
+        columns={
+            "name": "城市",
+            "slug": "拼音",
+            "province": "省份",
+            "is168": "是否168城",
+        }
+    )
+    temp_df = temp_df[columns]
+    temp_df["是否168城"] = temp_df["是否168城"].astype(bool)
+    return temp_df
+
+
+def alternative_air_quality_point_zhenqi() -> pd.DataFrame:
+    """
+    真气网-全国监测点实时空气质量
+    https://www.zq12369.com/map
+    :return: 全国监测点当前小时的空气质量数据
+    :rtype: pandas.DataFrame
+    """
+    data_json = _zhenqi_api_get("/api/points")
+    rows = data_json.get("rows") or []
+    columns = [
+        "数据时间",
+        "站点名称",
+        "城市",
+        "区县",
+        "纬度",
+        "经度",
+        "AQI",
+        "PM2.5",
+        "PM10",
+        "SO2",
+        "NO2",
+        "CO",
+        "O3",
+        "首要污染物",
+        "天气",
+        "温度",
+        "湿度",
+    ]
+    if not rows:
+        return pd.DataFrame(columns=columns)
+    if any(len(row) < 16 for row in rows):
+        raise DataParsingError("真气网监测点接口返回的数据列数不足")
+    temp_df = pd.DataFrame(
+        [row[:16] for row in rows],
+        columns=[
+            "站点名称",
+            "城市",
+            "区县",
+            "纬度",
+            "经度",
+            "AQI",
+            "PM2.5",
+            "PM10",
+            "SO2",
+            "NO2",
+            "CO",
+            "O3",
+            "首要污染物",
+            "天气",
+            "温度",
+            "湿度",
+        ],
+    )
+    temp_df.insert(0, "数据时间", data_json.get("time"))
+    temp_df = temp_df[columns]
+    for col in [
+        "纬度",
+        "经度",
+        "AQI",
+        "PM2.5",
+        "PM10",
+        "SO2",
+        "NO2",
+        "CO",
+        "O3",
+        "温度",
+        "湿度",
+    ]:
+        temp_df[col] = pd.to_numeric(temp_df[col], errors="coerce")
+    return temp_df
+
+
+def alternative_air_quality_realtime_zhenqi() -> pd.DataFrame:
+    """
+    真气网-全国城市实时空气质量
+    https://www.zq12369.com/map
+    :return: 全国城市当前小时空气质量数据
+    :rtype: pandas.DataFrame
+    """
+    text = _zhenqi_rsc_text("/map")
+    cities = _zhenqi_rsc_value(text, "cities")
+    try:
+        time_value = _zhenqi_rsc_value(text, "time")
+    except DataParsingError:
+        time_value = None
+    columns = [
+        "数据时间",
+        "城市",
+        "拼音",
+        "纬度",
+        "经度",
+        "AQI",
+        "空气质量等级",
+        "首要污染物",
+        "PM2.5",
+        "PM10",
+        "SO2",
+        "NO2",
+        "CO",
+        "O3",
+        "温度",
+        "风向",
+        "风力",
+        "天气",
+    ]
+    if not cities:
+        return pd.DataFrame(columns=columns)
+    records = []
+    for item in cities:
+        weather = item.get("weather") or {}
+        records.append(
+            {
+                "数据时间": time_value,
+                "城市": item.get("city"),
+                "拼音": item.get("slug"),
+                "纬度": item.get("lat"),
+                "经度": item.get("lon"),
+                "AQI": item.get("aqi"),
+                "空气质量等级": item.get("level") or item.get("quality"),
+                "首要污染物": item.get("primary"),
+                "PM2.5": item.get("pm25"),
+                "PM10": item.get("pm10"),
+                "SO2": item.get("so2"),
+                "NO2": item.get("no2"),
+                "CO": item.get("co"),
+                "O3": item.get("o3"),
+                "温度": weather.get("temp"),
+                "风向": weather.get("wind"),
+                "风力": weather.get("windLevel"),
+                "天气": weather.get("text"),
+            }
+        )
+    temp_df = pd.DataFrame(records, columns=columns)
+    for col in [
+        "纬度",
+        "经度",
+        "AQI",
+        "PM2.5",
+        "PM10",
+        "SO2",
+        "NO2",
+        "CO",
+        "O3",
+        "温度",
+        "风力",
+    ]:
+        temp_df[col] = pd.to_numeric(temp_df[col], errors="coerce")
+    return temp_df
+
+
+def alternative_air_quality_forecast_zhenqi() -> pd.DataFrame:
+    """
+    真气网-全国城市空气质量预报
+    https://www.zq12369.com/forecast
+    :return: 全国城市未来六天空气质量预报
+    :rtype: pandas.DataFrame
+    """
+    text = _zhenqi_rsc_text("/forecast")
+    dates = _zhenqi_rsc_value(text, "dates")
+    labels = _zhenqi_rsc_value(text, "labels")
+    rows_list = _zhenqi_rsc_list_values(text, "rows")
+    columns = [
+        "城市",
+        "日期",
+        "标签",
+        "AQI下限",
+        "AQI上限",
+        "AQI均值",
+        "空气质量等级",
+        "首要污染物",
+        "天气",
+        "风向",
+        "风力",
+        "温度",
+        "纬度",
+        "经度",
+    ]
+    if not rows_list:
+        return pd.DataFrame(columns=columns)
+    records = []
+    for index, day_rows in enumerate(rows_list):
+        date_value = dates[index] if index < len(dates) else None
+        label_value = labels[index] if index < len(labels) else None
+        for item in day_rows:
+            records.append(
+                {
+                    "城市": item.get("city"),
+                    "日期": date_value,
+                    "标签": label_value,
+                    "AQI下限": item.get("min"),
+                    "AQI上限": item.get("max"),
+                    "AQI均值": item.get("mid"),
+                    "空气质量等级": item.get("level"),
+                    "首要污染物": item.get("primary"),
+                    "天气": item.get("weather"),
+                    "风向": item.get("wind"),
+                    "风力": item.get("windLevel"),
+                    "温度": item.get("temp"),
+                    "纬度": item.get("lat"),
+                    "经度": item.get("lon"),
+                }
+            )
+    temp_df = pd.DataFrame(records, columns=columns)
+    for col in ["AQI下限", "AQI上限", "AQI均值", "风力", "纬度", "经度"]:
+        temp_df[col] = pd.to_numeric(temp_df[col], errors="coerce")
+    return temp_df
+
+
 def alternative_air_quality_rank_zhenqi(date: str = "") -> pd.DataFrame:
     """
     真气网-168 城市 AQI 排行榜
@@ -320,3 +662,19 @@ if __name__ == "__main__":
 
     alternative_air_quality_rank_zhenqi_df = alternative_air_quality_rank_zhenqi()
     print(alternative_air_quality_rank_zhenqi_df)
+
+    alternative_air_city_list_zhenqi_df = alternative_air_city_list_zhenqi()
+    print(alternative_air_city_list_zhenqi_df)
+
+    alternative_air_quality_point_zhenqi_df = alternative_air_quality_point_zhenqi()
+    print(alternative_air_quality_point_zhenqi_df)
+
+    alternative_air_quality_realtime_zhenqi_df = (
+        alternative_air_quality_realtime_zhenqi()
+    )
+    print(alternative_air_quality_realtime_zhenqi_df)
+
+    alternative_air_quality_forecast_zhenqi_df = (
+        alternative_air_quality_forecast_zhenqi()
+    )
+    print(alternative_air_quality_forecast_zhenqi_df)

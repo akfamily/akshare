@@ -1252,9 +1252,13 @@ from akshare.crypto.crypto_js_spot import crypto_realtime_js
 # ---- 另类数据（akshare/alternative） ----
 from akshare.alternative.alternative_air_hebei import alternative_air_quality_hebei
 from akshare.alternative.alternative_air_zhenqi import (
+    alternative_air_city_list_zhenqi,
     alternative_air_city_table_zhenqi,
+    alternative_air_quality_forecast_zhenqi,
     alternative_air_quality_hist_zhenqi,
+    alternative_air_quality_point_zhenqi,
     alternative_air_quality_rank_zhenqi,
+    alternative_air_quality_realtime_zhenqi,
     alternative_air_quality_watch_point_zhenqi,
 )
 from akshare.alternative.alternative_car_cpca import (
@@ -1366,10 +1370,14 @@ __all__ = [
     "NetworkError",
     "ProxyContext",
     "RateLimitError",
+    "alternative_air_city_list_zhenqi",
     "alternative_air_city_table_zhenqi",
+    "alternative_air_quality_forecast_zhenqi",
     "alternative_air_quality_hebei",
     "alternative_air_quality_hist_zhenqi",
+    "alternative_air_quality_point_zhenqi",
     "alternative_air_quality_rank_zhenqi",
+    "alternative_air_quality_realtime_zhenqi",
     "alternative_air_quality_watch_point_zhenqi",
     "alternative_bank_penalty_nfra",
     "alternative_billionaires_hist_bloomberg",
