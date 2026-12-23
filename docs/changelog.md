@@ -8,6 +8,17 @@ tocdepth: 2
 
 ## 1.20.x
 
+(v1-20-89)=
+### 1.20.89 fix: research_yz_rv overnight return, empty-data pagination, futures invalid symbol and index_stock_cons overlap
+
+1. **research_yz_rv 的隔夜收益修正后数值会变大。** 原先 `np.divide(data["Open"][1:], data["Close"][: len(data) - 1])` 因 pandas Series 按索引对齐，切片错位失效，实际算成了 `ln(O_t / C_t)`，导致隔夜波动率 `Vo` 恒等于 `Vc`、跳空没有进入 Yang-Zhang 估计；现在改用 `Close.shift(1)` 计算 `oi = ln(O_t / C_{t-1})`，与文档公式一致。同时不再原地修改调用方传入的 DataFrame，并移除进程级的 `warnings.filterwarnings("ignore")`（#7531，感谢 @amalsaidov）
+2. fund_exchange_nav_hist_em 在查询范围内没有净值（`TotalCount=0` 或 `LSJZList` 为空）时不再因 `pd.concat` 空列表抛 `ValueError`，改为返回空表，列类型与有数据时一致；fund_money_yield_hist_em、fund_financial_nav_hist_em、fund_graded_nav_hist_em 三个同源接口一并处理（#7532，感谢 @chengzuopeng）
+3. 其他上游返回空数据时会因 `pd.concat` 空列表报错的接口一并修复：stock_yjbb_em、stock_fund_flow_individual_rank_em、stock_fund_flow_sector_rank_em、stock_hsgt_hist_em、stock_hsgt_individual_em（含两个内部持股函数）、stock_esg_zd_sina、futures_spot_price_daily 以及 futures_inventory_99 的品种映射，无数据时返回带标准列名的空表
+4. futures_zh_daily_sina 传入无效合约代码（如 `XX0`、空字符串或逗号分隔的多个合约）时抛出明确的 `ValueError` 提示检查合约代码，不再抛晦涩的 `KeyError`；响应格式异常时也给出同样的提示。docstring 的 `symbol` 说明改为单个合约，与文档一致；同模块的 futures_zh_min_sina 存在同样问题，一并处理并修正 docstring（#7530，感谢 @scar164）
+5. index_stock_cons 发现新浪分页重叠时按品种代码去重（保留首次出现、不改变顺序），并通过 `warnings.warn` 提示该接口仍可能缺少部分成份股、完整名单请改用 `ak.index_stock_cons_csindex()`；同时改为按列名选取成份股三列，文档与 `interfaces.json` 同步更新
+6. `docs/mcp.md` 与 `llms.txt` 同步 AKTools 0.1.15 的推荐信息说明（`recommendation` 字段与 `AKTOOLS_NOTICE_TEXT` / `AKTOOLS_NOTICE_URL` 环境变量）（#7534）
+7. CI 的 macOS 测试矩阵只保留 Python 3.11 与 3.15，Ubuntu 与 Windows 仍覆盖 3.11～3.15 全量版本；仓库规则集的必需检查同步改为 `test (macos-latest, 3.15)`（#7535）
+
 (v1-20-88)=
 ### 1.20.88 docs: sync stale category lists in llms.txt and search docs
 
