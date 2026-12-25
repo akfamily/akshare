@@ -171,7 +171,7 @@ def _stock_zh_a_daily_sina(
     :type start_date: str
     :param end_date: 20201103；结束日期
     :type end_date: str
-    :param adjust: 默认为空：返回不复权的数据；qfq: 返回前复权后的数据；hfq: 返回后复权后的数据；hfq-factor: 返回后复权因子；qfq-factor: 返回前复权因子
+    :param adjust: 默认为空：返回不复权的数据；qfq: 返回前复权后的数据；hfq: 返回后复权后的数据；hfq-factor: 返回后复权因子；qfq-factor: 返回前复权因子。ETF/LOF 的复权因子使用 s、u 计算，qfq-factor/hfq-factor 返回 date、s、u 三列；复权因子为空时 qfq、hfq 返回不复权数据
     :type adjust: str
     :return: 行情数据
     :rtype: pandas.DataFrame
@@ -193,7 +193,7 @@ def _stock_zh_a_daily_sina(
             r = http.get(zh_sina_a_stock_qfq_url.format(symbol))
             qfq_factor_df = _sina_fq_factor_df(r.text)
             if qfq_factor_df.shape[0] == 0:
-                raise ValueError("sina hfq factor not available")
+                raise ValueError("sina qfq factor not available")
             if not _is_fund_fq_factor(qfq_factor_df):
                 qfq_factor_df.columns = ["date", "qfq_factor"]
             qfq_factor_df.index = pd.to_datetime(qfq_factor_df.date)
@@ -384,7 +384,7 @@ def stock_zh_a_hist_sina(
     :type start_date: str
     :param end_date: 20201103；结束日期
     :type end_date: str
-    :param adjust: 默认为空：返回不复权的数据；qfq: 返回前复权后的数据；hfq: 返回后复权后的数据；hfq-factor: 返回后复权因子；qfq-factor: 返回前复权因子
+    :param adjust: 默认为空：返回不复权的数据；qfq: 返回前复权后的数据；hfq: 返回后复权后的数据；hfq-factor: 返回后复权因子；qfq-factor: 返回前复权因子。ETF/LOF 的复权因子使用 s、u 计算，qfq-factor/hfq-factor 返回 date、s、u 三列；复权因子为空时 qfq、hfq 返回不复权数据
     :type adjust: str
     :return: 行情数据
     :rtype: pandas.DataFrame

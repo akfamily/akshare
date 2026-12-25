@@ -8,6 +8,12 @@ tocdepth: 2
 
 ## 1.20.x
 
+(v1-20-95)=
+### 1.20.95 fix: fix THS technical rank and Sina ETF/LOF adjustment interfaces
+
+1. 修复 stock_rank_cxg_ths、stock_rank_cxd_ths、stock_rank_lxsz_ths、stock_rank_lxxd_ths、stock_rank_cxfl_ths、stock_rank_cxsl_ths、stock_rank_xstp_ths、stock_rank_xxtp_ths、stock_rank_ljqs_ths、stock_rank_ljqd_ths 十个同花顺技术选股接口：请求地址去掉已失效的 `/free/1/` 路径，找不到表格时不再调用 exit() 终止进程，改为返回带标准列名的空表
+2. 修复 stock_zh_a_hist_sina 对 ETF/LOF 的复权支持：复权因子按 d、s、u 解析，前复权价 = 价格 / s - u，后复权价 = (价格 + u) * s，qfq-factor、hfq-factor 返回 date、s、u 三列；复权因子为空时 qfq、hfq 返回不复权数据
+
 (v1-20-94)=
 ### 1.20.94 fix: fix futures_spot_price_daily interface
 

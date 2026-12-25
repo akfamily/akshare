@@ -1383,6 +1383,8 @@ print(stock_individual_spot_xq_df)
 | end_date   | str   | end_date='20210616'；结束查询的日期                             |
 | adjust     | str   | 默认返回不复权的数据；qfq: 返回前复权后的数据；hfq: 返回后复权后的数据               |
 
+说明：ETF/LOF 的复权因子由 s（拆分/合并比例）与 u（累计现金分红）组成，前复权价 = 价格 / s - u，后复权价 = (价格 + u) * s；adjust 为 qfq-factor 或 hfq-factor 时返回 date、s、u 三列，A 股仍返回 date 与 qfq_factor 或 hfq_factor 两列；复权因子为空时，qfq、hfq 返回不复权数据。
+
 股票数据复权
 
 1. 为何要复权：由于股票存在配股、分拆、合并和发放股息等事件，会导致股价出现较大的缺口。
@@ -1509,7 +1511,7 @@ print(stock_zh_a_hist_em_df)
 
 目标地址：https://finance.sina.com.cn/realstock/company/sh600006/nc.shtml(示例)
 
-描述：新浪财经-沪深京 A 股的数据，历史数据按日频率更新；注意其中的 **sh689009** 为 CDR，请 通过 **ak.stock_zh_a_cdr_hist_sina** 接口获取；period 可选日线、周线、月线
+描述：新浪财经-沪深京 A 股及 ETF/LOF 的数据，历史数据按日频率更新；注意其中的 **sh689009** 为 CDR，请 通过 **ak.stock_zh_a_cdr_hist_sina** 接口获取；period 可选日线、周线、月线
 
 限量：单次返回指定沪深京 A 股上市公司指定日期间的历史行情日频率数据，多次获取容易封禁 IP；period 取 weekly 或 monthly 时返回由日线合成的周线或月线：开盘价取第一个交易日，最高价、最低价取极值，收盘价取最后一个交易日，成交量、成交额、换手率为周期内之和，其余列取最后一个交易日的值；复权因子（adjust 以 -factor 结尾）只能与 period='daily' 一起使用
 
