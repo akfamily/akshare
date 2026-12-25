@@ -81,7 +81,6 @@ dev = [
     { include-group = "lint" },
     "commitizen>=4.12.1",
     "pre-commit>=3.6.2",
-    "mplfinance>=0.12.10b0",
 ]
 
 # uv.lock 会把解析时用的索引地址逐条写进去，因此项目必须显式声明官方 PyPI。
