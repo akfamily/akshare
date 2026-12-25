@@ -59,7 +59,7 @@ def stock_rank_cxg_ths(symbol: str = "创月新高") -> pd.DataFrame:
     }
     url = (
         f"http://data.10jqka.com.cn/rank/cxg/board/{symbol_map[symbol]}/field/"
-        f"stockcode/order/asc/page/1/ajax/1/free/1/"
+        f"stockcode/order/asc/page/1/ajax/1/"
     )
     r = http.get(url, headers=headers)
     soup = BeautifulSoup(r.text, features="lxml")
@@ -80,7 +80,7 @@ def stock_rank_cxg_ths(symbol: str = "创月新高") -> pd.DataFrame:
         }
         url = (
             f"http://data.10jqka.com.cn/rank/cxg/board/{symbol_map[symbol]}/field/stockcode/"
-            f"order/asc/page/{page}/ajax/1/free/1/"
+            f"order/asc/page/{page}/ajax/1/"
         )
         r = http.get(url, headers=headers)
         html_fixed = re.sub(r'\srowspan="\d+"', "", r.text)
@@ -142,7 +142,7 @@ def stock_rank_cxd_ths(symbol: str = "创月新低") -> pd.DataFrame:
     }
     url = (
         f"http://data.10jqka.com.cn/rank/cxd/board/{symbol_map[symbol]}/field/"
-        f"stockcode/order/asc/page/1/ajax/1/free/1/"
+        f"stockcode/order/asc/page/1/ajax/1/"
     )
     r = http.get(url, headers=headers)
     soup = BeautifulSoup(r.text, features="lxml")
@@ -163,7 +163,7 @@ def stock_rank_cxd_ths(symbol: str = "创月新低") -> pd.DataFrame:
         }
         url = (
             f"http://data.10jqka.com.cn/rank/cxd/board/{symbol_map[symbol]}/field/"
-            f"stockcode/order/asc/page/{page}/ajax/1/free/1/"
+            f"stockcode/order/asc/page/{page}/ajax/1/"
         )
         r = http.get(url, headers=headers)
         html_fixed = re.sub(r'\srowspan="\d+"', "", r.text)
@@ -215,7 +215,7 @@ def stock_rank_lxsz_ths() -> pd.DataFrame:
         "(KHTML, like Gecko) Chrome/89.0.4389.90 Safari/537.36",
         "Cookie": f"v={v_code}",
     }
-    url = "http://data.10jqka.com.cn/rank/lxsz/field/lxts/order/desc/page/1/ajax/1/free/1/"
+    url = "http://data.10jqka.com.cn/rank/lxsz/field/lxts/order/desc/page/1/ajax/1/"
     r = http.get(url, headers=headers)
     soup = BeautifulSoup(r.text, features="lxml")
     try:
@@ -233,7 +233,7 @@ def stock_rank_lxsz_ths() -> pd.DataFrame:
             "(KHTML, like Gecko) Chrome/89.0.4389.90 Safari/537.36",
             "Cookie": f"v={v_code}",
         }
-        url = f"http://data.10jqka.com.cn/rank/lxsz/field/lxts/order/desc/page/{page}/ajax/1/free/1/"
+        url = f"http://data.10jqka.com.cn/rank/lxsz/field/lxts/order/desc/page/{page}/ajax/1/"
         r = http.get(url, headers=headers)
         temp_df = pd.read_html(StringIO(r.text), converters={"股票代码": str})[0]
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
@@ -285,7 +285,7 @@ def stock_rank_lxxd_ths() -> pd.DataFrame:
         "(KHTML, like Gecko) Chrome/89.0.4389.90 Safari/537.36",
         "Cookie": f"v={v_code}",
     }
-    url = "http://data.10jqka.com.cn/rank/lxxd/field/lxts/order/desc/page/1/ajax/1/free/1/"
+    url = "http://data.10jqka.com.cn/rank/lxxd/field/lxts/order/desc/page/1/ajax/1/"
     r = http.get(url, headers=headers)
     soup = BeautifulSoup(r.text, features="lxml")
     try:
@@ -303,7 +303,7 @@ def stock_rank_lxxd_ths() -> pd.DataFrame:
             "(KHTML, like Gecko) Chrome/89.0.4389.90 Safari/537.36",
             "Cookie": f"v={v_code}",
         }
-        url = f"http://data.10jqka.com.cn/rank/lxxd/field/lxts/order/desc/page/{page}/ajax/1/free/1/"
+        url = f"http://data.10jqka.com.cn/rank/lxxd/field/lxts/order/desc/page/{page}/ajax/1/"
         r = http.get(url, headers=headers)
         temp_df = pd.read_html(StringIO(r.text), converters={"股票代码": str})[0]
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
@@ -355,7 +355,7 @@ def stock_rank_cxfl_ths() -> pd.DataFrame:
         "(KHTML, like Gecko) Chrome/89.0.4389.90 Safari/537.36",
         "Cookie": f"v={v_code}",
     }
-    url = "http://data.10jqka.com.cn/rank/cxfl/field/count/order/desc/ajax/1/free/1/page/1/free/1/"
+    url = "http://data.10jqka.com.cn/rank/cxfl/field/count/order/desc/ajax/1/page/1/"
     r = http.get(url, headers=headers)
     soup = BeautifulSoup(r.text, features="lxml")
     try:
@@ -373,13 +373,13 @@ def stock_rank_cxfl_ths() -> pd.DataFrame:
             "(KHTML, like Gecko) Chrome/89.0.4389.90 Safari/537.36",
             "Cookie": f"v={v_code}",
         }
-        url = f"http://data.10jqka.com.cn/rank/cxfl/field/count/order/desc/ajax/1/free/1/page/{page}/free/1/"
+        url = f"http://data.10jqka.com.cn/rank/cxfl/field/count/order/desc/ajax/1/page/{page}/"
         r = http.get(url, headers=headers)
         soup = BeautifulSoup(r.text, "html.parser")
         table = soup.find("table", class_="m-table J-ajax-table")
         if not table:
             warnings.warn("未找到表格")
-            exit()
+            break
 
         rows = table.find("tbody").find_all("tr")
         data = []
@@ -409,6 +409,21 @@ def stock_rank_cxfl_ths() -> pd.DataFrame:
 
         temp_df = pd.DataFrame(data)
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "序号",
+                "股票代码",
+                "股票简称",
+                "涨跌幅",
+                "最新价",
+                "成交量",
+                "基准日成交量",
+                "放量天数",
+                "阶段涨跌幅",
+                "所属行业",
+            ]
+        )
     big_df = big_df[
         [
             "序号",
@@ -449,7 +464,7 @@ def stock_rank_cxsl_ths() -> pd.DataFrame:
         "(KHTML, like Gecko) Chrome/89.0.4389.90 Safari/537.36",
         "Cookie": f"v={v_code}",
     }
-    url = "http://data.10jqka.com.cn/rank/cxsl/field/count/order/desc/ajax/1/free/1/page/1/free/1/"
+    url = "http://data.10jqka.com.cn/rank/cxsl/field/count/order/desc/ajax/1/page/1/"
     r = http.get(url, headers=headers)
     soup = BeautifulSoup(r.text, features="lxml")
     try:
@@ -467,13 +482,13 @@ def stock_rank_cxsl_ths() -> pd.DataFrame:
             "(KHTML, like Gecko) Chrome/89.0.4389.90 Safari/537.36",
             "Cookie": f"v={v_code}",
         }
-        url = f"http://data.10jqka.com.cn/rank/cxsl/field/count/order/desc/ajax/1/free/1/page/{page}/free/1/"
+        url = f"http://data.10jqka.com.cn/rank/cxsl/field/count/order/desc/ajax/1/page/{page}/"
         r = http.get(url, headers=headers)
         soup = BeautifulSoup(r.text, "html.parser")
         table = soup.find("table", class_="m-table J-ajax-table")
         if not table:
             warnings.warn("未找到表格")
-            exit()
+            break
 
         rows = table.find("tbody").find_all("tr")
         data = []
@@ -503,6 +518,21 @@ def stock_rank_cxsl_ths() -> pd.DataFrame:
 
         temp_df = pd.DataFrame(data)
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "序号",
+                "股票代码",
+                "股票简称",
+                "涨跌幅",
+                "最新价",
+                "成交量",
+                "基准日成交量",
+                "缩量天数",
+                "阶段涨跌幅",
+                "所属行业",
+            ]
+        )
     big_df = big_df.rename(
         columns={
             "放量天数": "缩量天数",
@@ -560,7 +590,7 @@ def stock_rank_xstp_ths(symbol: str = "500日均线") -> pd.DataFrame:
         "(KHTML, like Gecko) Chrome/89.0.4389.90 Safari/537.36",
         "Cookie": f"v={v_code}",
     }
-    url = f"http://data.10jqka.com.cn/rank/xstp/board/{symbol_map[symbol]}/order/asc/ajax/1/free/1/page/1/free/1/"
+    url = f"http://data.10jqka.com.cn/rank/xstp/board/{symbol_map[symbol]}/order/asc/ajax/1/page/1/"
     r = http.get(url, headers=headers)
     soup = BeautifulSoup(r.text, features="lxml")
     try:
@@ -580,15 +610,14 @@ def stock_rank_xstp_ths(symbol: str = "500日均线") -> pd.DataFrame:
         }
         url = (
             f"http://data.10jqka.com.cn/rank/xstp/board/{symbol_map[symbol]}/order/"
-            f"asc/ajax/1/free/1/page/{page}/free/1/"
+            f"asc/ajax/1/page/{page}/"
         )
         r = http.get(url, headers=headers)
-        pd.read_html(StringIO(r.text))
         soup = BeautifulSoup(r.text, "html.parser")
         table = soup.find("table", class_="m-table J-ajax-table")
         if not table:
             warnings.warn("未找到表格")
-            exit()
+            break
 
         rows = table.find("tbody").find_all("tr")
         data = []
@@ -614,6 +643,19 @@ def stock_rank_xstp_ths(symbol: str = "500日均线") -> pd.DataFrame:
 
         temp_df = pd.DataFrame(data)
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "序号",
+                "股票代码",
+                "股票简称",
+                "最新价",
+                "成交额",
+                "成交量",
+                "涨跌幅",
+                "换手率",
+            ]
+        )
     big_df = big_df[
         [
             "序号",
@@ -663,7 +705,7 @@ def stock_rank_xxtp_ths(symbol: str = "500日均线") -> pd.DataFrame:
         "(KHTML, like Gecko) Chrome/89.0.4389.90 Safari/537.36",
         "Cookie": f"v={v_code}",
     }
-    url = f"http://data.10jqka.com.cn/rank/xxtp/board/{symbol_map[symbol]}/order/asc/ajax/1/free/1/page/1/free/1/"
+    url = f"http://data.10jqka.com.cn/rank/xxtp/board/{symbol_map[symbol]}/order/asc/ajax/1/page/1/"
     r = http.get(url, headers=headers)
     soup = BeautifulSoup(r.text, features="lxml")
     try:
@@ -683,14 +725,14 @@ def stock_rank_xxtp_ths(symbol: str = "500日均线") -> pd.DataFrame:
         }
         url = (
             f"http://data.10jqka.com.cn/rank/xxtp/board/{symbol_map[symbol]}/order/"
-            f"asc/ajax/1/free/1/page/{page}/free/1/"
+            f"asc/ajax/1/page/{page}/"
         )
         r = http.get(url, headers=headers)
         soup = BeautifulSoup(r.text, "html.parser")
         table = soup.find("table", class_="m-table J-ajax-table")
         if not table:
             warnings.warn("未找到表格")
-            exit()
+            break
 
         rows = table.find("tbody").find_all("tr")
         data = []
@@ -716,6 +758,19 @@ def stock_rank_xxtp_ths(symbol: str = "500日均线") -> pd.DataFrame:
 
         temp_df = pd.DataFrame(data)
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "序号",
+                "股票代码",
+                "股票简称",
+                "最新价",
+                "成交额",
+                "成交量",
+                "涨跌幅",
+                "换手率",
+            ]
+        )
     big_df = big_df[
         [
             "序号",
@@ -753,7 +808,7 @@ def stock_rank_ljqs_ths() -> pd.DataFrame:
         "(KHTML, like Gecko) Chrome/89.0.4389.90 Safari/537.36",
         "Cookie": f"v={v_code}",
     }
-    url = "http://data.10jqka.com.cn/rank/ljqs/field/count/order/desc/ajax/1/free/1/page/1/free/1/"
+    url = "http://data.10jqka.com.cn/rank/ljqs/field/count/order/desc/ajax/1/page/1/"
     r = http.get(url, headers=headers)
     soup = BeautifulSoup(r.text, features="lxml")
     try:
@@ -771,13 +826,13 @@ def stock_rank_ljqs_ths() -> pd.DataFrame:
             "(KHTML, like Gecko) Chrome/89.0.4389.90 Safari/537.36",
             "Cookie": f"v={v_code}",
         }
-        url = f"http://data.10jqka.com.cn/rank/ljqs/field/count/order/desc/ajax/1/free/1/page/{page}/free/1/"
+        url = f"http://data.10jqka.com.cn/rank/ljqs/field/count/order/desc/ajax/1/page/{page}/"
         r = http.get(url, headers=headers)
         soup = BeautifulSoup(r.text, "html.parser")
         table = soup.find("table", class_="m-table J-ajax-table")
         if not table:
             warnings.warn("未找到表格")
-            exit()
+            break
 
         rows = table.find("tbody").find_all("tr")
         data = []
@@ -805,6 +860,19 @@ def stock_rank_ljqs_ths() -> pd.DataFrame:
 
         temp_df = pd.DataFrame(data)
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "序号",
+                "股票代码",
+                "股票简称",
+                "最新价",
+                "量价齐升天数",
+                "阶段涨幅",
+                "累计换手率",
+                "所属行业",
+            ]
+        )
     big_df = big_df[
         [
             "序号",
@@ -843,7 +911,7 @@ def stock_rank_ljqd_ths() -> pd.DataFrame:
         "(KHTML, like Gecko) Chrome/89.0.4389.90 Safari/537.36",
         "Cookie": f"v={v_code}",
     }
-    url = "http://data.10jqka.com.cn/rank/ljqd/field/count/order/desc/ajax/1/free/1/page/1/free/1/"
+    url = "http://data.10jqka.com.cn/rank/ljqd/field/count/order/desc/ajax/1/page/1/"
     r = http.get(url, headers=headers)
     soup = BeautifulSoup(r.text, features="lxml")
     try:
@@ -861,13 +929,13 @@ def stock_rank_ljqd_ths() -> pd.DataFrame:
             "(KHTML, like Gecko) Chrome/89.0.4389.90 Safari/537.36",
             "Cookie": f"v={v_code}",
         }
-        url = f"http://data.10jqka.com.cn/rank/ljqd/field/count/order/desc/ajax/1/free/1/page/{page}/free/1/"
+        url = f"http://data.10jqka.com.cn/rank/ljqd/field/count/order/desc/ajax/1/page/{page}/"
         r = http.get(url, headers=headers)
         soup = BeautifulSoup(r.text, "html.parser")
         table = soup.find("table", class_="m-table J-ajax-table")
         if not table:
             warnings.warn("未找到表格")
-            exit()
+            break
 
         rows = table.find("tbody").find_all("tr")
         data = []
@@ -895,6 +963,19 @@ def stock_rank_ljqd_ths() -> pd.DataFrame:
 
         temp_df = pd.DataFrame(data)
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
+    if big_df.empty:
+        return pd.DataFrame(
+            columns=[
+                "序号",
+                "股票代码",
+                "股票简称",
+                "最新价",
+                "量价齐跌天数",
+                "阶段涨幅",
+                "累计换手率",
+                "所属行业",
+            ]
+        )
     big_df = big_df[
         [
             "序号",
@@ -940,7 +1021,22 @@ def stock_rank_xzjp_ths() -> pd.DataFrame:
     table = soup.find("table", class_="m-table J-ajax-table")
     if not table:
         warnings.warn("未找到表格")
-        exit()
+        return pd.DataFrame(
+            columns=[
+                "序号",
+                "举牌公告日",
+                "股票代码",
+                "股票简称",
+                "现价",
+                "涨跌幅",
+                "举牌方",
+                "增持数量",
+                "交易均价",
+                "增持数量占总股本比例",
+                "变动后持股总数",
+                "变动后持股比例",
+            ]
+        )
 
     rows = table.find("tbody").find_all("tr")
     data = []
