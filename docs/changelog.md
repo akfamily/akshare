@@ -8,6 +8,11 @@ tocdepth: 2
 
 ## 1.20.x
 
+(v1-20-97)=
+### 1.20.97 docs: update calendar_trade_date_hist_sina docs
+
+1. 更新 calendar_trade_date_hist_sina 文档中的日期范围和数据示例，交易日历已覆盖至 2026-12-31
+
 (v1-20-96)=
 ### 1.20.96 fix: fix futures_roll_yield interface
 
