@@ -800,7 +800,7 @@ print(futures_roll_yield_bar_df)
 
 描述：指定交易日指定品种主力与次主力合约的展期收益率；也可以用 symbol1、symbol2 指定任意两个合约
 
-限量：单次返回指定交易日的展期收益率；非交易日或该品种不足两个合约时返回只有列名的空表
+限量：单次返回指定交易日的展期收益率；非交易日、该品种不足两个合约或当日缺少指定合约时返回只有列名的空表
 
 输入参数
 
@@ -810,7 +810,7 @@ print(futures_roll_yield_bar_df)
 | symbol     | str              | symbol="RB"；品种代码                                  |
 | symbol1 | str              | symbol1=None；合约 1，与 symbol2 同时指定时计算这两个合约的展期收益率 |
 | symbol2 | str              | symbol2=None；合约 2                              |
-| df      | pandas.DataFrame | df=None；已获取的日行情数据，默认为 None，由接口自行获取             |
+| df      | pandas.DataFrame | df=None；有 date 列时只使用指定交易日的行情，无 date 列时视为当日行情；默认自行获取             |
 
 输出参数
 

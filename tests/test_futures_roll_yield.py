@@ -39,3 +39,56 @@ def test_futures_roll_yield_defaults_to_top_open_interest():
         "RB2701",
         "RB2705",
     ]
+
+
+def test_futures_roll_yield_filters_date_before_ranking_contracts():
+    later = DF.assign(
+        date="20261202", close=["3500", "3700", "3800"], open_interest=[100, 500, 400]
+    )
+    daily = pd.concat([DF.assign(date="20261201"), later], ignore_index=True)
+    result = futures_roll_yield(date="20261201", symbol="RB", df=daily)
+    assert result.iloc[0].tolist() == [
+        math.log(3100 / 3000) / -4 * 12,
+        "RB2701",
+        "RB2705",
+    ]
+
+
+def test_futures_roll_yield_uses_requested_date_for_given_contracts():
+    daily = pd.concat(
+        [
+            DF.assign(date=20261201),
+            DF.assign(date=20261202, close=["3500", "3700", "3800"]),
+        ],
+        ignore_index=True,
+    )
+    result = futures_roll_yield(
+        date="20261202", symbol1="RB2705", symbol2="RB2710", df=daily
+    )
+    assert result.iloc[0].tolist() == [
+        math.log(3800 / 3700) / -5 * 12,
+        "RB2705",
+        "RB2710",
+    ]
+
+
+def test_futures_roll_yield_missing_date_returns_empty_frame():
+    result = futures_roll_yield(
+        date="20261202", symbol="RB", df=DF.assign(date="20261201")
+    )
+    assert result.empty
+    assert list(result) == ["roll_yield", "near_by", "deferred"]
+
+
+def test_futures_roll_yield_does_not_borrow_missing_contract_from_another_date():
+    daily = pd.concat(
+        [
+            DF.assign(date="2026-12-01"),
+            DF.iloc[:2].assign(date="2026-12-02"),
+        ],
+        ignore_index=True,
+    )
+    result = futures_roll_yield(
+        date="20261202", symbol1="RB2705", symbol2="RB2710", df=daily
+    )
+    assert result.empty
