@@ -9,7 +9,11 @@ import math
 
 import pandas as pd
 
-from akshare.futures.futures_roll_yield import futures_roll_yield
+from akshare.futures import futures_roll_yield as futures_roll_yield_module
+from akshare.futures.futures_roll_yield import (
+    futures_roll_yield,
+    futures_roll_yield_bar,
+)
 
 DF = pd.DataFrame(
     {
@@ -100,3 +104,34 @@ def test_futures_roll_yield_empty_symbol_missing_contract_returns_empty_frame():
     )
     assert result.empty
     assert list(result) == ["roll_yield", "near_by", "deferred"]
+
+
+def test_futures_roll_yield_bar_symbol_empty_daily_returns_empty_frame(monkeypatch):
+    monkeypatch.setattr(
+        futures_roll_yield_module, "futures_daily", lambda **kwargs: pd.DataFrame()
+    )
+    result = futures_roll_yield_bar(type_method="symbol", symbol="RB", date="20261201")
+    assert result.empty
+
+
+def test_futures_roll_yield_bar_var_empty_daily_returns_empty_frame(monkeypatch):
+    monkeypatch.setattr(
+        futures_roll_yield_module, "futures_daily", lambda **kwargs: pd.DataFrame()
+    )
+    result = futures_roll_yield_bar(type_method="var", date="20261201")
+    assert result.empty
+    assert list(result.columns) == ["roll_yield", "near_by", "deferred", "date"]
+
+
+def test_futures_roll_yield_bar_var_no_roll_yield_returns_empty_frame(monkeypatch):
+    def single_contract_daily(**kwargs):
+        if kwargs["market"] == "shfe":
+            return DF.iloc[:1].copy()
+        return pd.DataFrame()
+
+    monkeypatch.setattr(
+        futures_roll_yield_module, "futures_daily", single_contract_daily
+    )
+    result = futures_roll_yield_bar(type_method="var", date="20261201")
+    assert result.empty
+    assert list(result.columns) == ["roll_yield", "near_by", "deferred", "date"]
