@@ -92,3 +92,11 @@ def test_futures_roll_yield_does_not_borrow_missing_contract_from_another_date()
         date="20261202", symbol1="RB2705", symbol2="RB2710", df=daily
     )
     assert result.empty
+
+
+def test_futures_roll_yield_empty_symbol_missing_contract_returns_empty_frame():
+    result = futures_roll_yield(
+        date="20261201", symbol="", symbol1="RB2705", symbol2="RB2799", df=DF
+    )
+    assert result.empty
+    assert list(result) == ["roll_yield", "near_by", "deferred"]

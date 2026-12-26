@@ -8,6 +8,11 @@ tocdepth: 2
 
 ## 1.20.x
 
+(v1-20-96)=
+### 1.20.96 fix: fix futures_roll_yield interface
+
+1. 修复 futures_roll_yield 传入多日行情时按整张表排序持仓量导致选错合约或取到其他日期收盘价的问题：df 带 date 列时先筛选指定交易日，当日缺少指定合约时返回空表；同时加固 symbol 为空且指定合约缺失时的处理
+
 (v1-20-95)=
 ### 1.20.95 fix: fix THS technical rank and Sina ETF/LOF adjustment interfaces
 

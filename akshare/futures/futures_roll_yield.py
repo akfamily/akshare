@@ -68,8 +68,9 @@ def _futures_roll_yield(date=None, symbol="BB", symbol1=None, symbol2=None, df=N
         if not (symbol1 and symbol2):
             symbol1 = df["symbol"].tolist()[0]
             symbol2 = df["symbol"].tolist()[1]
-        elif not {symbol1, symbol2}.issubset(df["symbol"]):
-            return None
+
+    if not {symbol1, symbol2}.issubset(df["symbol"]):
+        return None
 
     close1 = df["close"][df["symbol"] == symbol1].tolist()[0]
     close2 = df["close"][df["symbol"] == symbol2].tolist()[0]
