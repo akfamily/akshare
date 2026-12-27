@@ -358,7 +358,9 @@ def stock_zh_b_hist_min_sina(
     need_df = need_df.drop_duplicates(subset=["date"], keep="last")
     need_df.index = pd.to_datetime(need_df["date"])
     daily_df.index = pd.to_datetime(daily_df["date"])
-    result_df = daily_df.iloc[-len(need_df) :, :]["close"].astype(float) / need_df[
+    # 分钟线可能缺少中间的交易日，按日期匹配日线，缺少当日收盘价时保留空值
+    daily_close = daily_df.loc[~daily_df.index.duplicated(keep="last"), "close"]
+    result_df = daily_close.reindex(need_df.index).astype(float) / need_df[
         "close"
     ].astype(float)
     temp_df.index = pd.to_datetime(temp_df["date"])
