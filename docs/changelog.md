@@ -8,6 +8,12 @@ tocdepth: 2
 
 ## 1.20.x
 
+(v1-20-98)=
+### 1.20.98 fix: fix futures_roll_yield_bar and Sina minute adjustment interfaces
+
+1. 修复 futures_roll_yield_bar 在行情为空或没有品种产生展期收益率时抛出 KeyError 的问题，改为返回带标准列名的空表
+2. 修复 stock_zh_a_hist_min_sina、stock_zh_b_hist_min_sina 复权时按日线末尾截取导致日期错位的问题，改为按交易日匹配日线收盘价，缺少当日数据时保留空值
+
 (v1-20-97)=
 ### 1.20.97 docs: update calendar_trade_date_hist_sina docs
 
