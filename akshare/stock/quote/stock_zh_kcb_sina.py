@@ -23,7 +23,7 @@ from akshare.stock.cons import (
     zh_sina_kcb_stock_amount_url,
 )
 from akshare.utils import http
-from akshare.utils.func import check_kline_period, resample_kline
+from akshare.utils.func import check_kline_period, ffill_to_index, resample_kline
 
 
 def get_zh_kcb_page_count() -> int:
@@ -151,10 +151,8 @@ def _stock_zh_kcb_daily_sina(
     amount_data_df = pd.DataFrame(amount_data_json)
     amount_data_df.index = pd.to_datetime(amount_data_df.date)
     del amount_data_df["date"]
-    temp_df = pd.merge(
-        data_df, amount_data_df, left_index=True, right_index=True, how="left"
-    )
-    temp_df = temp_df.ffill()
+    # 股本和复权因子可能在非交易日变动，只对齐变动记录，不填充行情中的缺失值。
+    temp_df = data_df.join(ffill_to_index(amount_data_df, data_df.index))
     temp_df = temp_df.astype(float)
     temp_df["amount"] = temp_df["amount"] * 10000
     temp_df["turnover"] = temp_df["v"] / temp_df["amount"]
@@ -184,10 +182,7 @@ def _stock_zh_kcb_daily_sina(
         hfq_factor_df.index = pd.to_datetime(hfq_factor_df.date)
         del hfq_factor_df["date"]
 
-        temp_df = pd.merge(
-            temp_df, hfq_factor_df, left_index=True, right_index=True, how="left"
-        )
-        temp_df = temp_df.ffill()
+        temp_df = temp_df.join(ffill_to_index(hfq_factor_df, temp_df.index))
         temp_df = temp_df.astype(float)
         temp_df["open"] = temp_df["open"] * temp_df["hfq_factor"]
         temp_df["high"] = temp_df["high"] * temp_df["hfq_factor"]
@@ -207,10 +202,7 @@ def _stock_zh_kcb_daily_sina(
         qfq_factor_df.index = pd.to_datetime(qfq_factor_df.date)
         del qfq_factor_df["date"]
 
-        temp_df = pd.merge(
-            temp_df, qfq_factor_df, left_index=True, right_index=True, how="left"
-        )
-        temp_df = temp_df.ffill()
+        temp_df = temp_df.join(ffill_to_index(qfq_factor_df, temp_df.index))
         temp_df = temp_df.astype(float)
         temp_df["open"] = temp_df["open"] / temp_df["qfq_factor"]
         temp_df["high"] = temp_df["high"] / temp_df["qfq_factor"]
