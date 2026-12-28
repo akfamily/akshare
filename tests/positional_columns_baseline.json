@@ -164,7 +164,6 @@
  "akshare/stock/research/stock_rank_forecast.py": 1,
  "akshare/stock/valuation/stock_a_pe_and_pb.py": 2,
  "akshare/stock/valuation/stock_hk_valuation_baidu.py": 1,
- "akshare/stock/valuation/stock_market_legu.py": 5,
  "akshare/stock/valuation/stock_us_valuation_baidu.py": 1,
  "akshare/stock/valuation/stock_zh_valuation_baidu.py": 1,
  "akshare/stock/valuation/stock_zh_vote_baidu.py": 1
