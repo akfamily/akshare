@@ -7,7 +7,7 @@ https://xueqiu.com/S/SH513520
 """
 
 import re
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
 import pandas as pd
@@ -19,14 +19,14 @@ from akshare.utils import http
 
 def _convert_timestamp(timestamp_ms: int) -> str:
     """
-    时间戳转换为字符串时间
+    将毫秒时间戳转换为北京时间字符串
     :param timestamp_ms: 时间戳
     :type timestamp_ms: int
     :return: 字符串
     :rtype: str
     """
     timestamp_s = timestamp_ms / 1000
-    datetime_obj = datetime.fromtimestamp(timestamp_s)
+    datetime_obj = datetime.fromtimestamp(timestamp_s, tz=timezone(timedelta(hours=8)))
     return datetime_obj.strftime("%Y-%m-%d %H:%M:%S")
 
 

@@ -1308,6 +1308,8 @@ print(stock_zh_a_spot_tx_df)
 | item  | str    | -  |
 | value | str    | -  |
 
+其中，时间和发行日期均按北京时间（UTC+8）显示。
+
 接口示例
 
 ```python
