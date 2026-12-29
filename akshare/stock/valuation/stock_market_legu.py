@@ -6,8 +6,6 @@ Desc: 乐咕乐股网-赚钱效应分析
 https://www.legulegu.com/stockdata/market-activity
 """
 
-from io import StringIO
-
 import pandas as pd
 from bs4 import BeautifulSoup
 
@@ -24,30 +22,37 @@ def stock_market_activity_legu() -> pd.DataFrame:
     """
     url = "https://legulegu.com/stockdata/market-activity"
     r = http.get(url, headers=headers)
-    temp_df = pd.read_html(StringIO(r.text))[0]
-    temp_df_one = temp_df.iloc[:, :2]
-    temp_df_one.columns = ["item", "value"]
-    temp_df_two = temp_df.iloc[:, 2:4]
-    temp_df_two.columns = ["item", "value"]
-    temp_df_three = temp_df.iloc[:, 4:6]
-    temp_df_three.columns = ["item", "value"]
-    temp_df = pd.concat(
-        objs=[temp_df_one, temp_df_two, temp_df_three], ignore_index=True
-    )
-    temp_df = temp_df.dropna(how="all", axis=0)
     soup = BeautifulSoup(r.text, features="lxml")
-    item_str = soup.find(name="div", attrs={"class": "metric-activity"}).text.strip()
-    inner_temp_df = pd.DataFrame([item.strip() for item in item_str.split("\n")]).T
-    inner_temp_df.columns = ["item", "value"]
-    temp_df = pd.concat(objs=[temp_df, inner_temp_df], ignore_index=True)
-    item_str = soup.find(
-        name="div", attrs={"class": "market-activity-meta"}
-    ).text.strip()
-    inner_temp_df = pd.DataFrame(["统计日期", item_str]).T
-    inner_temp_df.columns = ["item", "value"]
-    temp_df = pd.concat(objs=[temp_df, inner_temp_df], ignore_index=True)
-    temp_df = temp_df.reset_index(drop=True)
-    return temp_df
+
+    metrics = {
+        card.select_one(".ma-metric-label").get_text(strip=True): float(
+            card.select_one(".ma-metric-value").get_text(strip=True).replace(",", "")
+        )
+        for card in soup.select(".ma-metric-card")
+    }
+    kpis = {
+        card.select_one(".ma-kpi-label").get_text(strip=True): card.select_one(
+            ".ma-kpi-value"
+        ).get_text(strip=True)
+        for card in soup.select(".ma-kpi-card")
+    }
+    meta_text = soup.select_one(".ma-meta-line").get_text(strip=True)
+
+    rows = [
+        ("上涨", metrics["上涨"]),
+        ("涨停", metrics["涨停"]),
+        ("真实涨停", metrics["真实涨停"]),
+        ("st st*涨停", metrics["ST涨停"]),
+        ("下跌", metrics["下跌"]),
+        ("跌停", metrics["跌停"]),
+        ("真实跌停", metrics["真实跌停"]),
+        ("st st*跌停", metrics["ST跌停"]),
+        ("平盘", metrics["平盘"]),
+        ("停牌", metrics["停牌"]),
+        ("活跃度", kpis["上涨占比"]),
+        ("统计日期", meta_text.split("更新时间：", 1)[1].strip()),
+    ]
+    return pd.DataFrame(rows, columns=["item", "value"])
 
 
 if __name__ == "__main__":
