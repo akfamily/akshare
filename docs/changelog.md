@@ -8,6 +8,14 @@ tocdepth: 2
 
 ## 1.20.x
 
+(v1-20-99)=
+### 1.20.99 fix: fix legu market activity, Sina KCB adjustment and 2027 trading calendar
+
+1. 修复 stock_market_activity_legu：适配乐咕乐股市场活跃度页面改版，改为解析指标卡、上涨占比和更新时间，保持原有 12 行 item/value 输出（#7544，感谢 @yeyi-i）
+2. 修复 stock_zh_kcb_hist_sina：改用 ffill_to_index 按生效日对齐流通股本和复权因子，非交易日变动在下一交易日生效，同时保留盘后成交量、成交额的缺失值，不再前向填充（#7545，感谢 @Simonchan25）
+3. 补充 akshare/data/calendar.json 的 2027 年 243 个交易日，解决期货、期权相关接口在 2027 年把交易日误判为非交易日的问题（#7546，感谢 @yangodds）
+4. 在 FAQ“已知数据问题”和 index_option_50etf_qvix 接口文档中说明上游 optbbs 日线文件更新停滞、末尾空行和日期重复的问题及检查方法（#7547，感谢 @Simonchan25）
+
 (v1-20-98)=
 ### 1.20.98 fix: fix futures_roll_yield_bar and Sina minute adjustment interfaces
 
