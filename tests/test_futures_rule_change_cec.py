@@ -12,6 +12,7 @@ import io
 
 import pytest
 
+from akshare.exceptions import DataParsingError
 from akshare.futures.futures_rule_change_cec import futures_rule_change_cec
 from akshare.utils import http
 
@@ -20,6 +21,14 @@ SAMPLE = """trade_date,previous_date,exchange,product,contract,field,old,old_uni
 2026-12-01,2026-11-27,SHFE,HC,HC2702,fee_close,0.00002,ratio,0.0001,ratio
 2026-10-28,2026-10-27,DCE,LH,LH2701,trade_limit,1000,lots,500,lots
 2026-10-27,2026-10-26,CZCE,MA,MA701,fee_open,2,CNY_per_lot,0.0001,ratio
+"""
+
+MISSING_COLUMN = """trade_date,previous_date,exchange,product,contract,field,old,old_unit,new
+2026-12-17,2026-12-16,DCE,PG,PG2702,margin_spec_short,0.11,ratio,0.14
+"""
+
+UNKNOWN_FIELD_AND_UNIT = """trade_date,previous_date,exchange,product,contract,field,old,old_unit,new,new_unit
+2026-12-17,2026-12-16,DCE,PG,PG2702,position_limit,100,foo,200,foo
 """
 
 
@@ -55,3 +64,28 @@ def test_unknown_symbol_returns_empty_table_with_columns():
     df = futures_rule_change_cec(symbol="ZZZ")
     assert df.empty
     assert df.columns.tolist() == futures_rule_change_cec().columns.tolist()
+
+
+def test_missing_required_column_raises_data_parsing_error(monkeypatch):
+    monkeypatch.setattr(
+        http,
+        "get_buffer",
+        lambda *args, **kwargs: io.BytesIO(MISSING_COLUMN.encode("utf-8")),
+    )
+    with pytest.raises(DataParsingError, match="new_unit"):
+        futures_rule_change_cec()
+
+
+def test_unknown_field_and_unit_are_preserved(monkeypatch):
+    monkeypatch.setattr(
+        http,
+        "get_buffer",
+        lambda *args, **kwargs: io.BytesIO(UNKNOWN_FIELD_AND_UNIT.encode("utf-8")),
+    )
+    with pytest.warns(UserWarning, match="未映射"):
+        df = futures_rule_change_cec()
+    assert df["参数"].tolist() == ["position_limit"]
+    assert df["变更前单位"].tolist() == ["foo"]
+    assert df["变更后单位"].tolist() == ["foo"]
+    assert df["变更前"].tolist() == [100.0]
+    assert df["变更后"].tolist() == [200.0]
