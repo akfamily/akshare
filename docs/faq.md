@@ -242,3 +242,22 @@ print(stock_zh_a_hist_em_df)
 9  2005-05-20  0.07  0.00  0.13 -0.03  ...  1355000.0   228.57 -100.00 -0.07  0.48
 [10 rows x 11 columns]
 ```
+
+### 50ETF 期权波动率指数日线日期重复或缺少近期数据
+
+`index_option_50etf_qvix` 返回的最后一行可能只有日期。以 2026 年 12 月 29 日下载的上游文件为例，最后一行是 11 月 19 日，开高低收均为空，最近一条四项齐全的记录是 11 月 18 日。文件中还有两条 11 月 2 日的记录，收盘值分别为 15.92 和 15.90。
+
+回测前可核对最近有完整数据的日期，并检查日期顺序和重复记录。
+
+```python
+import akshare as ak
+
+df = ak.index_option_50etf_qvix()
+complete = df.dropna(subset=["date", "open", "high", "low", "close"])
+print("末尾记录", df.tail())
+print("最近完整日期", complete["date"].max() if not complete.empty else None)
+print("日期是否非递减", df["date"].is_monotonic_increasing)
+print("日期重复的记录", df[df["date"].duplicated(keep=False)])
+```
+
+各个 QVIX 日线接口在同一进程内共用首次下载的文件。要确认上游是否已更新，可在新进程中重新运行。若同一天的两条记录数值不同，需先核对数据源，直接按日期去重可能保留错误的值。
