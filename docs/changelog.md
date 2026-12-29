@@ -8,6 +8,11 @@ tocdepth: 2
 
 ## 1.21.x
 
+(v1-21-2)=
+### 1.21.2 fix: fix stock_individual_spot_xq timezone
+
+1. 修复 stock_individual_spot_xq 的“时间”和“发行日期”按运行机器本地时区格式化导致跨时区结果不一致、发行日期可能相差一天的问题，改为固定按北京时间（UTC+8）显示；接口文档补充时区说明（#7549，感谢 @yuanshane76-lang）
+
 (v1-21-1)=
 ### 1.21.1 feat: add futures_rule_change_cec interface
 
