@@ -2927,7 +2927,7 @@ def macro_china_consumer_confidence() -> pd.DataFrame:
         temp_df["消费者满意指数-环比增长"], errors="coerce"
     )
     temp_df["消费者预期指数-指数值"] = pd.to_numeric(
-        temp_df["消费者满意指数-指数值"], errors="coerce"
+        temp_df["消费者预期指数-指数值"], errors="coerce"
     )
     temp_df["消费者预期指数-同比增长"] = pd.to_numeric(
         temp_df["消费者预期指数-同比增长"], errors="coerce"
