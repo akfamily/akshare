@@ -6,7 +6,6 @@ Desc: 东方财富-财经早餐
 https://stock.eastmoney.com/a/czpnc.html
 """
 
-from datetime import datetime
 import hashlib
 import time
 from urllib.parse import urlencode
@@ -121,6 +120,15 @@ def stock_news_global_sina() -> pd.DataFrame:
     return temp_df
 
 
+def _format_news_time(timestamps: pd.Series) -> pd.Series:
+    """将秒级时间戳转换为北京时间，保留快讯接口的字符串格式。"""
+    return (
+        pd.to_datetime(timestamps.astype("int64"), unit="s", utc=True)
+        .dt.tz_convert("Asia/Shanghai")
+        .dt.strftime("%Y-%m-%d %H:%M:%S")
+    )
+
+
 def stock_news_global_futu() -> pd.DataFrame:
     """
     富途牛牛-快讯
@@ -140,10 +148,7 @@ def stock_news_global_futu() -> pd.DataFrame:
     data_json = r.json()
     temp_df = pd.DataFrame(data_json["data"]["data"]["news"])
     temp_df = temp_df[["title", "content", "time", "detailUrl"]]
-    temp_df["time"] = [
-        datetime.fromtimestamp(int(item)).strftime("%Y-%m-%d %H:%M:%S")
-        for item in temp_df["time"]
-    ]
+    temp_df["time"] = _format_news_time(temp_df["time"])
     temp_df = temp_df.rename(
         columns={
             "title": "标题",
@@ -172,10 +177,7 @@ def stock_news_global_ths() -> pd.DataFrame:
     data_json = r.json()
     temp_df = pd.DataFrame(data_json["data"]["list"])
     temp_df = temp_df[["title", "digest", "rtime", "url"]]
-    temp_df["rtime"] = [
-        datetime.fromtimestamp(int(item)).strftime("%Y-%m-%d %H:%M:%S")
-        for item in temp_df["rtime"]
-    ]
+    temp_df["rtime"] = _format_news_time(temp_df["rtime"])
     temp_df = temp_df.rename(
         columns={
             "title": "标题",

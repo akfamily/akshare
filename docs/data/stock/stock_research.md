@@ -2373,7 +2373,7 @@ print(stock_news_global_sina_df)
 |------|--------|----|
 | 标题   | str    | -  |
 | 内容   | str    | -  |
-| 发布时间 | str    | -  |
+| 发布时间 | str    | 北京时间（UTC+8） |
 | 链接   | str    | -  |
 
 接口示例
@@ -2465,7 +2465,7 @@ print(stock_news_global_futu_df)
 |------|--------|----|
 | 标题   | str    | -  |
 | 内容   | str    | -  |
-| 发布时间 | str    | -  |
+| 发布时间 | str    | 北京时间（UTC+8） |
 | 链接   | str    | -  |
 
 接口示例
