@@ -176,15 +176,21 @@ def spot_golden_benchmark_sge() -> pd.DataFrame:
         "交易时间",
         "晚盘价",
     ]
-    temp_df["交易时间"] = pd.to_datetime(temp_df["交易时间"], unit="ms").dt.date
+    temp_df["交易时间"] = (
+        pd.to_datetime(temp_df["交易时间"], unit="ms", utc=True)
+        .dt.tz_convert("Asia/Shanghai")
+        .dt.date
+    )
     temp_zp_df = pd.DataFrame(data_json["zp"])
     temp_zp_df.columns = [
         "交易时间",
         "早盘价",
     ]
-    temp_zp_df["交易时间"] = pd.to_datetime(
-        temp_zp_df["交易时间"], unit="ms", errors="coerce"
-    ).dt.date
+    temp_zp_df["交易时间"] = (
+        pd.to_datetime(temp_zp_df["交易时间"], unit="ms", errors="coerce", utc=True)
+        .dt.tz_convert("Asia/Shanghai")
+        .dt.date
+    )
     temp_df["早盘价"] = temp_zp_df["早盘价"]
     temp_df["晚盘价"] = pd.to_numeric(temp_df["晚盘价"], errors="coerce")
     temp_df["早盘价"] = pd.to_numeric(temp_df["早盘价"], errors="coerce")
@@ -207,15 +213,21 @@ def spot_silver_benchmark_sge() -> pd.DataFrame:
         "交易时间",
         "晚盘价",
     ]
-    temp_df["交易时间"] = pd.to_datetime(temp_df["交易时间"], unit="ms").dt.date
+    temp_df["交易时间"] = (
+        pd.to_datetime(temp_df["交易时间"], unit="ms", utc=True)
+        .dt.tz_convert("Asia/Shanghai")
+        .dt.date
+    )
     temp_zp_df = pd.DataFrame(data_json["zp"])
     temp_zp_df.columns = [
         "交易时间",
         "早盘价",
     ]
-    temp_zp_df["交易时间"] = pd.to_datetime(
-        temp_zp_df["交易时间"], unit="ms", errors="coerce"
-    ).dt.date
+    temp_zp_df["交易时间"] = (
+        pd.to_datetime(temp_zp_df["交易时间"], unit="ms", errors="coerce", utc=True)
+        .dt.tz_convert("Asia/Shanghai")
+        .dt.date
+    )
     temp_df["早盘价"] = temp_zp_df["早盘价"]
     temp_df["晚盘价"] = pd.to_numeric(temp_df["晚盘价"], errors="coerce")
     temp_df["早盘价"] = pd.to_numeric(temp_df["早盘价"], errors="coerce")
