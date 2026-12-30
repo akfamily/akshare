@@ -8,6 +8,13 @@ tocdepth: 2
 
 ## 1.21.x
 
+(v1-21-3)=
+### 1.21.3 fix: fix macro_china_consumer_confidence and news timezone
+
+1. 修复 macro_china_consumer_confidence 消费者预期指数误取消费者满意指数导致整列预期指数被覆盖的问题（#7552，感谢 @WongTsunhei）
+2. 修复 stock_news_global_futu、stock_news_global_ths 发布时间按运行机器本地时区解析导致跨时区显示不一致的问题，统一按北京时间（UTC+8）显示；接口文档补充时区说明（#7551，感谢 @WongTsunhei）
+3. 补充期货交易时间表中的聚乙烯、聚氯乙烯、聚丙烯月均价期货和葵花籽油期货，并说明周五夜盘与节前夜盘安排（#7550，感谢 @yangodds）
+
 (v1-21-2)=
 ### 1.21.2 fix: fix stock_individual_spot_xq timezone
 
