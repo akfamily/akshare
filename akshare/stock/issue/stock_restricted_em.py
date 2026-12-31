@@ -9,6 +9,7 @@ https://data.eastmoney.com/dxf/detail.html
 import pandas as pd
 from tqdm import tqdm
 
+from akshare.exceptions import DataParsingError
 from akshare.utils import http
 
 
@@ -32,7 +33,7 @@ def stock_restricted_release_summary_em(
         "沪市A股": "000001",
         "科创板": "000688",
         "深市A股": "399001",
-        "创业板": "399001",
+        "创业板": "399006",
         "京市A股": "999999",
     }
     start_date_str = "-".join([start_date[:4], start_date[4:6], start_date[6:]])
@@ -68,7 +69,16 @@ def stock_restricted_release_summary_em(
                 "沪深300指数涨跌幅",
             ]
         )
-    temp_df = pd.DataFrame(result["data"])
+    rows = list(result["data"])
+    for page in range(2, int(result.get("pages") or 1) + 1):
+        params["pageNumber"] = str(page)
+        page_result = http.get(url, params=params).json().get("result") or {}
+        if not page_result.get("data"):
+            raise DataParsingError(f"限售股解禁汇总第 {page} 页缺少数据，请重试")
+        rows.extend(page_result["data"])
+    if result.get("count") is not None and len(rows) != int(result["count"]):
+        raise DataParsingError("限售股解禁汇总条数与上游总数不符，请重试")
+    temp_df = pd.DataFrame(rows)
     temp_df = temp_df.reset_index()
     temp_df["index"] = temp_df["index"] + 1
     temp_df = temp_df.rename(
