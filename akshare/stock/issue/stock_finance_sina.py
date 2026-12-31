@@ -53,42 +53,39 @@ def stock_financial_report_sina(
     r = http.get(url, params=params)
     data_json = r.json()
     data = (data_json.get("result") or {}).get("data") or {}
-    df_columns = [item["date_value"] for item in data.get("report_date") or []]
-    if not df_columns:
+    report_dates = [item["date_value"] for item in data.get("report_date") or []]
+    if not report_dates:
         return pd.DataFrame()
-    big_df = pd.DataFrame()
-    temp_df = pd.DataFrame()
+    rows = []
     beijing = timezone(timedelta(hours=8))
-    for date_str in df_columns:
-        temp_df = pd.DataFrame(data["report_list"][date_str]["data"])
-        temp_df = temp_df[["item_title", "item_value"]]
-        temp_df["item_value"] = pd.to_numeric(temp_df["item_value"], errors="coerce")
-        updated_at = datetime.fromtimestamp(
-            data["report_list"][date_str]["update_time"], tz=beijing
-        )
-        temp_tail_df = pd.DataFrame.from_dict(
-            data={
-                "数据源": data["report_list"][date_str]["data_source"],
-                "是否审计": data["report_list"][date_str]["is_audit"],
-                "公告日期": data["report_list"][date_str]["publish_date"],
-                "币种": data["report_list"][date_str]["rCurrency"],
-                "类型": data["report_list"][date_str]["rType"],
-                "更新日期": updated_at.replace(tzinfo=None).isoformat(),
-            },
-            orient="index",
-        )
-        temp_tail_df = temp_tail_df.reset_index()
-        temp_tail_df.columns = ["item_title", "item_value"]
-        temp_df = pd.concat(objs=[temp_df, temp_tail_df], ignore_index=True)
-        temp_df = temp_df.rename(columns={"item_title": "项目", "item_value": date_str})
-        big_df = pd.concat(objs=[big_df, temp_df[date_str]], axis=1, ignore_index=True)
+    for date_str in report_dates:
+        report = data["report_list"][date_str]
+        items = {}
+        for item in report["data"]:
+            title = item["item_title"]
+            # 分组标题的 item_field 为空。银行的“股东权益”合计项与标题同名。
+            if title not in items or (
+                items[title].get("item_field") == "" and item.get("item_field")
+            ):
+                items[title] = item
 
-    big_df = big_df.T
-    big_df.columns = temp_df["项目"]
-    big_df = pd.concat(objs=[pd.DataFrame({"报告日": df_columns}), big_df], axis=1)
-    # 此处有 '国内票证结算' 和 '内部应收款'字段重复
-    big_df = big_df.loc[:, ~big_df.columns.duplicated(keep="first")]
-    return big_df
+        values = pd.Series({title: item["item_value"] for title, item in items.items()})
+        updated_at = datetime.fromtimestamp(report["update_time"], tz=beijing)
+        rows.append(
+            {
+                **pd.to_numeric(values, errors="coerce").to_dict(),
+                "数据源": report["data_source"],
+                "是否审计": report["is_audit"],
+                "公告日期": report["publish_date"],
+                "币种": report["rCurrency"],
+                "类型": report["rType"],
+                "更新日期": updated_at.replace(tzinfo=None).isoformat(),
+            }
+        )
+
+    result = pd.DataFrame(rows, dtype=object)
+    result.insert(0, "报告日", report_dates)
+    return result
 
 
 def stock_financial_abstract(symbol: str = "600004") -> pd.DataFrame:

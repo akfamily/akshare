@@ -84,7 +84,7 @@
  "akshare/stock/flow/stock_lhb_em.py": 1,
  "akshare/stock/flow/stock_margin_js.py": 2,
  "akshare/stock/issue/stock_fhps_em.py": 1,
- "akshare/stock/issue/stock_finance_sina.py": 8,
+ "akshare/stock/issue/stock_finance_sina.py": 7,
  "akshare/stock/issue/stock_hk_fhpx_ths.py": 1,
  "akshare/stock/issue/stock_info.py": 2,
  "akshare/stock/quote/stock_ask_bid_em.py": 1,
