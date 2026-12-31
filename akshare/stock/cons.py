@@ -166,7 +166,7 @@ hk_headers = {
 hk_payload = {
     "board": "A_H",
     "metric": "price",
-    "pageSize": "20",
+    "pageSize": "500",
     "reqPage": "1",
     "order": "decs",
     "var_name": "list_data",
