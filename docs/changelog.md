@@ -8,6 +8,17 @@ tocdepth: 2
 
 ## 1.21.x
 
+(v1-21-7)=
+### 1.21.7 fix: fix stock, index and research interfaces
+
+1. 修复 `stock_financial_report_sina` 的更新日期随本机时区变化的问题：时间戳原先按本机时区解析，在 UTC 等时区的服务器上部分报表会早一天；现在统一按北京时间转换（#7557，感谢 @WongTsunhei）
+2. 修复 `research_yz_rv` 的 Yang-Zhang 波动率权重：原先用整段行情的日均样本数，后续行情会改变前几天的结果；现在按时间排序、按当天有效样本数逐日计算权重，开高低收或前收盘价无效的 K 线不参与计算，当日只有一个有效样本时返回 NaN（#7558，感谢 @WongTsunhei）
+3. 修复 `stock_zh_kcb_spot_sina` 流通市值与总市值写反的问题：新浪返回的 `nmc` 为流通市值、`mktcap` 为总市值，改为按字段名取值，列名和顺序不变（#7559，感谢 @WongTsunhei）
+4. 修复 `stock_zh_ab_comparison_em` 的 A 股与 B 股最新价、涨跌幅对调，以及沪市 B 股三位小数报价被放大十倍的问题：东财 `f2`、`f3` 对应 A 股，`f196`、`f197` 对应 B 股，改用 `fltt=2` 直接取小数，列名和顺序不变（#7560，感谢 @WongTsunhei）
+5. 修复 `stock_zh_ah_spot_tx` 与 `stock_zh_ah_name_tx` 分页重复的问题：腾讯的 `reqPage` 从 1 开始，原先取第 0 页到最后一页会与末页重叠，现在两接口共用分页逻辑并校验总数与代码是否重复，数量不符时抛出 `DataParsingError`（#7561，感谢 @WongTsunhei）
+6. 修复 `index_kq_fashion` 的五个子项指标代码：时尚平台拓展数、新产品销售额占比、企业合作占比、品牌传播费用原先都用了电商运行数的代码 `0201`，外商驻点数量变化与企业参展次数同用 `0302`，现按发布方的指标目录分别改为 `0202` 至 `0205` 和 `0303`（#7562，感谢 @WongTsunhei）
+7. 修复 `stock_restricted_release_summary_em` 创业板筛选用了深市 A 股代码的问题：创业板改为 `399006`；同一接口改为按返回页数取完所有分页，页缺失或条数与上游不符时抛出 `DataParsingError`，并补充说明指数列沿用“沪深300指数”列名、实际为所选市场指数（#7563，感谢 @WongTsunhei）
+
 (v1-21-6)=
 ### 1.21.6 fix: fix fund_private_fund_info_amac page range
 
