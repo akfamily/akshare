@@ -89,10 +89,24 @@ def test_no_previous_close(data, count):
     assert list(result.columns) == ["date", "rv"]
 
 
-def test_missing_high_excludes_the_bar_from_all_three_components(data):
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [("High", math.nan), ("Low", 0.0), ("High", math.inf), ("Open", -1.0)],
+)
+@pytest.mark.filterwarnings("error::RuntimeWarning")
+def test_invalid_price_excludes_the_bar_from_all_three_components(data, field, value):
     # 这根 K 线的收盘价仍可作为下一根的前收盘价。
-    data.loc[INDEX[4], "High"] = float("nan")
+    data.loc[INDEX[4], field] = value
     result = research_yz_rv(data)
     assert result["rv"].tolist() == pytest.approx(
         [_expected_rv([1, 2]), _expected_rv([3, 5])]
     )
+
+
+@pytest.mark.filterwarnings("error::RuntimeWarning")
+def test_invalid_close_also_excludes_the_next_return(data):
+    # 当日最后一根收盘价无效，次日首根不能跳过它去取更早的价格。
+    data.loc[INDEX[2], "Close"] = 0.0
+    result = research_yz_rv(data)
+    assert pd.isna(result["rv"].iat[0])
+    assert result["rv"].iat[1] == pytest.approx(_expected_rv([4, 5]))

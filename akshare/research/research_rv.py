@@ -128,7 +128,9 @@ def research_yz_rv(data: pd.DataFrame) -> pd.DataFrame:
     """
         ""
     )
-    data = data.sort_index(kind="stable")
+    data = data[["Open", "High", "Low", "Close"]].sort_index(kind="stable")
+    # 无效价格按缺值处理，保留时间位置，避免跨过缺失的收盘价计算收益。
+    data = data.where((data > 0) & (data < np.inf))
     data["ui"] = np.log(data["High"] / data["Open"])
     data["ci"] = np.log(data["Close"] / data["Open"])
     data["di"] = np.log(data["Low"] / data["Open"])
