@@ -145,7 +145,7 @@
  "akshare/stock/quote/stock_zh_a_tick_tx.py": 1,
  "akshare/stock/quote/stock_zh_ah_tx.py": 5,
  "akshare/stock/quote/stock_zh_b_sina.py": 6,
- "akshare/stock/quote/stock_zh_kcb_sina.py": 6,
+ "akshare/stock/quote/stock_zh_kcb_sina.py": 5,
  "akshare/stock/quote/stock_ztb_em.py": 6,
  "akshare/stock/research/stock_analyst_em.py": 1,
  "akshare/stock/research/stock_cg_equity_mortgage.py": 1,
