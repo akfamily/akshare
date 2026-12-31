@@ -82,7 +82,6 @@
  "akshare/option/option_premium_analysis_em.py": 1,
  "akshare/option/option_risk_analysis_em.py": 1,
  "akshare/option/option_value_analysis_em.py": 1,
- "akshare/research/research_rv.py": 1,
  "akshare/spot/spot_hog_soozhu.py": 8,
  "akshare/spot/spot_sge.py": 6,
  "akshare/spot/spot_sge_js.py": 1,

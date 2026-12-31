@@ -128,7 +128,9 @@ def research_yz_rv(data: pd.DataFrame) -> pd.DataFrame:
     """
         ""
     )
-    data = data.copy()
+    data = data[["Open", "High", "Low", "Close"]].sort_index(kind="stable")
+    # 无效价格按缺值处理，保留时间位置，避免跨过缺失的收盘价计算收益。
+    data = data.where((data > 0) & (data < np.inf))
     data["ui"] = np.log(data["High"] / data["Open"])
     data["ci"] = np.log(data["Close"] / data["Open"])
     data["di"] = np.log(data["Low"] / data["Open"])
@@ -138,19 +140,15 @@ def research_yz_rv(data: pd.DataFrame) -> pd.DataFrame:
     data["RS"] = data["ui"] * (data["ui"] - data["ci"]) + data["di"] * (
         data["di"] - data["ci"]
     )
-    rs_var = data["RS"].groupby(pd.Grouper(freq="1D")).mean().dropna()
-    vc_and_vo = data[["oi", "ci"]].groupby(pd.Grouper(freq="1D")).var().dropna()
-    n = int(len(data) / len(rs_var))
+    # 三个分量使用同一批样本。权重逐日计算，避免后续行情改变前几天的估计。
+    samples = data[["oi", "ci", "RS"]].dropna()
+    daily = samples.groupby(samples.index.normalize())
+    n = daily.size()
+    n = n.where(n > 1)
     k = 0.34 / (1.34 + (n + 1) / (n - 1))
-    yang_zhang_rv = np.sqrt((1 - k) * rs_var + vc_and_vo["oi"] + vc_and_vo["ci"] * k)
-    yang_zhang_rv_df = pd.DataFrame(yang_zhang_rv)
-    yang_zhang_rv_df = yang_zhang_rv_df.rename(columns={0: "yz_rv"})
-    yang_zhang_rv_df = yang_zhang_rv_df.reset_index()
-    yang_zhang_rv_df.columns = ["date", "rv"]
-    yang_zhang_rv_df["date"] = pd.to_datetime(
-        yang_zhang_rv_df["date"], errors="coerce"
-    ).dt.date
-    return yang_zhang_rv_df
+    variance = daily[["oi", "ci"]].var()
+    rv = np.sqrt(variance["oi"] + k * variance["ci"] + (1 - k) * daily["RS"].mean())
+    return pd.DataFrame({"date": rv.index.date, "rv": rv.to_numpy()})
 
 
 if __name__ == "__main__":
