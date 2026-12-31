@@ -8,6 +8,12 @@ tocdepth: 2
 
 ## 1.21.x
 
+(v1-21-9)=
+### 1.21.9 fix: fix stock_zh_a_hist_sina fund price precision
+
+1. 修复 `stock_zh_a_hist_sina` 不复权、前复权、后复权共用的价格处理把基金报价截成两位小数的问题：基金（ETF、LOF、REITs 等）保留三位小数，A 股仍保留两位；原先放在东财接口下的基金复权说明移到本接口文档（#7564，感谢 @WongTsunhei）
+2. 深市基金代码范围补充 `sz18`（REITs、封闭式基金），与沪市 `sh5`、深市 `sz15`/`sz16`/`sz17` 一致按三位小数处理
+
 (v1-21-8)=
 ### 1.21.8 fix: fix futures_roll_yield_bar silent error and positional columns
 

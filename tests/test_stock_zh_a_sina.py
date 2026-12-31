@@ -144,6 +144,12 @@ def test_a_share_qfq(fake_sina):
     )
 
 
+def test_a_share_qfq_keeps_two_decimals(fake_sina, monkeypatch):
+    fake_sina(A_QFQ, A_HFQ)
+    monkeypatch.setitem(ROWS[0], "close", 10.23)
+    assert _hist("qfq").at[0, "close"] == 8.18  # 10.23 / 1.25 = 8.184
+
+
 def test_a_share_hfq(fake_sina):
     fake_sina(A_QFQ, A_HFQ)
     df = _hist("hfq")
@@ -185,6 +191,38 @@ def test_a_share_factor(fake_sina, adjust, text, column, values):
 
 
 # ---------------------------------------------------------------- ETF/LOF 四列因子
+
+
+@pytest.mark.parametrize(
+    "symbol, adjust, expected",
+    [
+        ("sz161725", "", [0.626, 0.634, 0.622, 0.628]),
+        ("sh510300", "qfq", [0.526, 0.534, 0.522, 0.528]),
+        ("sh501018", "hfq", [0.713, 0.717, 0.711, 0.714]),
+        ("sz180101", "", [0.626, 0.634, 0.622, 0.628]),
+    ],
+)
+def test_fund_price_precision(fake_sina, monkeypatch, symbol, adjust, expected):
+    fake_sina(ETF_QFQ, ETF_HFQ)
+    cols = ["open", "high", "low", "close"]
+    for col, value in zip(cols, [0.626, 0.634, 0.622, 0.628]):
+        monkeypatch.setitem(ROWS[2], col, value)
+    df = stock_zh_a_sina.stock_zh_a_hist_sina(
+        symbol=symbol, start_date="20240104", end_date="20240104", adjust=adjust
+    )
+    assert df[cols].values.tolist() == [expected]
+
+
+@pytest.mark.parametrize("adjust", ["", "qfq", "hfq"])
+def test_fund_without_factors_preserves_price_move(fake_sina, monkeypatch, adjust):
+    fake_sina(EMPTY, EMPTY)
+    # 两个交易日的收盘价只差 0.001 元，保留两位小数会把两天都记成 5.13。
+    monkeypatch.setitem(ROWS[2], "close", 5.128)
+    monkeypatch.setitem(ROWS[3], "close", 5.129)
+    df = stock_zh_a_sina.stock_zh_a_hist_sina(
+        symbol="sz159915", start_date="20240104", end_date="20240105", adjust=adjust
+    )
+    assert df["close"].tolist() == [5.128, 5.129]
 
 
 def test_etf_qfq_uses_s_and_u(fake_sina):
