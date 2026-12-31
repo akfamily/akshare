@@ -75,6 +75,29 @@ def _futures_comm_qihuo_update_time(html: str) -> tuple:
     return comm_update_time, price_update_time
 
 
+def _futures_comm_qihuo_parse_fee(
+    series: pd.Series,
+) -> tuple[pd.Series, pd.Series]:
+    """
+    把手续费标准列拆成按成交额比例与按手（元）两列
+    :param series: 页面中的手续费标准列，如“0.5‱ (7.4元)”“20元”
+    :type series: pandas.Series
+    :return: 按成交额比例（已除以 10000 的小数）与按手金额（元）两列
+    :rtype: tuple
+    """
+    text = series.astype(str).str.strip()
+    # 上游的写法：0.5/万分之 (4元)、0.5‱ (7.4元)、20元；只按手收取时没有比例
+    ratio = (
+        pd.to_numeric(
+            text.str.extract(r"([\d.]+)\s*(?:/\s*万分之|‱)", expand=False),
+            errors="coerce",
+        )
+        / 10000
+    )
+    yuan = text.str.extract(r"([\d.]+)\s*元", expand=False)
+    return ratio, yuan
+
+
 def _futures_comm_qihuo_process(
     df: pd.DataFrame, name: str, update_time: tuple
 ) -> pd.DataFrame:
@@ -108,57 +131,12 @@ def _futures_comm_qihuo_process(
     common_temp_df["保证金-卖开"] = common_temp_df["保证金-卖开"].str.strip("%")
     common_temp_df["保证金-每手"] = common_temp_df["保证金-保证金/每手"].str.strip("元")
     common_temp_df["手续费"] = common_temp_df["手续费(开+平)"].str.strip("元")
-    try:
-        temp_df_ratio = (
-            common_temp_df["手续费标准-开仓"][
-                common_temp_df["手续费标准-开仓"].str.contains("万分之")
-            ]
-            .str.split("/", expand=True)
-            .iloc[:, 0]
-            .astype(float)
-            / 10000
+    for fee_type in ("开仓", "平昨", "平今"):
+        ratio, yuan = _futures_comm_qihuo_parse_fee(
+            common_temp_df[f"手续费标准-{fee_type}"]
         )
-    except IndexError:
-        temp_df_ratio = pd.NA
-    temp_df_yuan = common_temp_df["手续费标准-开仓"][
-        common_temp_df["手续费标准-开仓"].str.contains("元")
-    ]
-    common_temp_df["手续费标准-开仓-万分之"] = temp_df_ratio
-    common_temp_df["手续费标准-开仓-元"] = temp_df_yuan.str.strip("元")
-    try:
-        temp_df_ratio = (
-            common_temp_df["手续费标准-平昨"][
-                common_temp_df["手续费标准-平昨"].str.contains("万分之")
-            ]
-            .str.split("/", expand=True)
-            .iloc[:, 0]
-            .astype(float)
-            / 10000
-        )
-    except IndexError:
-        temp_df_ratio = pd.NA
-    temp_df_yuan = common_temp_df["手续费标准-平昨"][
-        common_temp_df["手续费标准-平昨"].str.contains("元")
-    ]
-    common_temp_df["手续费标准-平昨-万分之"] = temp_df_ratio
-    common_temp_df["手续费标准-平昨-元"] = temp_df_yuan.str.strip("元")
-    try:
-        temp_df_ratio = (
-            common_temp_df["手续费标准-平今"][
-                common_temp_df["手续费标准-平今"].str.contains("万分之")
-            ]
-            .str.split("/", expand=True)
-            .iloc[:, 0]
-            .astype(float)
-            / 10000
-        )
-    except IndexError:
-        temp_df_ratio = pd.NA
-    temp_df_yuan = common_temp_df["手续费标准-平今"][
-        common_temp_df["手续费标准-平今"].str.contains("元")
-    ]
-    common_temp_df["手续费标准-平今-万分之"] = temp_df_ratio
-    common_temp_df["手续费标准-平今-元"] = temp_df_yuan.str.strip("元")
+        common_temp_df[f"手续费标准-{fee_type}-万分之"] = ratio
+        common_temp_df[f"手续费标准-{fee_type}-元"] = yuan
     del common_temp_df["手续费标准-开仓"]
     del common_temp_df["手续费标准-平昨"]
     del common_temp_df["手续费标准-平今"]

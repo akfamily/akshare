@@ -8,6 +8,12 @@ tocdepth: 2
 
 ## 1.21.x
 
+(v1-21-4)=
+### 1.21.4 fix: fix futures_fee_9qihuo and SGE benchmark dates
+
+1. 修复 futures_fee_9qihuo 的“手续费标准-开仓-万分之”“手续费标准-平昨-万分之”“手续费标准-平今-万分之”三列全部为空的问题：九期网把按成交额收取的手续费写法由“0.5/万分之 (4元)”改为“0.5‱ (7.4元)”，现同时识别两种写法，0.5‱ 返回 0.00005；按手金额列改为从括号中取出元数（如 7.4），只按手收取的合约仍为 20 这样的元数（#7555）
+2. 修复 spot_golden_benchmark_sge、spot_silver_benchmark_sge 交易日期早一天的问题：上金所以北京时间零点的毫秒时间戳表示交易日，原代码按 UTC 取日期，周一的价格会落在周日；改为转换到北京时间后再取日期，接口文档的数据示例同步更新（#7553，感谢 @iskhakovzak）
+
 (v1-21-3)=
 ### 1.21.3 fix: fix macro_china_consumer_confidence and news timezone
 
