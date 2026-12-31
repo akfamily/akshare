@@ -270,16 +270,6 @@ def _stock_zh_a_daily_sina(
         "outstanding_share",
         "turnover",
     ]
-    if adjust == "":
-        temp_df = temp_df[start_date:end_date]
-        temp_df["open"] = round(temp_df["open"], 2)
-        temp_df["high"] = round(temp_df["high"], 2)
-        temp_df["low"] = round(temp_df["low"], 2)
-        temp_df["close"] = round(temp_df["close"], 2)
-        temp_df = temp_df.dropna(subset=price_columns)
-        temp_df = temp_df.reset_index()
-        temp_df["date"] = pd.to_datetime(temp_df["date"], errors="coerce").dt.date
-        return temp_df
     if adjust == "hfq":
         res = http.get(zh_sina_a_stock_hfq_url.format(symbol))
         hfq_factor_df = _sina_fq_factor_df(res.text)
@@ -312,17 +302,7 @@ def _stock_zh_a_daily_sina(
             temp_df["close"] = temp_df["close"] * temp_df["hfq_factor"]
             temp_df["low"] = temp_df["low"] * temp_df["hfq_factor"]
             temp_df = temp_df.iloc[:, :-1]
-        temp_df = temp_df[start_date:end_date]
-        temp_df["open"] = round(temp_df["open"], 2)
-        temp_df["high"] = round(temp_df["high"], 2)
-        temp_df["low"] = round(temp_df["low"], 2)
-        temp_df["close"] = round(temp_df["close"], 2)
-        temp_df = temp_df.dropna(subset=price_columns)
-        temp_df = temp_df.reset_index()
-        temp_df["date"] = pd.to_datetime(temp_df["date"], errors="coerce").dt.date
-        return temp_df
-
-    if adjust == "qfq":
+    elif adjust == "qfq":
         res = http.get(zh_sina_a_stock_qfq_url.format(symbol))
         qfq_factor_df = _sina_fq_factor_df(res.text)
         fund_factor = _is_fund_fq_factor(qfq_factor_df)
@@ -354,16 +334,17 @@ def _stock_zh_a_daily_sina(
             temp_df["close"] = temp_df["close"] / temp_df["qfq_factor"]
             temp_df["low"] = temp_df["low"] / temp_df["qfq_factor"]
             temp_df = temp_df.iloc[:, :-1]
-        temp_df = temp_df[start_date:end_date]
-        temp_df["open"] = round(temp_df["open"], 2)
-        temp_df["high"] = round(temp_df["high"], 2)
-        temp_df["low"] = round(temp_df["low"], 2)
-        temp_df["close"] = round(temp_df["close"], 2)
-        temp_df = temp_df.dropna(subset=price_columns)
-        temp_df = temp_df.reset_index()
-        temp_df["date"] = pd.to_datetime(temp_df["date"], errors="coerce").dt.date
-        return temp_df
-    return pd.DataFrame()
+    elif adjust != "":
+        return pd.DataFrame()
+
+    # ETF/LOF 报价精确到 0.001 元。不复权或基金尚未分红时没有因子可供判断。
+    is_fund = symbol.lower().startswith(("sh5", "sz15", "sz16", "sz17"))
+    decimals = 3 if is_fund else 2
+    temp_df = temp_df[start_date:end_date].dropna(subset=price_columns).reset_index()
+    for col in ["open", "high", "low", "close"]:
+        temp_df[col] = temp_df[col].round(decimals)
+    temp_df["date"] = pd.to_datetime(temp_df["date"], errors="coerce").dt.date
+    return temp_df
 
 
 def stock_zh_a_hist_sina(

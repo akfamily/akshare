@@ -1386,8 +1386,6 @@ print(stock_individual_spot_xq_df)
 | end_date   | str   | end_date='20210616'；结束查询的日期                             |
 | adjust     | str   | 默认返回不复权的数据；qfq: 返回前复权后的数据；hfq: 返回后复权后的数据               |
 
-说明：ETF/LOF 的复权因子由 s（拆分/合并比例）与 u（累计现金分红）组成，前复权价 = 价格 / s - u，后复权价 = (价格 + u) * s；adjust 为 qfq-factor 或 hfq-factor 时返回 date、s、u 三列，A 股仍返回 date 与 qfq_factor 或 hfq_factor 两列；复权因子为空时，qfq、hfq 返回不复权数据。
-
 股票数据复权
 
 1. 为何要复权：由于股票存在配股、分拆、合并和发放股息等事件，会导致股价出现较大的缺口。
@@ -1527,6 +1525,11 @@ print(stock_zh_a_hist_em_df)
 | start_date | str | start_date='20201103'；开始查询的日期                                                       |
 | end_date   | str | end_date='20201116'；结束查询的日期                                                         |
 | adjust     | str | 默认返回不复权的数据；qfq: 返回前复权后的数据；hfq: 返回后复权后的数据；hfq-factor: 返回后复权因子；qfq-factor: 返回前复权因子 |
+
+ETF/LOF 的开盘价、最高价、最低价和收盘价保留三位小数，A 股保留两位。周线和月线沿用日线的价格精度。
+
+ETF/LOF 的复权因子包括拆分或合并比例 `s` 和累计现金分红 `u`。前复权价为 `价格 / s - u`，后复权价为 `(价格 + u) * s`。
+当 `adjust` 为 `qfq-factor` 或 `hfq-factor` 时，ETF/LOF 返回 `date`、`s`、`u` 三列，A 股返回 `date` 与 `qfq_factor` 或 `hfq_factor` 两列。复权因子为空时，`qfq` 和 `hfq` 返回不复权数据。
 
 股票数据复权
 
