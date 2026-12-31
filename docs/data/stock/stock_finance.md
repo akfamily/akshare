@@ -1624,7 +1624,7 @@ print(stock_xjll_em_df)
 | 流动资产 | object | -    |
 | ...  | str    | -    |
 | 类型   | object | -    |
-| 更新日期 | object | -    |
+| 更新日期 | object | 北京时间 |
 
 接口示例
 
