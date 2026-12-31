@@ -32,6 +32,7 @@
 **Write less, get more!**
 
 - 文档：[中文文档](https://akshare.akfamily.xyz/)
+- 供 AI 助手直接读取的接口清单：[llms.txt](https://akshare.akfamily.xyz/llms.txt) 与 [llms-full.txt](https://akshare.akfamily.xyz/llms-full.txt)（全部接口的描述、参数、输出列与调用示例）
 - **供 AI 助手使用的 MCP 服务**：[AKTools](https://github.com/akfamily/aktools) 让 Claude、Cursor 等 MCP 客户端用自然语言获取 AKShare 的数据，见 [AI 助手（MCP）](#ai-助手mcp)
 - HTTP API：[AKTools](https://aktools.akfamily.xyz/) 还能把 AKShare 部署为 HTTP 服务，供其他编程语言调用
 
@@ -60,7 +61,9 @@ Claude Desktop、Cursor 等客户端的配置：
 
 [![Add AKTools MCP server to Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/install-mcp?name=aktools&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyItLWZyb20iLCJha3Rvb2xzIiwiYWt0b29scy1tY3AiXX0%3D)
 
-AKTools 没有把约 950 个接口逐个登记为工具，而是提供 3 个通用只读工具，由 AI 助手依次调用：
+Cherry Studio、Trae、通义灵码、CodeBuddy、WorkBuddy 等国内客户端的配置步骤见 [MCP 使用指南](https://akshare.akfamily.xyz/mcp.html)；国内网络下载依赖较慢时，可以在配置里加上 `"env": {"UV_INDEX_URL": "https://mirrors.aliyun.com/pypi/simple/"}` 使用阿里云镜像。
+
+AKTools 没有把约 980 个接口逐个登记为工具，而是提供 3 个通用只读工具，由 AI 助手依次调用：
 
 | 工具 | 用途 |
 | --- | --- |
@@ -166,9 +169,9 @@ print(interface_info_dict)
 - 最后一段通常是数据源，如 `em`、`sina`、`ths`、`tx`、`cninfo`、`sse`、`szse`，同一数据来自不同数据源时，接口名只有后缀不同
 - 行情接口中，名称里的 `daily` 表示只有日线；带 `period` 参数（`daily`、`weekly`、`monthly`）的接口叫 `hist`，如 `stock_zh_a_hist_em` 和 `stock_zh_a_hist_sina`
 
-### 从 1.20.41 之前的版本升级
+### 从 1.20.64 之前的版本升级
 
-1.20.41 至 1.20.54 把所有接口统一到上面的命名规则：约 320 个接口改名（如 `stock_zh_a_hist` 改为 `stock_zh_a_hist_em`，`stock_zh_index_daily` 改为 `index_zh_daily_sina`），少数参数统一为 `symbol`、`date`、`start_date`、`end_date`，上游数据源已关闭的接口被移除。旧名称没有保留为别名，但调用时会提示去向：
+1.20.41 至 1.20.64 把约 320 个接口统一到上面的命名规则（其中 1.20.64 另有 6 个）：例如 `stock_zh_a_hist` 改为 `stock_zh_a_hist_em`，`stock_zh_index_daily` 改为 `index_zh_daily_sina`，少数参数统一为 `symbol`、`date`、`start_date`、`end_date`，上游数据源已关闭的接口被移除。旧名称没有保留为别名，但调用时会提示去向：
 
 ```python
 import akshare as ak

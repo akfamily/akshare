@@ -33,6 +33,7 @@ aims to simplify the process of fetching financial data.
 **Write less, get more!**
 
 - Documentation: [中文文档](https://akshare.akfamily.xyz/)
+- Machine-readable interface reference for LLM consumers: [llms.txt](https://akshare.akfamily.xyz/llms.txt) and [llms-full.txt](https://akshare.akfamily.xyz/llms-full.txt) (description, parameters, output columns and example of every interface)
 - **MCP server for AI assistants**: [AKTools](https://github.com/akfamily/aktools) lets Claude, Cursor and other MCP clients fetch AKShare data in natural language — see [AI Assistants (MCP)](#ai-assistants-mcp)
 - HTTP API: [AKTools](https://aktools.akfamily.xyz/) also serves AKShare over HTTP for other programming languages
 
@@ -66,7 +67,9 @@ Claude Desktop, Cursor and other clients:
 
 [![Add AKTools MCP server to Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/install-mcp?name=aktools&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyItLWZyb20iLCJha3Rvb2xzIiwiYWt0b29scy1tY3AiXX0%3D)
 
-Instead of registering some 950 tools, both transports expose three generic
+Setup steps for China-based clients such as Cherry Studio, Trae, 通义灵码, CodeBuddy and WorkBuddy are in the [MCP guide](https://akshare.akfamily.xyz/mcp.html) (中文); on a slow network, add `"env": {"UV_INDEX_URL": "https://mirrors.aliyun.com/pypi/simple/"}` to the config to download dependencies from the Aliyun mirror.
+
+Instead of registering some 980 tools, both transports expose three generic
 read-only tools that the assistant chains together:
 
 | Tool | Purpose |
@@ -192,11 +195,11 @@ data from another source differs only in its suffix. Among quote interfaces,
 `period` argument (`daily`, `weekly`, `monthly`) is named `hist`, such as
 `stock_zh_a_hist_em` and `stock_zh_a_hist_sina`.
 
-### Upgrading from a version before 1.20.41
+### Upgrading from a version before 1.20.64
 
-Releases 1.20.41 to 1.20.54 brought every interface under the naming rule above:
-about 320 interfaces were renamed (`stock_zh_a_hist` is now `stock_zh_a_hist_em`,
-`stock_zh_index_daily` is now `index_zh_daily_sina`), a few parameters were
+Releases 1.20.41 to 1.20.64 brought about 320 interfaces under the naming rule
+above (6 of them in 1.20.64): `stock_zh_a_hist` is now `stock_zh_a_hist_em`,
+`stock_zh_index_daily` is now `index_zh_daily_sina`, a few parameters were
 unified to `symbol` / `date` / `start_date` / `end_date`, and interfaces whose
 upstream source had shut down were removed. Old names are not kept as aliases,
 but they explain themselves:
@@ -337,7 +340,7 @@ Thanks for the data provided by [河北省空气质量预报信息发布系统�
 
 Thanks for the data provided by [Economic Policy Uncertainty 网站](https://www.policyuncertainty.com/);
 
-Thanks for the data provided by 申万指数网站；
+Thanks for the data provided by 申万指数网站;
 
 Thanks for the data provided by [真气网网站](https://www.zq12369.com/);
 
