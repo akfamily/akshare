@@ -8,6 +8,11 @@ tocdepth: 2
 
 ## 1.21.x
 
+(v1-21-6)=
+### 1.21.6 fix: fix fund_private_fund_info_amac page range
+
+1. 修复 `fund_private_fund_info_amac` 默认只取到第 2000 页的问题：基金业协会私募基金公示已超过 2500 页（实测 2529 页、252882 条），原先 `end_page` 默认 `"2000"` 会漏掉后面的记录，`start_page` 大于 2000 时也取不到末页；现在 `end_page` 默认 `None`，按接口返回的总页数取到最后一页，显式指定起止页码时仍包含首尾两页，结束页码超出末页只返回已有数据，空结果保留列名（#7556，感谢 @WongTsunhei）
+
 (v1-21-5)=
 ### 1.21.5 docs: add llms-full.txt and domestic MCP client configs
 
