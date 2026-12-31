@@ -58,3 +58,41 @@ def test_missing_after_hours_data_is_not_carried_into_next_week(kcb_history):
     weekly = stock_zh_kcb_sina.stock_zh_kcb_hist_sina(period="weekly")
     assert weekly["after_volume"].tolist() == [30, 10]
     assert weekly["after_amount"].tolist() == [240, 80]
+
+
+@pytest.mark.parametrize("reordered", [False, True])
+def test_spot_market_caps_by_field(monkeypatch, reordered):
+    row = {
+        "symbol": "sh688001",
+        "code": "688001",
+        "name": "测试",
+        "trade": "10.00",
+        "pricechange": "0.50",
+        "changepercent": "5.26",
+        "buy": "9.99",
+        "sell": "10.01",
+        "settlement": "9.50",
+        "open": "9.60",
+        "high": "10.20",
+        "low": "9.40",
+        "volume": 10000,
+        "amount": 100000,
+        "ticktime": "15:00:00",
+        "per": 16,
+        "pb": 2,
+        "mktcap": 2000,
+        "nmc": 1000,
+        "turnoverratio": 1,
+    }
+    if reordered:
+        row = {"other": 1, **dict(reversed(row.items()))}
+
+    response = SimpleNamespace(text=json.dumps([row]))
+    monkeypatch.setattr(stock_zh_kcb_sina, "get_zh_kcb_page_count", lambda: 1)
+    monkeypatch.setattr(stock_zh_kcb_sina.http, "get", lambda *a, **kw: response)
+    result = stock_zh_kcb_sina.stock_zh_kcb_spot_sina()
+
+    assert result["代码"].iat[0] == "sh688001"
+    assert result.columns[-3:].tolist() == ["流通市值", "总市值", "换手率"]
+    assert result["流通市值"].iat[0] == 1000
+    assert result["总市值"].iat[0] == 2000
