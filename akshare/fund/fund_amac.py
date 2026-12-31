@@ -519,71 +519,51 @@ def fund_member_sub_info_amac() -> pd.DataFrame:
 # 中国证券投资基金业协会-信息公示-基金产品
 # 中国证券投资基金业协会-信息公示-基金产品-私募基金管理人基金产品
 def fund_private_fund_info_amac(
-    start_page: str = "1", end_page: str = "2000"
+    start_page: str = "1", end_page: str | None = None
 ) -> pd.DataFrame:
     """
     中国证券投资基金业协会-信息公示-基金产品-私募基金管理人基金产品
     https://gs.amac.org.cn/amac-infodisc/res/pof/fund/index.html
-    :param start_page: 开始页码，获取指定页码直接的数据
+    :param start_page: 开始页码，从 1 开始
     :type start_page: str
-    :param end_page: 结束页码，获取指定页码直接的数据
-    :type end_page: str
+    :param end_page: 结束页码（含），不指定时取到最后一页
+    :type end_page: str | None
     :return: 私募基金管理人基金产品
     :rtype: pandas.DataFrame
     """
     url = "https://gs.amac.org.cn/amac-infodisc/api/pof/fund"
     params = {
         "rand": "0.7665138514630696",
-        "page": "1",
+        "page": 0,
         "size": "100",
     }
-    r = _post(url, params=params, json={}, headers=headers)
-    data_json = r.json()
-    total_page = int(data_json["totalPages"])
-    if total_page > int(end_page):
-        real_end_page = int(end_page)
-    else:
-        real_end_page = total_page
-    big_df = pd.DataFrame()
+    data_json = _post(url, params=params, json={}, headers=headers).json()
+    total_pages = int(data_json["totalPages"])
+    stop = total_pages if end_page is None else min(int(end_page), total_pages)
+    frames = []
     tqdm = get_tqdm()
-    for page in tqdm(range(int(start_page) - 1, real_end_page), leave=False):
-        params.update({"page": page})
-        r = _post(url, params=params, json={}, headers=headers)
-        data_json = r.json()
-        temp_df = pd.DataFrame(data_json["content"])
-        big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
-    keys_list = [
-        "fundName",
-        "managerName",
-        "managerType",
-        "workingState",
-        "putOnRecordDate",
-        "establishDate",
-        "mandatorName",
-    ]  # 定义要取的 value 的 keys
-    manager_data_out = big_df[keys_list].copy()
-    manager_data_out = manager_data_out.rename(
-        columns={
-            "fundName": "基金名称",
-            "managerName": "私募基金管理人名称",
-            "managerType": "私募基金管理人类型",
-            "workingState": "运行状态",
-            "putOnRecordDate": "备案时间",
-            "establishDate": "建立时间",
-            "mandatorName": "托管人名称",
-        }
+    # 公示接口从第 0 页开始计数，查询总页数时已取得首页。
+    for page in tqdm(range(int(start_page) - 1, stop), leave=False):
+        if page != 0:
+            params["page"] = page
+            data_json = _post(url, params=params, json={}, headers=headers).json()
+        if data_json["content"]:
+            frames.append(pd.DataFrame(data_json["content"]))
+
+    columns = {
+        "fundName": "基金名称",
+        "managerName": "私募基金管理人名称",
+        "managerType": "私募基金管理人类型",
+        "workingState": "运行状态",
+        "putOnRecordDate": "备案时间",
+        "establishDate": "建立时间",
+        "mandatorName": "托管人名称",
+    }
+    if not frames:
+        return pd.DataFrame(columns=list(columns.values()))
+    manager_data_out = pd.concat(frames, ignore_index=True)[list(columns)].rename(
+        columns=columns
     )
-    manager_data_out = manager_data_out[
-        [
-            "基金名称",
-            "私募基金管理人名称",
-            "私募基金管理人类型",
-            "运行状态",
-            "备案时间",
-            "建立时间",
-            "托管人名称",
-        ]
-    ]
     manager_data_out["建立时间"] = pd.to_datetime(
         manager_data_out["建立时间"], unit="ms"
     ).dt.date

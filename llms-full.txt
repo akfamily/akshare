@@ -16947,10 +16947,10 @@ print(fund_portfolio_industry_allocation_em_df)
 ### fund_private_fund_info_amac
 Description: 中国证券投资基金业协会-信息公示-基金产品公示-私募基金管理人基金产品
 Source URL: https://gs.amac.org.cn/amac-infodisc/res/pof/fund/index.html
-Limit: 单次返回指定页码之间的所有历史数据，其中与每页 100 条的目标网站对应；默认返回所有数据
+Limit: 每页 100 条。默认从第 1 页取到最后一页，指定起止页码时包含首尾两页。查询范围超出末页时只返回范围内已有的数据。
 Input parameters:
-- start_page (str): start_page='1'；开始页码
-- end_page (str): end_page="2000"；结束页码
+- start_page (str): 开始页码，默认为 "1"
+- end_page (str): 结束页码，可选，默认为 None，取到最后一页
 Output columns:
 - 基金名称 (str): -
 - 私募基金管理人名称 (str): -
