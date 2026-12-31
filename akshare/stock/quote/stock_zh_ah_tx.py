@@ -17,25 +17,47 @@ from akshare.stock.cons import (
     hk_stock_headers,
     hk_stock_payload,
 )
-from akshare.exceptions import APIError
+from akshare.exceptions import APIError, DataParsingError
 from akshare.utils import jsonish
 from akshare.utils import http
 from akshare.utils.tqdm import get_tqdm
 
 
-def _get_zh_stock_ah_page_count() -> int:
-    """
-    腾讯财经-港股-AH-总页数
-    https://stockapp.finance.qq.com/mstats/#mod=list&id=hk_ah&module=HK&type=AH&sort=3&page=3&max=20
-    :return: 总页数
-    :rtype: int
-    """
-    hk_payload_copy = hk_payload.copy()
-    hk_payload_copy.update({"reqPage": 1})
-    r = http.get(hk_url, params=hk_payload_copy, headers=hk_headers)
-    data_json = jsonish.loads(r.text[r.text.find("{") : r.text.rfind("}") + 1])
-    page_count = data_json["data"]["page_count"]
-    return page_count
+def _get_zh_stock_ah_data() -> pd.DataFrame:
+    """按腾讯的页码顺序取 A+H 股，行情和名称使用相同的股票列表。"""
+
+    def get_page(page: int) -> dict:
+        params = {**hk_payload, "reqPage": page}
+        r = http.get(hk_url, params=params, headers=hk_headers)
+        return jsonish.loads(r.text[r.text.find("{") : r.text.rfind("}") + 1])["data"]
+
+    # reqPage 从 1 开始，传 0 会取到末尾的整页，与正常分页重叠。
+    first = get_page(1)
+    rows = list(first["page_data"] or [])
+    if first["page_count"] > 1:
+        tqdm = get_tqdm()
+        for page in tqdm(range(2, first["page_count"] + 1), leave=False):
+            rows.extend(get_page(page)["page_data"] or [])
+
+    columns = [
+        "代码",
+        "名称",
+        "最新价",
+        "涨跌幅",
+        "涨跌额",
+        "买入",
+        "卖出",
+        "成交量",
+        "成交额",
+        "今开",
+        "昨收",
+        "最高",
+        "最低",
+    ]
+    df = pd.DataFrame([row.split("~")[: len(columns)] for row in rows], columns=columns)
+    if len(df) != first["stock_count"] or df["代码"].duplicated().any():
+        raise DataParsingError("腾讯 A+H 股行情数量不符或代码重复，请重试")
+    return df
 
 
 def stock_zh_ah_spot_tx() -> pd.DataFrame:
@@ -45,114 +67,20 @@ def stock_zh_ah_spot_tx() -> pd.DataFrame:
     :return: 腾讯财经-港股-AH-实时行情
     :rtype: pandas.DataFrame
     """
-    page_count = _get_zh_stock_ah_page_count()
-    big_df = pd.DataFrame()
-    tqdm = get_tqdm()
-    for i in tqdm(range(0, page_count), leave=False):
-        hk_payload.update({"reqPage": i})
-        r = http.get(hk_url, params=hk_payload, headers=hk_headers)
-        data_json = jsonish.loads(r.text[r.text.find("{") : r.text.rfind("}") + 1])
-        big_df = pd.concat(
-            objs=[
-                big_df,
-                pd.DataFrame(data_json["data"]["page_data"])
-                .iloc[:, 0]
-                .str.split("~", expand=True),
-            ],
-            ignore_index=True,
-        )
-    big_df.columns = [
-        "代码",
-        "名称",
-        "最新价",
-        "涨跌幅",
-        "涨跌额",
-        "买入",
-        "卖出",
-        "成交量",
-        "成交额",
-        "今开",
-        "昨收",
-        "最高",
-        "最低",
-        "-",
-    ]
-    big_df = big_df[
-        [
-            "代码",
-            "名称",
-            "最新价",
-            "涨跌幅",
-            "涨跌额",
-            "买入",
-            "卖出",
-            "成交量",
-            "成交额",
-            "今开",
-            "昨收",
-            "最高",
-            "最低",
-        ]
-    ]
-    big_df["最新价"] = pd.to_numeric(big_df["最新价"], errors="coerce")
-    big_df["涨跌幅"] = pd.to_numeric(big_df["涨跌幅"], errors="coerce")
-    big_df["涨跌额"] = pd.to_numeric(big_df["涨跌额"], errors="coerce")
-    big_df["买入"] = pd.to_numeric(big_df["买入"], errors="coerce")
-    big_df["卖出"] = pd.to_numeric(big_df["卖出"], errors="coerce")
-    big_df["成交量"] = pd.to_numeric(big_df["成交量"], errors="coerce")
-    big_df["成交额"] = pd.to_numeric(big_df["成交额"], errors="coerce")
-    big_df["今开"] = pd.to_numeric(big_df["今开"], errors="coerce")
-    big_df["昨收"] = pd.to_numeric(big_df["昨收"], errors="coerce")
-    big_df["最高"] = pd.to_numeric(big_df["最高"], errors="coerce")
-    big_df["最低"] = pd.to_numeric(big_df["最低"], errors="coerce")
-    return big_df
+    df = _get_zh_stock_ah_data()
+    for col in df.columns[2:]:
+        df[col] = pd.to_numeric(df[col], errors="coerce")
+    return df
 
 
 def stock_zh_ah_name_tx() -> pd.DataFrame:
     """
     腾讯财经-港股-AH-股票名称
     https://stockapp.finance.qq.com/mstats/#mod=list&id=hk_ah&module=HK&type=AH
-    :return: 股票代码和股票名称的字典
+    :return: 股票代码和股票名称
     :rtype: pandas.DataFrame
     """
-    big_df = pd.DataFrame()
-    page_count = _get_zh_stock_ah_page_count()
-    tqdm = get_tqdm()
-    for i in tqdm(range(0, page_count), leave=False):
-        hk_payload.update({"reqPage": i})
-        r = http.get(hk_url, params=hk_payload, headers=hk_headers)
-        data_json = jsonish.loads(r.text[r.text.find("{") : r.text.rfind("}") + 1])
-        big_df = pd.concat(
-            objs=[
-                big_df,
-                pd.DataFrame(data_json["data"]["page_data"])
-                .iloc[:, 0]
-                .str.split("~", expand=True),
-            ],
-            ignore_index=True,
-        ).iloc[:, :-1]
-    big_df.columns = [
-        "代码",
-        "名称",
-        "最新价",
-        "涨跌幅",
-        "涨跌额",
-        "买入",
-        "卖出",
-        "成交量",
-        "成交额",
-        "今开",
-        "昨收",
-        "最高",
-        "最低",
-    ]
-    big_df = big_df[
-        [
-            "代码",
-            "名称",
-        ]
-    ]
-    return big_df
+    return _get_zh_stock_ah_data()[["代码", "名称"]]
 
 
 def stock_zh_ah_daily_tx(
