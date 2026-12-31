@@ -57,18 +57,19 @@ def stock_report_disclosure(
     r = http.post(url, params=params)
     text_json = r.json()
     temp_df = pd.DataFrame(text_json["prbookinfos"])
-    temp_df.columns = [
-        "股票代码",
-        "股票简称",
-        "首次预约",
-        "实际披露",
-        "初次变更",
-        "二次变更",
-        "三次变更",
-        "报告期",
-        "-",
-        "组织码",
-    ]
+    temp_df = temp_df.rename(
+        columns={
+            "seccode": "股票代码",
+            "secname": "股票简称",
+            "f002d_0102": "首次预约",
+            "f006d_0102": "实际披露",
+            "f003d_0102": "初次变更",
+            "f004d_0102": "二次变更",
+            "f005d_0102": "三次变更",
+            "f001d_0102": "报告期",
+            "orgId": "组织码",
+        }
+    )
     temp_df = temp_df[
         [
             "股票代码",

@@ -63,18 +63,20 @@ def stock_cg_equity_mortgage_cninfo(date: str = "20260930") -> pd.DataFrame:
     r = http.post(url, headers=headers, params=params)
     data_json = r.json()
     temp_df = pd.DataFrame(data_json["records"])
-    temp_df.columns = [
-        "质押解除数量",
-        "股票简称",
-        "公告日期",
-        "质押事项",
-        "质权人",
-        "出质人",
-        "股票代码",
-        "占总股本比例",
-        "累计质押占总股本比例",
-        "质押数量",
-    ]
+    temp_df = temp_df.rename(
+        columns={
+            "F012N": "质押解除数量",
+            "SECNAME": "股票简称",
+            "DECLAREDATE": "公告日期",
+            "F008V": "质押事项",
+            "F003V": "质权人",
+            "F001V": "出质人",
+            "SECCODE": "股票代码",
+            "F007N": "占总股本比例",
+            "F018N": "累计质押占总股本比例",
+            "F006N": "质押数量",
+        }
+    )
     temp_df = temp_df[
         [
             "股票代码",

@@ -70,13 +70,18 @@ def stock_margin_szse(date: str = "20240411") -> pd.DataFrame:
     r = http.get(url, params=params, headers=headers)
     data_json = r.json()
     temp_df = pd.DataFrame(data_json[0]["data"])
-    temp_df.columns = [
-        "融资买入额",
-        "融资余额",
-        "融券卖出量",
-        "融券余量",
-        "融券余额",
-        "融资融券余额",
+    temp_df = temp_df.rename(
+        columns={
+            "jrrzmr": "融资买入额",
+            "jrrzye": "融资余额",
+            "jrrjmc": "融券卖出量",
+            "jrrjyl": "融券余量",
+            "jrrjye": "融券余额",
+            "jrrzrjye": "融资融券余额",
+        }
+    )
+    temp_df = temp_df[
+        ["融资买入额", "融资余额", "融券卖出量", "融券余量", "融券余额", "融资融券余额"]
     ]
     temp_df["融资买入额"] = temp_df["融资买入额"].str.replace(",", "")
     temp_df["融资买入额"] = pd.to_numeric(temp_df["融资买入额"], errors="coerce")
@@ -122,15 +127,27 @@ def stock_margin_detail_szse(date: str = "20230925") -> pd.DataFrame:
         temp_df = pd.read_excel(
             BytesIO(r.content), engine="openpyxl", dtype={"证券代码": str}
         )
-    temp_df.columns = [
-        "证券代码",
-        "证券简称",
-        "融资买入额",
-        "融资余额",
-        "融券卖出量",
-        "融券余量",
-        "融券余额",
-        "融资融券余额",
+    temp_df = temp_df.rename(
+        columns={
+            "融资买入额(元)": "融资买入额",
+            "融资余额(元)": "融资余额",
+            "融券卖出量(股/份)": "融券卖出量",
+            "融券余量(股/份)": "融券余量",
+            "融券余额(元)": "融券余额",
+            "融资融券余额(元)": "融资融券余额",
+        }
+    )
+    temp_df = temp_df[
+        [
+            "证券代码",
+            "证券简称",
+            "融资买入额",
+            "融资余额",
+            "融券卖出量",
+            "融券余量",
+            "融券余额",
+            "融资融券余额",
+        ]
     ]
     temp_df["证券简称"] = temp_df["证券简称"].str.replace("&nbsp;", "")
     temp_df["融资买入额"] = temp_df["融资买入额"].str.replace(",", "")

@@ -47,42 +47,74 @@ def fund_etf_category_sina(symbol: str = "LOF基金") -> pd.DataFrame:
     data_json = jsonish.loads(data_text[data_text.find("([") + 1 : -2])
     temp_df = pd.DataFrame(data_json)
     if symbol == "封闭式基金":
-        temp_df.columns = [
-            "代码",
-            "名称",
-            "最新价",
-            "涨跌额",
-            "涨跌幅",
-            "买入",
-            "卖出",
-            "昨收",
-            "今开",
-            "最高",
-            "最低",
-            "成交量",
-            "成交额",
-            "_",
-            "_",
+        temp_df = temp_df.rename(
+            columns={
+                "symbol": "代码",
+                "name": "名称",
+                "trade": "最新价",
+                "pricechange": "涨跌额",
+                "changepercent": "涨跌幅",
+                "buy": "买入",
+                "sell": "卖出",
+                "settlement": "昨收",
+                "open": "今开",
+                "high": "最高",
+                "low": "最低",
+                "volume": "成交量",
+                "amount": "成交额",
+            }
+        )
+        temp_df = temp_df[
+            [
+                "代码",
+                "名称",
+                "最新价",
+                "涨跌额",
+                "涨跌幅",
+                "买入",
+                "卖出",
+                "昨收",
+                "今开",
+                "最高",
+                "最低",
+                "成交量",
+                "成交额",
+            ]
         ]
     else:
-        temp_df.columns = [
-            "代码",
-            "名称",
-            "最新价",
-            "涨跌额",
-            "涨跌幅",
-            "买入",
-            "卖出",
-            "昨收",
-            "今开",
-            "最高",
-            "最低",
-            "成交量",
-            "成交额",
-            "_",
-            "_",
-            "_",
-            "_",
+        temp_df = temp_df.rename(
+            columns={
+                "symbol": "代码",
+                "name": "名称",
+                "trade": "最新价",
+                "pricechange": "涨跌额",
+                "changepercent": "涨跌幅",
+                "buy": "买入",
+                "sell": "卖出",
+                "settlement": "昨收",
+                "open": "今开",
+                "high": "最高",
+                "low": "最低",
+                "volume": "成交量",
+                "amount": "成交额",
+            }
+        )
+        temp_df = temp_df[
+            [
+                "代码",
+                "名称",
+                "最新价",
+                "涨跌额",
+                "涨跌幅",
+                "买入",
+                "卖出",
+                "昨收",
+                "今开",
+                "最高",
+                "最低",
+                "成交量",
+                "成交额",
+            ]
         ]
     temp_df = temp_df[
         [
@@ -181,7 +213,8 @@ def fund_etf_dividend_sina(symbol: str = "sh510050") -> pd.DataFrame:
             # 按日期排序
             df = df.sort_values(by="date", ascending=True, ignore_index=True)
             temp_df = df[["date", "u"]].copy()
-            temp_df.columns = ["日期", "累计分红"]
+            temp_df = temp_df.rename(columns={"date": "日期", "u": "累计分红"})
+            temp_df = temp_df[["日期", "累计分红"]]
             temp_df["日期"] = pd.to_datetime(temp_df["日期"], errors="coerce").dt.date
             return temp_df
         else:

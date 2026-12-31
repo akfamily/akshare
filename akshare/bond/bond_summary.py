@@ -34,13 +34,10 @@ def bond_cash_summary_sse(date: str = "20261113") -> pd.DataFrame:
     }
     r = http.get(url, params=params, headers=headers)
     temp_df = pd.read_excel(BytesIO(r.content), engine="xlrd")
-    temp_df.columns = [
-        "债券现货",
-        "托管只数",
-        "托管市值",
-        "托管面值",
-        "数据日期",
-    ]
+    temp_df = temp_df.rename(
+        columns={"托管市值(亿元)": "托管市值", "托管面值(亿元)": "托管面值"}
+    )
+    temp_df = temp_df[["债券现货", "托管只数", "托管市值", "托管面值", "数据日期"]]
     temp_df["托管只数"] = pd.to_numeric(temp_df["托管只数"])
     temp_df["托管市值"] = pd.to_numeric(temp_df["托管市值"])
     temp_df["托管面值"] = pd.to_numeric(temp_df["托管面值"])
@@ -69,13 +66,21 @@ def bond_deal_summary_sse(date: str = "20261113") -> pd.DataFrame:
     }
     r = http.get(url, params=params, headers=headers)
     temp_df = pd.read_excel(BytesIO(r.content))
-    temp_df.columns = [
-        "债券类型",
-        "当日成交笔数",
-        "当日成交金额",
-        "当年成交笔数",
-        "当年成交金额",
-        "数据日期",
+    temp_df = temp_df.rename(
+        columns={
+            "当日成交金额(万元)": "当日成交金额",
+            "当年成交金额(万元)": "当年成交金额",
+        }
+    )
+    temp_df = temp_df[
+        [
+            "债券类型",
+            "当日成交笔数",
+            "当日成交金额",
+            "当年成交笔数",
+            "当年成交金额",
+            "数据日期",
+        ]
     ]
     temp_df["当日成交笔数"] = pd.to_numeric(temp_df["当日成交笔数"])
     temp_df["当日成交金额"] = pd.to_numeric(temp_df["当日成交金额"])

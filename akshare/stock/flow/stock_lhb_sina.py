@@ -40,15 +40,16 @@ def stock_lhb_detail_daily_sina(date: str = "20240222") -> pd.DataFrame:
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
     big_df["股票代码"] = big_df["股票代码"].astype(str).str.zfill(6)
     del big_df["查看详情"]
-    big_df.columns = [
-        "序号",
-        "股票代码",
-        "股票名称",
-        "收盘价",
-        "对应值",
-        "成交量",
-        "成交额",
-        "指标",
+    big_df = big_df.rename(
+        columns={
+            "收盘价(元)": "收盘价",
+            "对应值(%)": "对应值",
+            "成交量(万股)": "成交量",
+            "成交额(万元)": "成交额",
+        }
+    )
+    big_df = big_df[
+        ["序号", "股票代码", "股票名称", "收盘价", "对应值", "成交量", "成交额", "指标"]
     ]
     big_df["收盘价"] = pd.to_numeric(big_df["收盘价"], errors="coerce")
     big_df["对应值"] = pd.to_numeric(big_df["对应值"], errors="coerce")
@@ -112,15 +113,24 @@ def stock_lhb_ggtj_sina(symbol: str = "5") -> pd.DataFrame:
         temp_df = pd.read_html(StringIO(r.text))[0].iloc[0:, :]
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
     big_df["股票代码"] = big_df["股票代码"].astype(str).str.zfill(6)
-    big_df.columns = [
-        "股票代码",
-        "股票名称",
-        "上榜次数",
-        "累积购买额",
-        "累积卖出额",
-        "净额",
-        "买入席位数",
-        "卖出席位数",
+    big_df = big_df.rename(
+        columns={
+            "累积购买额(万)": "累积购买额",
+            "累积卖出额(万)": "累积卖出额",
+            "净额(万)": "净额",
+        }
+    )
+    big_df = big_df[
+        [
+            "股票代码",
+            "股票名称",
+            "上榜次数",
+            "累积购买额",
+            "累积卖出额",
+            "净额",
+            "买入席位数",
+            "卖出席位数",
+        ]
     ]
     return big_df
 
@@ -148,14 +158,19 @@ def stock_lhb_yytj_sina(symbol: str = "5") -> pd.DataFrame:
         r = http.get(url, params=params)
         temp_df = pd.read_html(StringIO(r.text))[0].iloc[0:, :]
         big_df = pd.concat([big_df, temp_df], ignore_index=True)
-    big_df.columns = [
-        "营业部名称",
-        "上榜次数",
-        "累积购买额",
-        "买入席位数",
-        "累积卖出额",
-        "卖出席位数",
-        "买入前三股票",
+    big_df = big_df.rename(
+        columns={"累积购买额(万)": "累积购买额", "累积卖出额(万)": "累积卖出额"}
+    )
+    big_df = big_df[
+        [
+            "营业部名称",
+            "上榜次数",
+            "累积购买额",
+            "买入席位数",
+            "累积卖出额",
+            "卖出席位数",
+            "买入前三股票",
+        ]
     ]
     big_df["上榜次数"] = pd.to_numeric(big_df["上榜次数"], errors="coerce")
     big_df["买入席位数"] = pd.to_numeric(big_df["买入席位数"], errors="coerce")
@@ -191,14 +206,23 @@ def stock_lhb_jgzz_sina(symbol: str = "5") -> pd.DataFrame:
     big_df["股票代码"] = big_df["股票代码"].astype(str).str.zfill(6)
     del big_df["当前价"]
     del big_df["涨跌幅"]
-    big_df.columns = [
-        "股票代码",
-        "股票名称",
-        "累积买入额",
-        "买入次数",
-        "累积卖出额",
-        "卖出次数",
-        "净额",
+    big_df = big_df.rename(
+        columns={
+            "累积买入额(万)": "累积买入额",
+            "累积卖出额(万)": "累积卖出额",
+            "净额(万)": "净额",
+        }
+    )
+    big_df = big_df[
+        [
+            "股票代码",
+            "股票名称",
+            "累积买入额",
+            "买入次数",
+            "累积卖出额",
+            "卖出次数",
+            "净额",
+        ]
     ]
     big_df["买入次数"] = pd.to_numeric(big_df["买入次数"], errors="coerce")
     big_df["卖出次数"] = pd.to_numeric(big_df["卖出次数"], errors="coerce")

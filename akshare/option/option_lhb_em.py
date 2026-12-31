@@ -62,33 +62,20 @@ def option_lhb_em(
     temp_df = pd.DataFrame(rows)
     if indicator == "期权交易情况-认沽交易量":
         temp_df = temp_df.iloc[:7, :]
-        temp_df.columns = [
-            "交易类型",
-            "交易日期",
-            "证券代码",
-            "标的名称",
-            "-",
-            "-",
-            "机构",
-            "名次",
-            "交易量",
-            "增减",
-            "净认沽量",
-            "占总交易量比例",
-            "-",
-            "-",
-            "-",
-            "-",
-            "-",
-            "-",
-            "-",
-            "-",
-            "-",
-            "-",
-            "-",
-            "-",
-            "-",
-        ]
+        temp_df = temp_df.rename(
+            columns={
+                "TRADE_TYPE": "交易类型",
+                "TRADE_DATE": "交易日期",
+                "SECURITY_CODE": "证券代码",
+                "TARGET_NAME": "标的名称",
+                "MEMBER_NAME_ABBR": "机构",
+                "MEMBER_RANK": "名次",
+                "SELL_VOLUME": "交易量",
+                "SELL_VOLUME_CHANGE": "增减",
+                "NET_SELL_VOLUME": "净认沽量",
+                "SELL_VOLUME_RATIO": "占总交易量比例",
+            }
+        )
         temp_df = temp_df[
             [
                 "交易类型",
@@ -117,33 +104,20 @@ def option_lhb_em(
         return temp_df
     elif indicator == "期权持仓情况-认沽持仓量":
         temp_df = temp_df.iloc[7:14, :]
-        temp_df.columns = [
-            "交易类型",
-            "交易日期",
-            "证券代码",
-            "标的名称",
-            "-",
-            "-",
-            "机构",
-            "名次",
-            "-",
-            "-",
-            "-",
-            "-",
-            "-",
-            "持仓量",
-            "增减",
-            "净持仓量",
-            "占总交易量比例",
-            "-",
-            "-",
-            "-",
-            "-",
-            "-",
-            "-",
-            "-",
-            "-",
-        ]
+        temp_df = temp_df.rename(
+            columns={
+                "TRADE_TYPE": "交易类型",
+                "TRADE_DATE": "交易日期",
+                "SECURITY_CODE": "证券代码",
+                "TARGET_NAME": "标的名称",
+                "MEMBER_NAME_ABBR": "机构",
+                "MEMBER_RANK": "名次",
+                "SELL_POSITION": "持仓量",
+                "SELL_POSITION_CHANGE": "增减",
+                "NET_SELL_POSITION": "净持仓量",
+                "SELL_POSITION_RATIO": "占总交易量比例",
+            }
+        )
         temp_df = temp_df[
             [
                 "交易类型",
@@ -172,33 +146,20 @@ def option_lhb_em(
         return temp_df
     elif indicator == "期权交易情况-认购交易量":
         temp_df = temp_df.iloc[14:21, :]
-        temp_df.columns = [
-            "交易类型",
-            "交易日期",
-            "证券代码",
-            "标的名称",
-            "-",
-            "-",
-            "机构",
-            "名次",
-            "-",
-            "-",
-            "-",
-            "-",
-            "-",
-            "-",
-            "-",
-            "-",
-            "-",
-            "交易量",
-            "增减",
-            "净交易量",
-            "占总交易量比例",
-            "-",
-            "-",
-            "-",
-            "-",
-        ]
+        temp_df = temp_df.rename(
+            columns={
+                "TRADE_TYPE": "交易类型",
+                "TRADE_DATE": "交易日期",
+                "SECURITY_CODE": "证券代码",
+                "TARGET_NAME": "标的名称",
+                "MEMBER_NAME_ABBR": "机构",
+                "MEMBER_RANK": "名次",
+                "BUY_VOLUME": "交易量",
+                "BUY_VOLUME_CHANGE": "增减",
+                "NET_BUY_VOLUME": "净交易量",
+                "BUY_VOLUME_RATIO": "占总交易量比例",
+            }
+        )
         temp_df = temp_df[
             [
                 "交易类型",

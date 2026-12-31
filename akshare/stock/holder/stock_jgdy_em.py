@@ -103,41 +103,21 @@ def stock_jgdy_tj_em(date: str = "20261101") -> pd.DataFrame:
         big_df = pd.concat([big_df, temp_df])
     big_df = big_df.reset_index()
     big_df["index"] = list(range(1, len(big_df) + 1))
-    big_df.columns = [
-        "序号",
-        "_",
-        "代码",
-        "名称",
-        "_",
-        "公告日期",
-        "接待日期",
-        "_",
-        "_",
-        "_",
-        "_",
-        "_",
-        "_",
-        "_",
-        "接待地点",
-        "_",
-        "接待方式",
-        "_",
-        "接待人员",
-        "_",
-        "_",
-        "_",
-        "_",
-        "_",
-        "接待机构数量",
-        "_",
-        "_",
-        "_",
-        "_",
-        "_",
-        "_",
-        "最新价",
-        "涨跌幅",
-    ]
+    big_df = big_df.rename(
+        columns={
+            "index": "序号",
+            "SECURITY_CODE": "代码",
+            "SECURITY_NAME_ABBR": "名称",
+            "NOTICE_DATE": "公告日期",
+            "RECEIVE_START_DATE": "接待日期",
+            "RECEIVE_PLACE": "接待地点",
+            "RECEIVE_WAY_EXPLAIN": "接待方式",
+            "RECEPTIONIST": "接待人员",
+            "SUM": "接待机构数量",
+            "CLOSE_PRICE": "最新价",
+            "CHANGE_RATE": "涨跌幅",
+        }
+    )
     big_df = big_df[
         [
             "序号",
@@ -243,22 +223,23 @@ def stock_jgdy_detail_em(date: str = "20261118") -> pd.DataFrame:
     )
     big_df = big_df.reset_index(drop=True).reset_index()
     big_df["index"] = list(range(1, len(big_df) + 1))
-    big_df.columns = [
-        "序号",
-        "_",
-        "代码",
-        "名称",
-        "公告日期",
-        "调研日期",
-        "调研机构",
-        "接待地点",
-        "接待方式",
-        "调研人员",
-        "接待人员",
-        "机构类型",
-        "最新价",
-        "涨跌幅",
-    ]
+    big_df = big_df.rename(
+        columns={
+            "index": "序号",
+            "SECURITY_CODE": "代码",
+            "SECURITY_NAME_ABBR": "名称",
+            "NOTICE_DATE": "公告日期",
+            "RECEIVE_START_DATE": "调研日期",
+            "RECEIVE_OBJECT": "调研机构",
+            "RECEIVE_PLACE": "接待地点",
+            "RECEIVE_WAY_EXPLAIN": "接待方式",
+            "INVESTIGATORS": "调研人员",
+            "RECEPTIONIST": "接待人员",
+            "ORG_TYPE": "机构类型",
+            "CLOSE_PRICE": "最新价",
+            "CHANGE_RATE": "涨跌幅",
+        }
+    )
     big_df = big_df[
         [
             "序号",

@@ -69,40 +69,24 @@ def stock_comment_em() -> pd.DataFrame:
         )
     big_df = big_df.reset_index()
     big_df["index"] = big_df.index + 1
-    big_df.columns = [
-        "序号",
-        "-",
-        "代码",
-        "-",
-        "交易日",
-        "名称",
-        "-",
-        "-",
-        "-",
-        "最新价",
-        "涨跌幅",
-        "-",
-        "换手率",
-        "主力成本",
-        "市盈率",
-        "-",
-        "-",
-        "机构参与度",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "综合得分",
-        "上升",
-        "目前排名",
-        "关注指数",
-        "-",
-        "-",
-    ]
+    big_df = big_df.rename(
+        columns={
+            "index": "序号",
+            "SECURITY_CODE": "代码",
+            "TRADE_DATE": "交易日",
+            "SECURITY_NAME_ABBR": "名称",
+            "CLOSE_PRICE": "最新价",
+            "CHANGE_RATE": "涨跌幅",
+            "TURNOVERRATE": "换手率",
+            "PRIME_COST": "主力成本",
+            "PE_DYNAMIC": "市盈率",
+            "ORG_PARTICIPATE": "机构参与度",
+            "TOTALSCORE": "综合得分",
+            "RANK_UP": "上升",
+            "RANK": "目前排名",
+            "FOCUS": "关注指数",
+        }
+    )
     big_df = big_df[
         [
             "序号",
@@ -162,7 +146,10 @@ def stock_comment_detail_zlkp_jgcyd_em(symbol: str = "600000") -> pd.DataFrame:
         return pd.DataFrame(columns=["交易日", "机构参与度"])
     temp_df = pd.DataFrame(result["data"])
     temp_df = temp_df[["TRADE_DATE", "ORG_PARTICIPATE"]]
-    temp_df.columns = ["交易日", "机构参与度"]
+    temp_df = temp_df.rename(
+        columns={"TRADE_DATE": "交易日", "ORG_PARTICIPATE": "机构参与度"}
+    )
+    temp_df = temp_df[["交易日", "机构参与度"]]
     temp_df["交易日"] = pd.to_datetime(temp_df["交易日"], errors="coerce").dt.date
     temp_df = temp_df.sort_values(["交易日"])
     temp_df = temp_df.reset_index(drop=True)

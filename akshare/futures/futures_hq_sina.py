@@ -197,19 +197,37 @@ def futures_foreign_realtime_sina(symbol: Union[str, List[str]]) -> pd.DataFrame
             "date",
         ]
     ]
-    data_df.columns = [
-        "名称",
-        "最新价",
-        "人民币报价",
-        "买价",
-        "卖价",
-        "最高价",
-        "最低价",
-        "行情时间",
-        "昨日结算价",
-        "开盘价",
-        "持仓量",
-        "日期",
+    data_df = data_df.rename(
+        columns={
+            "symbol": "名称",
+            "current_price": "最新价",
+            "current_price_rmb": "人民币报价",
+            "bid": "买价",
+            "ask": "卖价",
+            "high": "最高价",
+            "low": "最低价",
+            "time": "行情时间",
+            "last_settle_price": "昨日结算价",
+            "open": "开盘价",
+            "hold": "持仓量",
+            "date": "日期",
+        }
+    )
+    data_df = data_df[
+        [
+            "名称",
+            "最新价",
+            "人民币报价",
+            "买价",
+            "卖价",
+            "最高价",
+            "最低价",
+            "行情时间",
+            "昨日结算价",
+            "开盘价",
+            "持仓量",
+            "日期",
+        ]
     ]
     data_df = data_df.dropna(how="all")
     data_df["最新价"] = pd.to_numeric(data_df["最新价"], errors="coerce")

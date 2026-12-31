@@ -37,7 +37,9 @@ def bond_info_cm_query(symbol: str = "债券类型") -> pd.DataFrame:
         r = http.post(url, headers=headers)
         data_json = r.json()
         temp_df = pd.DataFrame(data_json["data"]["enty"])
-        temp_df.columns = ["code", "name"]
+        temp_df = temp_df.rename(
+            columns={"entyDefinedCode": "code", "entyFullName": "name"}
+        )
         temp_df = temp_df[["name", "code"]]
         return temp_df
     else:

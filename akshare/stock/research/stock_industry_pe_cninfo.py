@@ -69,20 +69,22 @@ def stock_industry_pe_ratio_cninfo(
     r = http.post(url, params=params, headers=headers)
     data_json = r.json()
     temp_df = pd.DataFrame(data_json["records"])
-    temp_df.columns = [
-        "行业层级",
-        "静态市盈率-算术平均",
-        "静态市盈率-中位数",
-        "静态市盈率-加权平均",
-        "净利润-静态",
-        "行业名称",
-        "行业编码",
-        "行业分类",
-        "总市值-静态",
-        "纳入计算公司数量",
-        "变动日期",
-        "公司数量",
-    ]
+    temp_df = temp_df.rename(
+        columns={
+            "F004N": "行业层级",
+            "F013N": "静态市盈率-算术平均",
+            "F012N": "静态市盈率-中位数",
+            "F011N": "静态市盈率-加权平均",
+            "F010N": "净利润-静态",
+            "F006V": "行业名称",
+            "F005V": "行业编码",
+            "F003V": "行业分类",
+            "F009N": "总市值-静态",
+            "F008N": "纳入计算公司数量",
+            "VARYDATE": "变动日期",
+            "F007N": "公司数量",
+        }
+    )
     temp_df = temp_df[
         [
             "变动日期",

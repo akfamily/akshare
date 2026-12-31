@@ -116,18 +116,9 @@ def interest_rate_interbank_em(
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
     if big_df.empty:
         return pd.DataFrame(columns=["报告日", "利率", "涨跌"])
-    big_df.columns = [
-        "报告日",
-        "-",
-        "利率",
-        "涨跌",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-    ]
+    big_df = big_df.rename(
+        columns={"REPORT_DATE": "报告日", "IR_RATE": "利率", "CHANGE_RATE": "涨跌"}
+    )
     big_df = big_df[
         [
             "报告日",

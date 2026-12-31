@@ -250,25 +250,15 @@ def fund_portfolio_industry_allocation_em(
     temp_df = pd.DataFrame(temp_list)
     temp_df = temp_df.reset_index()
     temp_df["index"] = temp_df.index + 1
-    temp_df.columns = [
-        "序号",
-        "-",
-        "截止时间",
-        "-",
-        "行业类别",
-        "市值",
-        "-",
-        "占净值比例",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-    ]
+    temp_df = temp_df.rename(
+        columns={
+            "index": "序号",
+            "FSRQ": "截止时间",
+            "HYMC": "行业类别",
+            "SZ": "市值",
+            "ZJZBL": "占净值比例",
+        }
+    )
     temp_df = temp_df[
         [
             "序号",

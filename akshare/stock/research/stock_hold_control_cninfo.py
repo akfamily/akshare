@@ -75,16 +75,18 @@ def stock_hold_control_cninfo(symbol: str = "全部") -> pd.DataFrame:
     r = http.get(url, headers=headers, params=params)
     data_json = r.json()
     temp_df = pd.DataFrame(data_json["records"])
-    temp_df.columns = [
-        "控股比例",
-        "控股数量",
-        "证券简称",
-        "实际控制人名称",
-        "直接控制人名称",
-        "控制类型",
-        "证券代码",
-        "变动日期",
-    ]
+    temp_df = temp_df.rename(
+        columns={
+            "F002N": "控股比例",
+            "F001N": "控股数量",
+            "SECNAME": "证券简称",
+            "F006V": "实际控制人名称",
+            "F004V": "直接控制人名称",
+            "F003V": "控制类型",
+            "SECCODE": "证券代码",
+            "ENDDATE": "变动日期",
+        }
+    )
     temp_df = temp_df[
         [
             "证券代码",
@@ -146,24 +148,26 @@ def stock_hold_management_detail_cninfo(symbol: str = "增持") -> pd.DataFrame:
     r = http.post(url, headers=headers, params=params)
     data_json = r.json()
     temp_df = pd.DataFrame(data_json["records"])
-    temp_df.columns = [
-        "证券简称",
-        "公告日期",
-        "高管姓名",
-        "期末市值",
-        "成交均价",
-        "证券代码",
-        "变动比例",
-        "变动数量",
-        "截止日期",
-        "期末持股数量",
-        "期初持股数量",
-        "变动人与董监高关系",
-        "董监高职务",
-        "董监高姓名",
-        "数据来源",
-        "持股变动原因",
-    ]
+    temp_df = temp_df.rename(
+        columns={
+            "SECNAME": "证券简称",
+            "DECLAREDATE": "公告日期",
+            "HUMANNAME": "高管姓名",
+            "F009N": "期末市值",
+            "F008N": "成交均价",
+            "SECCODE": "证券代码",
+            "F007N": "变动比例",
+            "F006N": "变动数量",
+            "ENDDATE": "截止日期",
+            "F005N": "期末持股数量",
+            "F004N": "期初持股数量",
+            "F003V": "变动人与董监高关系",
+            "F002V": "董监高职务",
+            "F001V": "董监高姓名",
+            "F011V": "数据来源",
+            "F010V": "持股变动原因",
+        }
+    )
     temp_df = temp_df[
         [
             "证券代码",
@@ -239,18 +243,20 @@ def stock_share_change_all_cninfo(symbol: str = "全部") -> pd.DataFrame:
     r = http.get(url, headers=headers, params=params)
     data_json = r.json()
     temp_df = pd.DataFrame(data_json["records"])
-    temp_df.columns = [
-        "已流通股份",
-        "总股本",
-        "交易市场",
-        "证券简称",
-        "公告日期",
-        "变动原因",
-        "证券代码",
-        "变动日期",
-        "流通受限股份",
-        "已流通比例",
-    ]
+    temp_df = temp_df.rename(
+        columns={
+            "F004N": "已流通股份",
+            "F003N": "总股本",
+            "MARKET": "交易市场",
+            "SECNAME": "证券简称",
+            "DECLAREDATE": "公告日期",
+            "F002V": "变动原因",
+            "SECCODE": "证券代码",
+            "VARYDATE": "变动日期",
+            "F006N": "流通受限股份",
+            "F005N": "已流通比例",
+        }
+    )
     temp_df = temp_df[
         [
             "证券代码",

@@ -63,17 +63,19 @@ def stock_hold_num_cninfo(date: str = "20260930") -> pd.DataFrame:
     r = http.post(url, headers=headers, params=params)
     data_json = r.json()
     temp_df = pd.DataFrame(data_json["records"])
-    temp_df.columns = [
-        "本期人均持股数量",
-        "股东人数增幅",
-        "上期股东人数",
-        "本期股东人数",
-        "证券简称",
-        "证券代码",
-        "人均持股数量增幅",
-        "变动日期",
-        "上期人均持股数量",
-    ]
+    temp_df = temp_df.rename(
+        columns={
+            "F004N": "本期人均持股数量",
+            "F003N": "股东人数增幅",
+            "F002N": "上期股东人数",
+            "F001N": "本期股东人数",
+            "SECNAME": "证券简称",
+            "SECCODE": "证券代码",
+            "F006N": "人均持股数量增幅",
+            "ENDDATE": "变动日期",
+            "F005N": "上期人均持股数量",
+        }
+    )
     temp_df = temp_df[
         [
             "证券代码",

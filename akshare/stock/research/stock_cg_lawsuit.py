@@ -87,13 +87,15 @@ def stock_cg_lawsuit_cninfo(
             columns=["证券代码", "证券简称", "公告统计区间", "诉讼次数", "诉讼金额"]
         )
     temp_df = pd.DataFrame(records)
-    temp_df.columns = [
-        "公告统计区间",
-        "诉讼金额",
-        "诉讼次数",
-        "证券简称",
-        "证券代码",
-    ]
+    temp_df = temp_df.rename(
+        columns={
+            "AINTERVAL": "公告统计区间",
+            "F002N": "诉讼金额",
+            "F001N": "诉讼次数",
+            "SECNAME": "证券简称",
+            "SECCODE": "证券代码",
+        }
+    )
     temp_df = temp_df[
         [
             "证券代码",

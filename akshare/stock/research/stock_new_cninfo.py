@@ -112,21 +112,23 @@ def stock_new_ipo_cninfo() -> pd.DataFrame:
     r = http.post(url, headers=headers, params=params)
     data_json = r.json()
     temp_df = pd.DataFrame(data_json["records"])
-    temp_df.columns = [
-        "摇号结果公告日",
-        "中签公告日",
-        "证券简称",
-        "上市日期",
-        "中签缴款日",
-        "申购日期",
-        "发行价",
-        "证劵代码",
-        "上网发行中签率",
-        "总发行数量",
-        "发行市盈率",
-        "上网发行数量",
-        "网上申购上限",
-    ]
+    temp_df = temp_df.rename(
+        columns={
+            "F108D": "摇号结果公告日",
+            "F109D": "中签公告日",
+            "SECNAME": "证券简称",
+            "F006D": "上市日期",
+            "F037D": "中签缴款日",
+            "F002D": "申购日期",
+            "F008N": "发行价",
+            "SECCODE": "证劵代码",
+            "F006N": "上网发行中签率",
+            "F003N": "总发行数量",
+            "F013N": "发行市盈率",
+            "F043N": "上网发行数量",
+            "F042N": "网上申购上限",
+        }
+    )
     temp_df = temp_df[
         [
             "证劵代码",

@@ -177,10 +177,7 @@ def futures_to_spot_czce(date: str = "20231228") -> pd.DataFrame:
     r.encoding = "utf-8"
     temp_df = pd.read_excel(BytesIO(r.content), skiprows=1)
 
-    temp_df.columns = [
-        "合约代码",
-        "合约数量",
-    ]
+    temp_df = temp_df.rename(columns={"合约数量（单边计算）": "合约数量"})
     temp_df = temp_df[
         [
             "合约代码",
@@ -253,11 +250,10 @@ def futures_delivery_czce(date: str = "20210112") -> pd.DataFrame:
     r = http.get(url)
     r.encoding = "utf-8"
     temp_df = pd.read_excel(BytesIO(r.content), skiprows=1)
-    temp_df.columns = [
-        "品种",
-        "交割数量",
-        "交割额",
-    ]
+    temp_df = temp_df.rename(
+        columns={"实物交割数量": "交割数量", "实物交割额（元）": "交割额"}
+    )
+    temp_df = temp_df[["品种", "交割数量", "交割额"]]
     temp_df["交割数量"] = temp_df["交割数量"].astype(str).str.replace(",", "")
     temp_df["交割额"] = temp_df["交割额"].astype(str).str.replace(",", "")
     temp_df["交割数量"] = pd.to_numeric(temp_df["交割数量"], errors="coerce")

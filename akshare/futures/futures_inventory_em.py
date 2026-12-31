@@ -62,7 +62,9 @@ def futures_inventory_em(symbol: str = "A") -> pd.DataFrame:
     if not rows:
         return pd.DataFrame(columns=["日期", "库存", "增减"])
     temp_df = pd.DataFrame(rows)
-    temp_df.columns = ["-", "日期", "库存", "增减"]
+    temp_df = temp_df.rename(
+        columns={"TRADE_DATE": "日期", "ON_WARRANT_NUM": "库存", "ADDCHANGE": "增减"}
+    )
     temp_df = temp_df[["日期", "库存", "增减"]]
     temp_df = temp_df.sort_values(["日期"])
     temp_df = temp_df.reset_index(drop=True)

@@ -75,22 +75,37 @@ def stock_yzxdr_em(date: str = "20240930") -> pd.DataFrame:
         )
     big_df = big_df.reset_index()
     big_df["index"] = range(1, len(big_df) + 1)
-    big_df.columns = [
-        "序号",
-        "一致行动人",
-        "股票代码",
-        "股东排名",
-        "公告日期",
-        "股票简称",
-        "持股数量",
-        "持股比例",
-        "持股数量变动",
-        "_",
-        "行业",
-        "_",
-        "_",
-        "数据日期",
-        "股票市场",
+    big_df = big_df.rename(
+        columns={
+            "index": "序号",
+            "SHAREHDNAME": "一致行动人",
+            "DIM_SCODE": "股票代码",
+            "RANK": "股东排名",
+            "NOTICEDATE": "公告日期",
+            "SECURITYSHORTNAME": "股票简称",
+            "SL": "持股数量",
+            "BL": "持股比例",
+            "BD": "持股数量变动",
+            "PUBLISHNAME": "行业",
+            "ENDDATE": "数据日期",
+            "MKT": "股票市场",
+        }
+    )
+    big_df = big_df[
+        [
+            "序号",
+            "一致行动人",
+            "股票代码",
+            "股东排名",
+            "公告日期",
+            "股票简称",
+            "持股数量",
+            "持股比例",
+            "持股数量变动",
+            "行业",
+            "数据日期",
+            "股票市场",
+        ]
     ]
     big_df["数据日期"] = pd.to_datetime(big_df["数据日期"], errors="coerce")
     big_df["公告日期"] = pd.to_datetime(big_df["公告日期"], errors="coerce")

@@ -29,16 +29,31 @@ def crypto_realtime_js() -> pd.DataFrame:
     data_json = r.json()
     data_df = pd.DataFrame(data_json["data"])
     data_df["reported_at"] = pd.to_datetime(data_df["reported_at"])
-    data_df.columns = [
-        "市场",
-        "交易品种",
-        "最近报价",
-        "涨跌额",
-        "涨跌幅",
-        "24小时最高",
-        "24小时最低",
-        "24小时成交量",
-        "更新时间",
+    data_df = data_df.rename(
+        columns={
+            "bourse": "市场",
+            "currency_pair": "交易品种",
+            "price": "最近报价",
+            "up_down": "涨跌额",
+            "up_down_rate": "涨跌幅",
+            "hightest_price": "24小时最高",
+            "lowest_price": "24小时最低",
+            "volume": "24小时成交量",
+            "reported_at": "更新时间",
+        }
+    )
+    data_df = data_df[
+        [
+            "市场",
+            "交易品种",
+            "最近报价",
+            "涨跌额",
+            "涨跌幅",
+            "24小时最高",
+            "24小时最低",
+            "24小时成交量",
+            "更新时间",
+        ]
     ]
     data_df["最近报价"] = pd.to_numeric(data_df["最近报价"], errors="coerce")
     data_df["涨跌额"] = pd.to_numeric(data_df["涨跌额"], errors="coerce")

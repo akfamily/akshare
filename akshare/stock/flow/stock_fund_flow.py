@@ -491,17 +491,26 @@ def stock_fund_flow_big_deal_ths() -> pd.DataFrame:
         temp_df = pd.read_html(StringIO(r.text))[0]
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
 
-    big_df.columns = [
-        "成交时间",
-        "股票代码",
-        "股票简称",
-        "成交价格",
-        "成交量",
-        "成交额",
-        "大单性质",
-        "涨跌幅",
-        "涨跌额",
-        "详细",
+    big_df = big_df.rename(
+        columns={
+            "成交时间↓": "成交时间",
+            "成交量(股)": "成交量",
+            "成交额(万元)": "成交额",
+        }
+    )
+    big_df = big_df[
+        [
+            "成交时间",
+            "股票代码",
+            "股票简称",
+            "成交价格",
+            "成交量",
+            "成交额",
+            "大单性质",
+            "涨跌幅",
+            "涨跌额",
+            "详细",
+        ]
     ]
     del big_df["详细"]
     return big_df

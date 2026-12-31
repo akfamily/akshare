@@ -7,6 +7,8 @@ Desc: futures_roll_yield 指定 symbol1 和 symbol2 时的测试
 
 import math
 
+import pytest
+
 import pandas as pd
 
 from akshare.futures import futures_roll_yield as futures_roll_yield_module
@@ -135,3 +137,29 @@ def test_futures_roll_yield_bar_var_no_roll_yield_returns_empty_frame(monkeypatc
     result = futures_roll_yield_bar(type_method="var", date="20261201")
     assert result.empty
     assert list(result.columns) == ["roll_yield", "near_by", "deferred", "date"]
+
+
+def test_futures_roll_yield_bar_date_warns_on_failed_day(monkeypatch):
+    calls = []
+
+    def fake(date=None, symbol="BB", **kwargs):
+        calls.append(date)
+        if date.strftime("%Y%m%d") == "20261202":
+            raise ValueError("上游返回异常")
+        return (0.5, "RB2701", "RB2705")
+
+    monkeypatch.setattr(futures_roll_yield_module, "_futures_roll_yield", fake)
+    with pytest.warns(UserWarning, match="20261202"):
+        result = futures_roll_yield_bar(
+            type_method="date",
+            symbol="RB",
+            start_date="20261201",
+            end_date="20261203",
+        )
+    assert [day.strftime("%Y%m%d") for day in calls] == [
+        "20261201",
+        "20261202",
+        "20261203",
+    ]
+    assert [day.strftime("%Y%m%d") for day in result.index] == ["20261201", "20261203"]
+    assert result["roll_yield"].tolist() == [0.5, 0.5]

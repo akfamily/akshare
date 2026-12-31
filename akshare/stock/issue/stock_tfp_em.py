@@ -58,21 +58,20 @@ def stock_tfp_em(date: str = "20240426") -> pd.DataFrame:
             ]
         )
     big_df = big_df.reset_index()
-    big_df.columns = [
-        "序号",
-        "代码",
-        "名称",
-        "停牌时间",
-        "停牌截止时间",
-        "停牌期限",
-        "停牌原因",
-        "所属市场",
-        "停牌开始日期",
-        "预计复牌时间",
-        "-",
-        "-",
-        "-",
-    ]
+    big_df = big_df.rename(
+        columns={
+            "index": "序号",
+            "SECURITY_CODE": "代码",
+            "SECURITY_NAME_ABBR": "名称",
+            "SUSPEND_START_TIME": "停牌时间",
+            "SUSPEND_END_TIME": "停牌截止时间",
+            "SUSPEND_EXPIRE": "停牌期限",
+            "SUSPEND_REASON": "停牌原因",
+            "TRADE_MARKET": "所属市场",
+            "SUSPEND_START_DATE": "停牌开始日期",
+            "PREDICT_RESUME_DATE": "预计复牌时间",
+        }
+    )
     big_df = big_df[
         [
             "序号",

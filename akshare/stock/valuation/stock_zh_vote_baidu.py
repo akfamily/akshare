@@ -48,7 +48,15 @@ def stock_zh_vote_baidu(
             ][0]
         )
     temp_df = pd.DataFrame(temp_list)
-    temp_df.columns = ["周期", "-", "看涨", "看跌", "看涨比例", "看跌比例"]
+    temp_df = temp_df.rename(
+        columns={
+            "title": "周期",
+            "voteUp": "看涨",
+            "voteDown": "看跌",
+            "voteUpRate": "看涨比例",
+            "voteDownRate": "看跌比例",
+        }
+    )
     temp_df = temp_df[["周期", "看涨", "看跌", "看涨比例", "看跌比例"]]
     return temp_df
 

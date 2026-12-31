@@ -40,7 +40,16 @@ def energy_oil_hist() -> pd.DataFrame:
             columns=["调整日期", "汽油价格", "柴油价格", "汽油涨跌", "柴油涨跌"]
         )
     temp_df = pd.DataFrame(rows)
-    temp_df.columns = ["调整日期", "汽油价格", "柴油价格", "汽油涨跌", "柴油涨跌"]
+    temp_df = temp_df.rename(
+        columns={
+            "DIM_DATE": "调整日期",
+            "VALUE": "汽油价格",
+            "CY_JG": "柴油价格",
+            "QY_FD": "汽油涨跌",
+            "CY_FD": "柴油涨跌",
+        }
+    )
+    temp_df = temp_df[["调整日期", "汽油价格", "柴油价格", "汽油涨跌", "柴油涨跌"]]
     temp_df["调整日期"] = pd.to_datetime(temp_df["调整日期"], errors="coerce").dt.date
     temp_df["汽油价格"] = pd.to_numeric(temp_df["汽油价格"], errors="coerce")
     temp_df["柴油价格"] = pd.to_numeric(temp_df["柴油价格"], errors="coerce")
@@ -95,22 +104,43 @@ def energy_oil_detail(date: str = "20261113") -> pd.DataFrame:
     if not result.get("data"):
         return pd.DataFrame(columns=columns)
     temp_df = pd.DataFrame(result["data"]).iloc[:, 1:]
-    temp_df.columns = [
-        "日期",
-        "地区",
-        "V_0",
-        "V_92",
-        "V_95",
-        "V_89",
-        "ZDE_0",
-        "ZDE_92",
-        "ZDE_95",
-        "ZDE_89",
-        "QE_0",
-        "QE_92",
-        "QE_95",
-        "QE_89",
-        "首字母",
+    temp_df = temp_df.rename(
+        columns={
+            "DIM_DATE": "日期",
+            "CITYNAME": "地区",
+            "V0": "V_0",
+            "V95": "V_92",
+            "V92": "V_95",
+            "V89": "V_89",
+            "ZDE0": "ZDE_0",
+            "ZDE92": "ZDE_92",
+            "ZDE95": "ZDE_95",
+            "ZDE89": "ZDE_89",
+            "QE0": "QE_0",
+            "QE92": "QE_92",
+            "QE95": "QE_95",
+            "QE89": "QE_89",
+            "FIRST_LETTER": "首字母",
+        }
+    )
+    temp_df = temp_df[
+        [
+            "日期",
+            "地区",
+            "V_0",
+            "V_92",
+            "V_95",
+            "V_89",
+            "ZDE_0",
+            "ZDE_92",
+            "ZDE_95",
+            "ZDE_89",
+            "QE_0",
+            "QE_92",
+            "QE_95",
+            "QE_89",
+            "首字母",
+        ]
     ]
     del temp_df["首字母"]
     temp_df["日期"] = pd.to_datetime(temp_df["日期"], errors="coerce").dt.date

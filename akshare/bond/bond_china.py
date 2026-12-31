@@ -33,25 +33,14 @@ def bond_spot_quote() -> pd.DataFrame:
     r = http.post(url=url, data=payload, headers=headers)
     data_json = r.json()
     temp_df = pd.DataFrame(data_json["records"])
-    temp_df.columns = [
-        "_",
-        "_",
-        "报价机构",
-        "_",
-        "_",
-        "_",
-        "债券简称",
-        "_",
-        "_",
-        "_",
-        "_",
-        "买入/卖出收益率",
-        "_",
-        "买入/卖出净价",
-        "_",
-        "_",
-        "_",
-    ]
+    temp_df = temp_df.rename(
+        columns={
+            "emaEntyEncdShrtDesc": "报价机构",
+            "abdAssetEncdShrtDesc": "债券简称",
+            "contraRate": "买入/卖出收益率",
+            "tradeAmnt": "买入/卖出净价",
+        }
+    )
     temp_df = temp_df[
         [
             "报价机构",
@@ -97,30 +86,16 @@ def bond_spot_deal() -> pd.DataFrame:
     r = http.post(url=url, data=payload, headers=headers)
     data_json = r.json()
     temp_df = pd.DataFrame(data_json["records"])
-    temp_df.columns = [
-        "_",
-        "_",
-        "债券简称",
-        "_",
-        "_",
-        "_",
-        "_",
-        "涨跌",
-        "_",
-        "_",
-        "_",
-        "加权收益率",
-        "成交净价",
-        "_",
-        "_",
-        "最新收益率",
-        "-",
-        "交易量",
-        "_",
-        "_",
-        "_",
-        "_",
-    ]
+    temp_df = temp_df.rename(
+        columns={
+            "abdAssetEncdShrtDesc": "债券简称",
+            "bpNum": "涨跌",
+            "dmiWghtdContraRate": "加权收益率",
+            "dmiLatestRate": "成交净价",
+            "dmiLatestContraRateLabel": "最新收益率",
+            "dmiTtlTradedAmnt": "交易量",
+        }
+    )
     temp_df = temp_df[
         [
             "债券简称",

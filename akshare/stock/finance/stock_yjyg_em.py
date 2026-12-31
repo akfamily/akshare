@@ -78,36 +78,49 @@ def stock_yjkb_em(date: str = "20260930") -> pd.DataFrame:
         return pd.DataFrame(columns=columns)
     big_df = big_df.reset_index()
     big_df["index"] = range(1, len(big_df) + 1)
-    big_df.columns = [
-        "序号",
-        "股票代码",
-        "股票简称",
-        "市场板块",
-        "_",
-        "证券类型",
-        "_",
-        "公告日期",
-        "_",
-        "每股收益",
-        "营业收入-营业收入",
-        "营业收入-去年同期",
-        "净利润-净利润",
-        "净利润-去年同期",
-        "每股净资产",
-        "净资产收益率",
-        "营业收入-同比增长",
-        "净利润-同比增长",
-        "营业收入-季度环比增长",
-        "净利润-季度环比增长",
-        "所处行业",
-        "_",
-        "_",
-        "_",
-        "_",
-        "_",
-        "_",
-        "_",
-        "_",
+    big_df = big_df.rename(
+        columns={
+            "index": "序号",
+            "SECURITY_CODE": "股票代码",
+            "SECURITY_NAME_ABBR": "股票简称",
+            "TRADE_MARKET": "市场板块",
+            "SECURITY_TYPE": "证券类型",
+            "UPDATE_DATE": "公告日期",
+            "BASIC_EPS": "每股收益",
+            "TOTAL_OPERATE_INCOME": "营业收入-营业收入",
+            "TOTAL_OPERATE_INCOME_SQ": "营业收入-去年同期",
+            "PARENT_NETPROFIT": "净利润-净利润",
+            "PARENT_NETPROFIT_SQ": "净利润-去年同期",
+            "PARENT_BVPS": "每股净资产",
+            "WEIGHTAVG_ROE": "净资产收益率",
+            "YSTZ": "营业收入-同比增长",
+            "JLRTBZCL": "净利润-同比增长",
+            "DJDYSHZ": "营业收入-季度环比增长",
+            "DJDJLHZ": "净利润-季度环比增长",
+            "PUBLISHNAME": "所处行业",
+        }
+    )
+    big_df = big_df[
+        [
+            "序号",
+            "股票代码",
+            "股票简称",
+            "市场板块",
+            "证券类型",
+            "公告日期",
+            "每股收益",
+            "营业收入-营业收入",
+            "营业收入-去年同期",
+            "净利润-净利润",
+            "净利润-去年同期",
+            "每股净资产",
+            "净资产收益率",
+            "营业收入-同比增长",
+            "净利润-同比增长",
+            "营业收入-季度环比增长",
+            "净利润-季度环比增长",
+            "所处行业",
+        ]
     ]
     big_df = big_df[columns]
     big_df["每股收益"] = pd.to_numeric(big_df["每股收益"], errors="coerce")
@@ -197,35 +210,37 @@ def stock_yjyg_em(date: str = "20260930") -> pd.DataFrame:
         return pd.DataFrame(columns=columns)
     big_df = big_df.reset_index()
     big_df["index"] = range(1, len(big_df) + 1)
-    big_df.columns = [
-        "序号",
-        "_",
-        "股票代码",
-        "股票简称",
-        "_",
-        "公告日期",
-        "报告日期",
-        "_",
-        "预测指标",
-        "_",
-        "_",
-        "_",
-        "_",
-        "业绩变动",
-        "业绩变动原因",
-        "预告类型",
-        "上年同期值",
-        "_",
-        "_",
-        "_",
-        "_",
-        "业绩变动幅度",
-        "预测数值",
-        "_",
-        "_",
-        "_",
-        "_",
-        "_",
+    big_df = big_df.rename(
+        columns={
+            "index": "序号",
+            "SECURITY_CODE": "股票代码",
+            "SECURITY_NAME_ABBR": "股票简称",
+            "NOTICE_DATE": "公告日期",
+            "REPORT_DATE": "报告日期",
+            "PREDICT_FINANCE": "预测指标",
+            "PREDICT_CONTENT": "业绩变动",
+            "CHANGE_REASON_EXPLAIN": "业绩变动原因",
+            "PREDICT_TYPE": "预告类型",
+            "PREYEAR_SAME_PERIOD": "上年同期值",
+            "INCREASE_JZ": "业绩变动幅度",
+            "FORECAST_JZ": "预测数值",
+        }
+    )
+    big_df = big_df[
+        [
+            "序号",
+            "股票代码",
+            "股票简称",
+            "公告日期",
+            "报告日期",
+            "预测指标",
+            "业绩变动",
+            "业绩变动原因",
+            "预告类型",
+            "上年同期值",
+            "业绩变动幅度",
+            "预测数值",
+        ]
     ]
     big_df = big_df[columns]
     big_df["公告日期"] = pd.to_datetime(big_df["公告日期"], errors="coerce").dt.date

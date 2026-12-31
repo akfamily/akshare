@@ -78,15 +78,17 @@ def stock_cg_guarantee_cninfo(
     r = http.post(url, headers=headers, params=params)
     data_json = r.json()
     temp_df = pd.DataFrame(data_json["records"])
-    temp_df.columns = [
-        "公告统计区间",
-        "担保金融占净资产比例",
-        "担保金额",
-        "担保笔数",
-        "证券简称",
-        "证券代码",
-        "归属于母公司所有者权益",
-    ]
+    temp_df = temp_df.rename(
+        columns={
+            "AINTERVAL": "公告统计区间",
+            "F003N": "担保金融占净资产比例",
+            "F002N": "担保金额",
+            "F001N": "担保笔数",
+            "SECNAME": "证券简称",
+            "SECCODE": "证券代码",
+            "F005N": "归属于母公司所有者权益",
+        }
+    )
     temp_df = temp_df[
         [
             "证券代码",

@@ -75,40 +75,23 @@ def stock_profit_forecast_em(symbol: str = "") -> pd.DataFrame:
     year2 = str(big_df["YEAR2"].mode().values[0])
     year3 = str(big_df["YEAR3"].mode().values[0])
     year4 = str(big_df["YEAR4"].mode().values[0])
-    big_df.columns = [
-        "序号",
-        "-",
-        "代码",
-        "名称",
-        "研报数",
-        "机构投资评级(近六个月)-买入",
-        "机构投资评级(近六个月)-增持",
-        "机构投资评级(近六个月)-中性",
-        "机构投资评级(近六个月)-减持",
-        "机构投资评级(近六个月)-卖出",
-        "-",
-        "_",
-        f"{year1}预测每股收益",
-        "-",
-        "_",
-        f"{year2}预测每股收益",
-        "-",
-        "_",
-        f"{year3}预测每股收益",
-        "-",
-        "_",
-        f"{year4}预测每股收益",
-        "_",
-        "_",
-        "_",
-        "_",
-        "_",
-        "_",
-        "_",
-        "_",
-        "_",
-        "_",
-    ]
+    big_df = big_df.rename(
+        columns={
+            "index": "序号",
+            "SECURITY_CODE": "代码",
+            "SECURITY_NAME_ABBR": "名称",
+            "RATING_ORG_NUM": "研报数",
+            "RATING_BUY_NUM": "机构投资评级(近六个月)-买入",
+            "RATING_ADD_NUM": "机构投资评级(近六个月)-增持",
+            "RATING_NEUTRAL_NUM": "机构投资评级(近六个月)-中性",
+            "RATING_REDUCE_NUM": "机构投资评级(近六个月)-减持",
+            "RATING_SALE_NUM": "机构投资评级(近六个月)-卖出",
+            "EPS1": f"{year1}预测每股收益",
+            "EPS2": f"{year2}预测每股收益",
+            "EPS3": f"{year3}预测每股收益",
+            "EPS4": f"{year4}预测每股收益",
+        }
+    )
     big_df = big_df[
         [
             "序号",

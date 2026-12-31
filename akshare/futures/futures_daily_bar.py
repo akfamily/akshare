@@ -161,21 +161,33 @@ def futures_daily_cffex(date: str = "20261113") -> pd.DataFrame:
             "_",
         ]
     else:
-        data_df.columns = [
-            "symbol",
-            "open",
-            "high",
-            "low",
-            "volume",
-            "turnover",
-            "open_interest",
-            "_",
-            "close",
-            "settle",
-            "pre_settle",
-            "_",
-            "_",
-            "_",
+        data_df = data_df.rename(
+            columns={
+                "合约代码": "symbol",
+                "今开盘": "open",
+                "最高价": "high",
+                "最低价": "low",
+                "成交量": "volume",
+                "成交金额": "turnover",
+                "持仓量": "open_interest",
+                "今收盘": "close",
+                "今结算": "settle",
+                "前结算": "pre_settle",
+            }
+        )
+        data_df = data_df[
+            [
+                "symbol",
+                "open",
+                "high",
+                "low",
+                "volume",
+                "turnover",
+                "open_interest",
+                "close",
+                "settle",
+                "pre_settle",
+            ]
         ]
     data_df["date"] = date
     data_df["variety"] = variety_list
@@ -714,21 +726,33 @@ def futures_hist_daily_cffex(date: str = "20260403") -> pd.DataFrame:
     data_df["合约代码"] = data_df["合约代码"].str.strip()
     symbol_list = data_df["合约代码"].to_list()
     variety_list = [re.compile(r"[a-zA-Z_]+").findall(item)[0] for item in symbol_list]
-    data_df.columns = [
-        "symbol",
-        "open",
-        "high",
-        "low",
-        "volume",
-        "turnover",
-        "open_interest",
-        "_",
-        "close",
-        "settle",
-        "pre_settle",
-        "_",
-        "_",
-        "_",
+    data_df = data_df.rename(
+        columns={
+            "合约代码": "symbol",
+            "今开盘": "open",
+            "最高价": "high",
+            "最低价": "low",
+            "成交量": "volume",
+            "成交金额": "turnover",
+            "持仓量": "open_interest",
+            "今收盘": "close",
+            "今结算": "settle",
+            "前结算": "pre_settle",
+        }
+    )
+    data_df = data_df[
+        [
+            "symbol",
+            "open",
+            "high",
+            "low",
+            "volume",
+            "turnover",
+            "open_interest",
+            "close",
+            "settle",
+            "pre_settle",
+        ]
     ]
     data_df["date"] = date
     data_df["variety"] = variety_list

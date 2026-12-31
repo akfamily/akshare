@@ -56,31 +56,45 @@ def stock_ggcg_em(symbol: str = "全部") -> pd.DataFrame:
         temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
 
-    big_df.columns = [
-        "持股变动信息-变动数量",
-        "公告日",
-        "代码",
-        "股东名称",
-        "持股变动信息-占总股本比例",
-        "_",
-        "-",
-        "变动截止日",
-        "-",
-        "变动后持股情况-持股总数",
-        "变动后持股情况-占总股本比例",
-        "_",
-        "变动后持股情况-占流通股比例",
-        "变动后持股情况-持流通股数",
-        "_",
-        "名称",
-        "持股变动信息-增减",
-        "_",
-        "持股变动信息-占流通股比例",
-        "变动开始日",
-        "_",
-        "最新价",
-        "涨跌幅",
-        "_",
+    big_df = big_df.rename(
+        columns={
+            "CHANGE_NUM": "持股变动信息-变动数量",
+            "NOTICE_DATE": "公告日",
+            "SECURITY_CODE": "代码",
+            "HOLDER_NAME": "股东名称",
+            "AFTER_CHANGE_RATE": "持股变动信息-占总股本比例",
+            "END_DATE": "变动截止日",
+            "AFTER_HOLDER_NUM": "变动后持股情况-持股总数",
+            "HOLD_RATIO": "变动后持股情况-占总股本比例",
+            "FREE_SHARES_RATIO": "变动后持股情况-占流通股比例",
+            "FREE_SHARES": "变动后持股情况-持流通股数",
+            "SECURITY_NAME_ABBR": "名称",
+            "DIRECTION": "持股变动信息-增减",
+            "CHANGE_FREE_RATIO": "持股变动信息-占流通股比例",
+            "START_DATE": "变动开始日",
+            "NEWEST_PRICE": "最新价",
+            "CHANGE_RATE_QUOTES": "涨跌幅",
+        }
+    )
+    big_df = big_df[
+        [
+            "持股变动信息-变动数量",
+            "公告日",
+            "代码",
+            "股东名称",
+            "持股变动信息-占总股本比例",
+            "变动截止日",
+            "变动后持股情况-持股总数",
+            "变动后持股情况-占总股本比例",
+            "变动后持股情况-占流通股比例",
+            "变动后持股情况-持流通股数",
+            "名称",
+            "持股变动信息-增减",
+            "持股变动信息-占流通股比例",
+            "变动开始日",
+            "最新价",
+            "涨跌幅",
+        ]
     ]
     if big_df.empty:
         return pd.DataFrame(

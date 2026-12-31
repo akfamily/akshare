@@ -54,7 +54,8 @@ def option_commodity_contract_sina(symbol: str = "玉米期权") -> pd.DataFrame
     temp_df = pd.DataFrame({symbol: contract})
     temp_df = temp_df.reset_index()
     temp_df["index"] = temp_df.index + 1
-    temp_df.columns = ["序号", "合约"]
+    temp_df = temp_df.rename(columns={"index": "序号", "棉花期权": "合约"})
+    temp_df = temp_df[["序号", "合约"]]
     return temp_df
 
 
@@ -184,7 +185,16 @@ def option_commodity_hist_sina(symbol: str = "au2012C392") -> pd.DataFrame:
     data_text = r.text
     data_json = jsonish.loads(data_text[data_text.find("[") : -2])
     temp_df = pd.DataFrame(data_json)
-    temp_df.columns = ["open", "high", "low", "close", "volume", "date"]
+    temp_df = temp_df.rename(
+        columns={
+            "o": "open",
+            "h": "high",
+            "l": "low",
+            "c": "close",
+            "v": "volume",
+            "d": "date",
+        }
+    )
     temp_df = temp_df[["date", "open", "high", "low", "close", "volume"]]
     temp_df["date"] = pd.to_datetime(temp_df["date"]).dt.date
     temp_df["open"] = pd.to_numeric(temp_df["open"])

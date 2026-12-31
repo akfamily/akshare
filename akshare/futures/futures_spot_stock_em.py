@@ -70,18 +70,20 @@ def futures_spot_stock(symbol: str = "能源") -> pd.DataFrame:
     ]
     temp_df["scss"] = scs_list
     temp_df["xyyhs"] = xyyh_list
-    temp_df.columns = [
-        "商品名称",
-        date_list[0],
-        date_list[1],
-        date_list[2],
-        date_list[3],
-        date_list[4],
-        "最新价格",
-        "近半年涨跌幅",
-        "生产商",
-        "下游用户",
-    ]
+    temp_df = temp_df.rename(
+        columns={
+            "name": "商品名称",
+            "v1": date_list[0],
+            "v2": date_list[1],
+            "v3": date_list[2],
+            "v4": date_list[3],
+            "v5": date_list[4],
+            "price": "最新价格",
+            "zdf": "近半年涨跌幅",
+            "scss": "生产商",
+            "xyyhs": "下游用户",
+        }
+    )
     temp_df[date_list[0]] = pd.to_numeric(temp_df[date_list[0]], errors="coerce")
     temp_df[date_list[1]] = pd.to_numeric(temp_df[date_list[1]], errors="coerce")
     temp_df[date_list[2]] = pd.to_numeric(temp_df[date_list[2]], errors="coerce")

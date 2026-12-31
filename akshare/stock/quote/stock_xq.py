@@ -138,12 +138,8 @@ def stock_individual_spot_xq(
     }
     quote_data = _get_xq_quote_data(symbol=symbol, token=token)
     temp_df = pd.json_normalize(quote_data)
-    temp_df.columns = [
-        *map(
-            lambda x: column_name_map[x] if x in column_name_map.keys() else x,
-            temp_df.columns,
-        )  # 由于传入的 symbol 可能是个股，可能是指数，也可能是基金，所以这里取列的最大公约数，没有数据的列内容为 None
-    ]
+    # 由于传入的 symbol 可能是个股，可能是指数，也可能是基金，所以这里取列的最大公约数，没有数据的列内容为 None
+    temp_df = temp_df.rename(columns=column_name_map)
     temp_df = temp_df[
         list(
             filter(

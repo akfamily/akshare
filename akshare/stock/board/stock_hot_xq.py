@@ -116,29 +116,14 @@ def stock_hot_follow_xq(symbol: str = "最热门") -> pd.DataFrame:
     if big_df.empty:
         return pd.DataFrame(columns=["股票代码", "股票简称", "关注", "最新价"])
     if symbol == "本周新增":
-        big_df = big_df[
-            [
-                "symbol",
-                "name",
-                "follow7d",
-                "current",
-            ]
-        ]
+        big_df = big_df[["symbol", "name", "follow7d", "current"]]
+        big_df = big_df.rename(columns={"follow7d": "关注"})
     else:
-        big_df = big_df[
-            [
-                "symbol",
-                "name",
-                "follow",
-                "current",
-            ]
-        ]
-    big_df.columns = [
-        "股票代码",
-        "股票简称",
-        "关注",
-        "最新价",
-    ]
+        big_df = big_df[["symbol", "name", "follow", "current"]]
+        big_df = big_df.rename(columns={"follow": "关注"})
+    big_df = big_df.rename(
+        columns={"symbol": "股票代码", "name": "股票简称", "current": "最新价"}
+    )
     big_df["关注"] = pd.to_numeric(big_df["关注"], errors="coerce")
     big_df["最新价"] = pd.to_numeric(big_df["最新价"], errors="coerce")
     return big_df
@@ -179,29 +164,14 @@ def stock_hot_tweet_xq(symbol: str = "最热门") -> pd.DataFrame:
     if big_df.empty:
         return pd.DataFrame(columns=["股票代码", "股票简称", "关注", "最新价"])
     if symbol == "本周新增":
-        big_df = big_df[
-            [
-                "symbol",
-                "name",
-                "tweet7d",
-                "current",
-            ]
-        ]
+        big_df = big_df[["symbol", "name", "tweet7d", "current"]]
+        big_df = big_df.rename(columns={"tweet7d": "关注"})
     else:
-        big_df = big_df[
-            [
-                "symbol",
-                "name",
-                "tweet",
-                "current",
-            ]
-        ]
-    big_df.columns = [
-        "股票代码",
-        "股票简称",
-        "关注",
-        "最新价",
-    ]
+        big_df = big_df[["symbol", "name", "tweet", "current"]]
+        big_df = big_df.rename(columns={"tweet": "关注"})
+    big_df = big_df.rename(
+        columns={"symbol": "股票代码", "name": "股票简称", "current": "最新价"}
+    )
     big_df["关注"] = pd.to_numeric(big_df["关注"], errors="coerce")
     big_df["最新价"] = pd.to_numeric(big_df["最新价"], errors="coerce")
     return big_df
@@ -242,29 +212,14 @@ def stock_hot_deal_xq(symbol: str = "最热门") -> pd.DataFrame:
     if big_df.empty:
         return pd.DataFrame(columns=["股票代码", "股票简称", "关注", "最新价"])
     if symbol == "本周新增":
-        big_df = big_df[
-            [
-                "symbol",
-                "name",
-                "deal7d",
-                "current",
-            ]
-        ]
+        big_df = big_df[["symbol", "name", "deal7d", "current"]]
+        big_df = big_df.rename(columns={"deal7d": "关注"})
     else:
-        big_df = big_df[
-            [
-                "symbol",
-                "name",
-                "deal",
-                "current",
-            ]
-        ]
-    big_df.columns = [
-        "股票代码",
-        "股票简称",
-        "关注",
-        "最新价",
-    ]
+        big_df = big_df[["symbol", "name", "deal", "current"]]
+        big_df = big_df.rename(columns={"deal": "关注"})
+    big_df = big_df.rename(
+        columns={"symbol": "股票代码", "name": "股票简称", "current": "最新价"}
+    )
     big_df["关注"] = pd.to_numeric(big_df["关注"], errors="coerce")
     big_df["最新价"] = pd.to_numeric(big_df["最新价"], errors="coerce")
     return big_df

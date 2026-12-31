@@ -46,25 +46,7 @@ def futures_news_shmet(symbol: str = "全部") -> pd.DataFrame:
     r = http.post(url, json=payload)
     data_json = r.json()
     temp_df = pd.DataFrame(data_json["data"]["dataList"])
-    temp_df.columns = [
-        "-",
-        "-",
-        "-",
-        "发布时间",
-        "-",
-        "内容",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-    ]
+    temp_df = temp_df.rename(columns={"pushTime": "发布时间", "contentText": "内容"})
     temp_df = temp_df[
         [
             "发布时间",

@@ -25,13 +25,14 @@ def fund_aum_em() -> pd.DataFrame:
     temp_df = pd.read_html(StringIO(r.text))[0]
     del temp_df["相关链接"]
     del temp_df["天相评级"]
-    temp_df.columns = [
-        "序号",
-        "基金公司",
-        "成立时间",
-        "全部管理规模",
-        "全部基金数",
-        "全部经理数",
+    temp_df = temp_df.rename(
+        columns={
+            "全部管理规模(亿元)    ": "全部管理规模",
+            "全部经理数*": "全部经理数",
+        }
+    )
+    temp_df = temp_df[
+        ["序号", "基金公司", "成立时间", "全部管理规模", "全部基金数", "全部经理数"]
     ]
     expanded_df = temp_df["全部管理规模"].str.split(" ", expand=True)
     temp_df["全部管理规模"] = expanded_df.iloc[:, 0].str.replace(",", "")
@@ -75,16 +76,19 @@ def fund_aum_hist_em(year: str = "2023") -> pd.DataFrame:
     params = {"year": year}
     r = http.get(url, params=params)
     temp_df = pd.read_html(StringIO(r.text))[0]
-    temp_df.columns = [
-        "序号",
-        "基金公司",
-        "总规模",
-        "股票型",
-        "混合型",
-        "债券型",
-        "指数型",
-        "QDII",
-        "货币型",
+    temp_df = temp_df.rename(columns={"总规模    ": "总规模"})
+    temp_df = temp_df[
+        [
+            "序号",
+            "基金公司",
+            "总规模",
+            "股票型",
+            "混合型",
+            "债券型",
+            "指数型",
+            "QDII",
+            "货币型",
+        ]
     ]
     temp_df["总规模"] = pd.to_numeric(temp_df["总规模"], errors="coerce")
     temp_df["股票型"] = pd.to_numeric(temp_df["股票型"], errors="coerce")

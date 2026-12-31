@@ -115,21 +115,17 @@ def stock_margin_sse(
             ]
         )
     temp_df = pd.DataFrame(rows)
-    temp_df.columns = [
-        "_",
-        "信用交易日期",
-        "_",
-        "融券卖出量",
-        "融券余量",
-        "融券余量金额",
-        "_",
-        "_",
-        "融资买入额",
-        "融资融券余额",
-        "融资余额",
-        "_",
-        "_",
-    ]
+    temp_df = temp_df.rename(
+        columns={
+            "opDate": "信用交易日期",
+            "rqmcl": "融券卖出量",
+            "rqyl": "融券余量",
+            "rqylje": "融券余量金额",
+            "rzmre": "融资买入额",
+            "rzrqjyzl": "融资融券余额",
+            "rzye": "融资余额",
+        }
+    )
     temp_df = temp_df[
         [
             "信用交易日期",
@@ -197,21 +193,19 @@ def stock_margin_detail_sse(date: str = "20230922") -> pd.DataFrame:
             ]
         )
     temp_df = pd.DataFrame(rows)
-    temp_df.columns = [
-        "_",
-        "信用交易日期",
-        "融券偿还量",
-        "融券卖出量",
-        "融券余量",
-        "_",
-        "_",
-        "融资偿还额",
-        "融资买入额",
-        "_",
-        "融资余额",
-        "标的证券简称",
-        "标的证券代码",
-    ]
+    temp_df = temp_df.rename(
+        columns={
+            "opDate": "信用交易日期",
+            "rqchl": "融券偿还量",
+            "rqmcl": "融券卖出量",
+            "rqyl": "融券余量",
+            "rzche": "融资偿还额",
+            "rzmre": "融资买入额",
+            "rzye": "融资余额",
+            "securityAbbr": "标的证券简称",
+            "stockCode": "标的证券代码",
+        }
+    )
     temp_df = temp_df[
         [
             "信用交易日期",

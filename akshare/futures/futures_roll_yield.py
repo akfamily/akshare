@@ -215,8 +215,11 @@ def futures_roll_yield_bar(
             except DceBlockedError:
                 # 大商所拒绝访问时逐日都会失败，直接报错而不是返回空表
                 raise
-            except Exception:
-                pass
+            except Exception as exc:
+                # 单日失败时保留其他日期的数据，但要明确提示，不能静默跳过
+                warnings.warn(
+                    f"{start_date.strftime('%Y%m%d')} 展期收益率获取失败，已跳过: {exc}"
+                )
             start_date += datetime.timedelta(days=1)
         return df_l
 

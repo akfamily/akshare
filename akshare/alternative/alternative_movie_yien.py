@@ -302,15 +302,29 @@ def alternative_movie_boxoffice_daily_yien(date: str = "") -> pd.DataFrame:
             "ReleaseDay",
         ]
     ]
-    temp_df.columns = [
-        "排序",
-        "影片名称",
-        "单日票房",
-        "环比变化",
-        "累计票房",
-        "平均票价",
-        "场均人次",
-        "上映天数",
+    temp_df = temp_df.rename(
+        columns={
+            "Irank": "排序",
+            "MovieName": "影片名称",
+            "BoxOffice": "单日票房",
+            "BoxOfficeMoM": "环比变化",
+            "TotalBoxOffice": "累计票房",
+            "AvgBoxOffice": "平均票价",
+            "AvgShowAudienceCount": "场均人次",
+            "ReleaseDay": "上映天数",
+        }
+    )
+    temp_df = temp_df[
+        [
+            "排序",
+            "影片名称",
+            "单日票房",
+            "环比变化",
+            "累计票房",
+            "平均票价",
+            "场均人次",
+            "上映天数",
+        ]
     ]
     temp_df["口碑指数"] = pd.NA
     temp_df = temp_df[
@@ -651,14 +665,19 @@ def alternative_movie_boxoffice_cinema_daily_yien(date: str = "") -> pd.DataFram
             "Attendance",
         ]
     ]
-    temp_df.columns = [
-        "排序",
-        "影院名称",
-        "单日票房",
-        "单日场次",
-        "场均人次",
-        "场均票价",
-        "上座率",
+    temp_df = temp_df.rename(
+        columns={
+            "Irank": "排序",
+            "CinemaName": "影院名称",
+            "BoxOffice": "单日票房",
+            "ShowCount": "单日场次",
+            "AvgShowAudienceCount": "场均人次",
+            "AvgBoxOffice": "场均票价",
+            "Attendance": "上座率",
+        }
+    )
+    temp_df = temp_df[
+        ["排序", "影院名称", "单日票房", "单日场次", "场均人次", "场均票价", "上座率"]
     ]
     temp_df["单日票房"] = pd.to_numeric(temp_df["单日票房"], errors="coerce")
     temp_df["单日场次"] = pd.to_numeric(temp_df["单日场次"], errors="coerce").astype(

@@ -8,6 +8,13 @@ tocdepth: 2
 
 ## 1.21.x
 
+(v1-21-8)=
+### 1.21.8 fix: fix futures_roll_yield_bar silent error and positional columns
+
+1. 修复 `futures_roll_yield_bar` 在 `type_method="date"` 时单日抓取失败被静默跳过的问题：现在用 `warnings.warn` 提示失败的日期并保留其他日期的数据，大商所拒绝访问时直接抛出错误
+2. 修复 `stock_qsjy_em` 的“当月营业收入-同比增长”和“当月营业收入-环比增长”两列对调的问题：上游 `OI_YOY` 为同比、`OI_QOQ` 为环比，改为按字段名映射
+3. 69 个模块中上游带字段名的 DataFrame 由按位置设置列名改为按字段名 `rename` 加显式选列，上游新增字段时不再错位或报长度不匹配；按位置设置列名的基线由 436 处降至 314 处
+
 (v1-21-7)=
 ### 1.21.7 fix: fix stock, index and research interfaces
 

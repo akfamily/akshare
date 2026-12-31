@@ -53,32 +53,26 @@ def stock_hk_spot_sina() -> pd.DataFrame:
         temp_df = pd.DataFrame(data_json)
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
 
-    big_df.columns = [
-        "代码",
-        "中文名称",
-        "英文名称",
-        "交易类型",
-        "最新价",
-        "昨收",
-        "今开",
-        "最高",
-        "最低",
-        "成交量",
-        "-",
-        "成交额",
-        "日期时间",
-        "买一",
-        "卖一",
-        "-",
-        "-",
-        "-",
-        "-",
-        "-",
-        "涨跌额",
-        "涨跌幅",
-        "-",
-        "-",
-    ]
+    big_df = big_df.rename(
+        columns={
+            "symbol": "代码",
+            "name": "中文名称",
+            "engname": "英文名称",
+            "tradetype": "交易类型",
+            "lasttrade": "最新价",
+            "prevclose": "昨收",
+            "open": "今开",
+            "high": "最高",
+            "low": "最低",
+            "volume": "成交量",
+            "amount": "成交额",
+            "ticktime": "日期时间",
+            "buy": "买一",
+            "sell": "卖一",
+            "pricechange": "涨跌额",
+            "changepercent": "涨跌幅",
+        }
+    )
     big_df = big_df[
         [
             "日期时间",
@@ -161,7 +155,10 @@ def _stock_hk_daily_sina(symbol: str = "00981", adjust: str = "") -> pd.DataFram
             data_df = data_df.reset_index()
             data_df["date"] = pd.to_datetime(data_df["date"]).dt.date
             return data_df
-        hfq_factor_df.columns = ["date", "hfq_factor", "cash"]
+        hfq_factor_df = hfq_factor_df.rename(
+            columns={"d": "date", "f": "hfq_factor", "c": "cash"}
+        )
+        hfq_factor_df = hfq_factor_df[["date", "hfq_factor", "cash"]]
         hfq_factor_df.index = pd.to_datetime(hfq_factor_df.date)
         del hfq_factor_df["date"]
         # 复权因子按除权日期记录，对齐到交易日；不再 outer merge，以免带进非交易日的行
@@ -194,7 +191,8 @@ def _stock_hk_daily_sina(symbol: str = "00981", adjust: str = "") -> pd.DataFram
             data_df = data_df.reset_index()
             data_df["date"] = pd.to_datetime(data_df["date"]).dt.date
             return data_df
-        qfq_factor_df.columns = ["date", "qfq_factor"]
+        qfq_factor_df = qfq_factor_df.rename(columns={"d": "date", "f": "qfq_factor"})
+        qfq_factor_df = qfq_factor_df[["date", "qfq_factor"]]
         qfq_factor_df.index = pd.to_datetime(qfq_factor_df.date)
         del qfq_factor_df["date"]
         # 复权因子按除权日期记录，对齐到交易日；不再 outer merge，以免带进非交易日的行
@@ -217,7 +215,10 @@ def _stock_hk_daily_sina(symbol: str = "00981", adjust: str = "") -> pd.DataFram
         hfq_factor_df = pd.DataFrame(
             ast.literal_eval(r.text.split("=")[1].split("\n")[0])["data"]
         )
-        hfq_factor_df.columns = ["date", "hfq_factor", "cash"]
+        hfq_factor_df = hfq_factor_df.rename(
+            columns={"d": "date", "f": "hfq_factor", "c": "cash"}
+        )
+        hfq_factor_df = hfq_factor_df[["date", "hfq_factor", "cash"]]
         hfq_factor_df.index = pd.to_datetime(hfq_factor_df.date)
         del hfq_factor_df["date"]
         hfq_factor_df = hfq_factor_df.reset_index()

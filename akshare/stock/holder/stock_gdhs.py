@@ -91,23 +91,45 @@ def stock_zh_a_gdhs(symbol: str = "20230930") -> pd.DataFrame:
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
     if big_df.empty:
         return pd.DataFrame(columns=columns)
-    big_df.columns = [
-        "代码",
-        "名称",
-        "股东户数统计截止日-本次",
-        "区间涨跌幅",
-        "户均持股市值",
-        "户均持股数量",
-        "总市值",
-        "总股本",
-        "公告日期",
-        "股东户数-本次",
-        "股东户数-上次",
-        "股东户数-增减",
-        "股东户数-增减比例",
-        "股东户数统计截止日-上次",
-        "最新价",
-        "涨跌幅",
+    big_df = big_df.rename(
+        columns={
+            "SECURITY_CODE": "代码",
+            "SECURITY_NAME_ABBR": "名称",
+            "END_DATE": "股东户数统计截止日-本次",
+            "INTERVAL_CHRATE": "区间涨跌幅",
+            "AVG_MARKET_CAP": "户均持股市值",
+            "AVG_HOLD_NUM": "户均持股数量",
+            "TOTAL_MARKET_CAP": "总市值",
+            "TOTAL_A_SHARES": "总股本",
+            "HOLD_NOTICE_DATE": "公告日期",
+            "HOLDER_NUM": "股东户数-本次",
+            "PRE_HOLDER_NUM": "股东户数-上次",
+            "HOLDER_NUM_CHANGE": "股东户数-增减",
+            "HOLDER_NUM_RATIO": "股东户数-增减比例",
+            "PRE_END_DATE": "股东户数统计截止日-上次",
+            "f2": "最新价",
+            "f3": "涨跌幅",
+        }
+    )
+    big_df = big_df[
+        [
+            "代码",
+            "名称",
+            "股东户数统计截止日-本次",
+            "区间涨跌幅",
+            "户均持股市值",
+            "户均持股数量",
+            "总市值",
+            "总股本",
+            "公告日期",
+            "股东户数-本次",
+            "股东户数-上次",
+            "股东户数-增减",
+            "股东户数-增减比例",
+            "股东户数统计截止日-上次",
+            "最新价",
+            "涨跌幅",
+        ]
     ]
     big_df = big_df[columns]
     big_df["最新价"] = pd.to_numeric(big_df["最新价"], errors="coerce")
@@ -196,25 +218,43 @@ def stock_zh_a_gdhs_detail_em(symbol: str = "000001") -> pd.DataFrame:
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
     if big_df.empty:
         return pd.DataFrame(columns=columns)
-    big_df.columns = [
-        "代码",
-        "名称",
-        "股本变动",
-        "股本变动原因",
-        "股东户数统计截止日",
-        "区间涨跌幅",
-        "户均持股市值",
-        "户均持股数量",
-        "总市值",
-        "总股本",
-        "股东户数公告日期",
-        "股东户数-本次",
-        "股东户数-上次",
-        "股东户数-增减",
-        "股东户数-增减比例",
-        "-",
-        "-",
-        "-",
+    big_df = big_df.rename(
+        columns={
+            "SECURITY_CODE": "代码",
+            "SECURITY_NAME_ABBR": "名称",
+            "CHANGE_SHARES": "股本变动",
+            "CHANGE_REASON": "股本变动原因",
+            "END_DATE": "股东户数统计截止日",
+            "INTERVAL_CHRATE": "区间涨跌幅",
+            "AVG_MARKET_CAP": "户均持股市值",
+            "AVG_HOLD_NUM": "户均持股数量",
+            "TOTAL_MARKET_CAP": "总市值",
+            "TOTAL_A_SHARES": "总股本",
+            "HOLD_NOTICE_DATE": "股东户数公告日期",
+            "HOLDER_NUM": "股东户数-本次",
+            "PRE_HOLDER_NUM": "股东户数-上次",
+            "HOLDER_NUM_CHANGE": "股东户数-增减",
+            "HOLDER_NUM_RATIO": "股东户数-增减比例",
+        }
+    )
+    big_df = big_df[
+        [
+            "代码",
+            "名称",
+            "股本变动",
+            "股本变动原因",
+            "股东户数统计截止日",
+            "区间涨跌幅",
+            "户均持股市值",
+            "户均持股数量",
+            "总市值",
+            "总股本",
+            "股东户数公告日期",
+            "股东户数-本次",
+            "股东户数-上次",
+            "股东户数-增减",
+            "股东户数-增减比例",
+        ]
     ]
     big_df = big_df[columns]
     big_df["区间涨跌幅"] = pd.to_numeric(big_df["区间涨跌幅"], errors="coerce")

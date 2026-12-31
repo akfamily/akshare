@@ -40,7 +40,10 @@ def index_commodity_price_sina(symbol: str = "波罗的海干散货指数") -> p
         return pd.DataFrame(columns=["日期", "指数", "涨跌额", "涨跌幅"])
     temp_df = pd.DataFrame(rows)
     temp_df = temp_df[["opendate", "price", "zde", "zdf"]]
-    temp_df.columns = ["日期", "指数", "涨跌额", "涨跌幅"]
+    temp_df = temp_df.rename(
+        columns={"opendate": "日期", "price": "指数", "zde": "涨跌额", "zdf": "涨跌幅"}
+    )
+    temp_df = temp_df[["日期", "指数", "涨跌额", "涨跌幅"]]
     temp_df["日期"] = pd.to_datetime(
         temp_df["日期"], format="%Y-%m-%d", errors="coerce"
     ).dt.date

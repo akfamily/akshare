@@ -55,23 +55,25 @@ def stock_qsjy_em(date: str = "20200731") -> pd.DataFrame:
             ]
         )
     temp_df = pd.DataFrame(rows)
-    temp_df.columns = [
-        "代码",
-        "简称",
-        "-",
-        "当月净利润-净利润",
-        "当月净利润-同比增长",
-        "当月净利润-环比增长",
-        "当年累计净利润-累计净利润",
-        "当年累计净利润-同比增长",
-        "当月营业收入-营业收入",
-        "当月营业收入-环比增长",
-        "当月营业收入-同比增长",
-        "当年累计营业收入-累计营业收入",
-        "当年累计营业收入-同比增长",
-        "净资产-净资产",
-        "净资产-同比增长",
-    ]
+    temp_df = temp_df.rename(
+        columns={
+            "SECURITY_CODE": "代码",
+            "SECURITY_NAME_ABBR": "简称",
+            "NETPROFIT": "当月净利润-净利润",
+            "NP_YOY": "当月净利润-同比增长",
+            "NP_QOQ": "当月净利润-环比增长",
+            "ACCUMPROFIT": "当年累计净利润-累计净利润",
+            "ACCUMPROFIT_YOY": "当年累计净利润-同比增长",
+            "OPERATE_INCOME": "当月营业收入-营业收入",
+            # OI_YOY 为同比、OI_QOQ 为环比，原先的按位置映射把两者对调了
+            "OI_YOY": "当月营业收入-同比增长",
+            "OI_QOQ": "当月营业收入-环比增长",
+            "ACCUMOI": "当年累计营业收入-累计营业收入",
+            "ACCUMOI_YOY": "当年累计营业收入-同比增长",
+            "NET_ASSETS": "净资产-净资产",
+            "NA_YOY": "净资产-同比增长",
+        }
+    )
     temp_df = temp_df[
         [
             "简称",

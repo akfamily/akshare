@@ -132,16 +132,30 @@ def _stock_zh_kcb_daily_sina(
     temp_df = temp_df.astype(float)
     temp_df["amount"] = temp_df["amount"] * 10000
     temp_df["turnover"] = temp_df["v"] / temp_df["amount"]
-    temp_df.columns = [
-        "open",
-        "high",
-        "low",
-        "close",
-        "volume",
-        "after_volume",
-        "after_amount",
-        "outstanding_share",
-        "turnover",
+    temp_df = temp_df.rename(
+        columns={
+            "o": "open",
+            "h": "high",
+            "l": "low",
+            "c": "close",
+            "v": "volume",
+            "pv": "after_volume",
+            "pa": "after_amount",
+            "amount": "outstanding_share",
+        }
+    )
+    temp_df = temp_df[
+        [
+            "open",
+            "high",
+            "low",
+            "close",
+            "volume",
+            "after_volume",
+            "after_amount",
+            "outstanding_share",
+            "turnover",
+        ]
     ]
 
     if not adjust:
@@ -154,7 +168,8 @@ def _stock_zh_kcb_daily_sina(
         hfq_factor_df = pd.DataFrame(
             ast.literal_eval(res.text.split("=")[1].split("\n")[0])["data"]
         )
-        hfq_factor_df.columns = ["date", "hfq_factor"]
+        hfq_factor_df = hfq_factor_df.rename(columns={"d": "date", "f": "hfq_factor"})
+        hfq_factor_df = hfq_factor_df[["date", "hfq_factor"]]
         hfq_factor_df.index = pd.to_datetime(hfq_factor_df.date)
         del hfq_factor_df["date"]
 
@@ -174,7 +189,8 @@ def _stock_zh_kcb_daily_sina(
         qfq_factor_df = pd.DataFrame(
             ast.literal_eval(res.text.split("=")[1].split("\n")[0])["data"]
         )
-        qfq_factor_df.columns = ["date", "qfq_factor"]
+        qfq_factor_df = qfq_factor_df.rename(columns={"d": "date", "f": "qfq_factor"})
+        qfq_factor_df = qfq_factor_df[["date", "qfq_factor"]]
         qfq_factor_df.index = pd.to_datetime(qfq_factor_df.date)
         del qfq_factor_df["date"]
 
@@ -206,7 +222,8 @@ def _stock_zh_kcb_daily_sina(
         qfq_factor_df = pd.DataFrame(
             ast.literal_eval(res.text.split("=")[1].split("\n")[0])["data"]
         )
-        qfq_factor_df.columns = ["date", "qfq_factor"]
+        qfq_factor_df = qfq_factor_df.rename(columns={"d": "date", "f": "qfq_factor"})
+        qfq_factor_df = qfq_factor_df[["date", "qfq_factor"]]
         qfq_factor_df.index = pd.to_datetime(qfq_factor_df.date)
         del qfq_factor_df["date"]
         qfq_factor_df = qfq_factor_df.reset_index()

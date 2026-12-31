@@ -80,7 +80,7 @@ def stock_financial_report_sina(
         temp_tail_df = temp_tail_df.reset_index()
         temp_tail_df.columns = ["item_title", "item_value"]
         temp_df = pd.concat(objs=[temp_df, temp_tail_df], ignore_index=True)
-        temp_df.columns = ["项目", date_str]
+        temp_df = temp_df.rename(columns={"item_title": "项目", "item_value": date_str})
         big_df = pd.concat(objs=[big_df, temp_df[date_str]], axis=1, ignore_index=True)
 
     big_df = big_df.T

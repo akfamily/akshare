@@ -152,27 +152,17 @@ def stock_report_fund_hold_detail(
     temp_df = pd.DataFrame(result["data"])
     temp_df = temp_df.reset_index()
     temp_df["index"] = temp_df.index + 1
-    temp_df.columns = [
-        "序号",
-        "-",
-        "股票代码",
-        "-",
-        "股票简称",
-        "_",
-        "_",
-        "_",
-        "_",
-        "_",
-        "_",
-        "_",
-        "_",
-        "持股数",
-        "持股市值",
-        "占总股本比例",
-        "占流通股本比例",
-        "_",
-        "_",
-    ]
+    temp_df = temp_df.rename(
+        columns={
+            "index": "序号",
+            "SECURITY_CODE": "股票代码",
+            "SECURITY_NAME_ABBR": "股票简称",
+            "TOTAL_SHARES": "持股数",
+            "HOLD_MARKET_CAP": "持股市值",
+            "TOTAL_SHARES_RATIO": "占总股本比例",
+            "FREE_SHARES_RATIO": "占流通股本比例",
+        }
+    )
     temp_df = temp_df[
         [
             "序号",

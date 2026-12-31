@@ -58,11 +58,15 @@ def index_option_50etf_min_qvix() -> pd.DataFrame:
     :rtype: pandas.DataFrame
     """
     url = "http://1.optbbs.com/d/csv/d/vix50.csv"
-    temp_df = pd.read_csv(http.get_buffer(url)).iloc[:, :2]
-    temp_df.columns = [
-        "time",
-        "qvix",
-    ]
+    temp_df = pd.read_csv(http.get_buffer(url))
+    temp_df = temp_df.rename(
+        columns=lambda col: (
+            "time"
+            if col == "Time"
+            else ("qvix" if col.upper().startswith("QVIX") else col)
+        )
+    )
+    temp_df = temp_df[["time", "qvix"]]
     temp_df["qvix"] = pd.to_numeric(temp_df["qvix"], errors="coerce")
     return temp_df
 
@@ -98,11 +102,15 @@ def index_option_300etf_min_qvix() -> pd.DataFrame:
     :rtype: pandas.DataFrame
     """
     url = "http://1.optbbs.com/d/csv/d/vix300.csv"
-    temp_df = pd.read_csv(http.get_buffer(url)).iloc[:, :2]
-    temp_df.columns = [
-        "time",
-        "qvix",
-    ]
+    temp_df = pd.read_csv(http.get_buffer(url))
+    temp_df = temp_df.rename(
+        columns=lambda col: (
+            "time"
+            if col == "Time"
+            else ("qvix" if col.upper().startswith("QVIX") else col)
+        )
+    )
+    temp_df = temp_df[["time", "qvix"]]
     temp_df["qvix"] = pd.to_numeric(temp_df["qvix"], errors="coerce")
     return temp_df
 
@@ -138,11 +146,15 @@ def index_option_500etf_min_qvix() -> pd.DataFrame:
     :rtype: pandas.DataFrame
     """
     url = "http://1.optbbs.com/d/csv/d/vix500.csv"
-    temp_df = pd.read_csv(http.get_buffer(url)).iloc[:, :2]
-    temp_df.columns = [
-        "time",
-        "qvix",
-    ]
+    temp_df = pd.read_csv(http.get_buffer(url))
+    temp_df = temp_df.rename(
+        columns=lambda col: (
+            "time"
+            if col == "Time"
+            else ("qvix" if col.upper().startswith("QVIX") else col)
+        )
+    )
+    temp_df = temp_df[["time", "qvix"]]
     temp_df["qvix"] = pd.to_numeric(temp_df["qvix"], errors="coerce")
     return temp_df
 
@@ -178,11 +190,15 @@ def index_option_cyb_min_qvix() -> pd.DataFrame:
     :rtype: pandas.DataFrame
     """
     url = "http://1.optbbs.com/d/csv/d/vixcyb.csv"
-    temp_df = pd.read_csv(http.get_buffer(url)).iloc[:, :2]
-    temp_df.columns = [
-        "time",
-        "qvix",
-    ]
+    temp_df = pd.read_csv(http.get_buffer(url))
+    temp_df = temp_df.rename(
+        columns=lambda col: (
+            "time"
+            if col == "Time"
+            else ("qvix" if col.upper().startswith("QVIX") else col)
+        )
+    )
+    temp_df = temp_df[["time", "qvix"]]
     temp_df["qvix"] = pd.to_numeric(temp_df["qvix"], errors="coerce")
     return temp_df
 
@@ -218,11 +234,15 @@ def index_option_kcb_min_qvix() -> pd.DataFrame:
     :rtype: pandas.DataFrame
     """
     url = "http://1.optbbs.com/d/csv/d/vixkcb.csv"
-    temp_df = pd.read_csv(http.get_buffer(url)).iloc[:, :2]
-    temp_df.columns = [
-        "time",
-        "qvix",
-    ]
+    temp_df = pd.read_csv(http.get_buffer(url))
+    temp_df = temp_df.rename(
+        columns=lambda col: (
+            "time"
+            if col == "Time"
+            else ("qvix" if col.upper().startswith("QVIX") else col)
+        )
+    )
+    temp_df = temp_df[["time", "qvix"]]
     temp_df["qvix"] = pd.to_numeric(temp_df["qvix"], errors="coerce")
     return temp_df
 
@@ -258,11 +278,15 @@ def index_option_100etf_min_qvix() -> pd.DataFrame:
     :rtype: pandas.DataFrame
     """
     url = "http://1.optbbs.com/d/csv/d/vix100.csv"
-    temp_df = pd.read_csv(http.get_buffer(url)).iloc[:, :2]
-    temp_df.columns = [
-        "time",
-        "qvix",
-    ]
+    temp_df = pd.read_csv(http.get_buffer(url))
+    temp_df = temp_df.rename(
+        columns=lambda col: (
+            "time"
+            if col == "Time"
+            else ("qvix" if col.upper().startswith("QVIX") else col)
+        )
+    )
+    temp_df = temp_df[["time", "qvix"]]
     temp_df["qvix"] = pd.to_numeric(temp_df["qvix"], errors="coerce")
     return temp_df
 

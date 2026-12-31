@@ -220,7 +220,15 @@ def stock_news_global_cls(symbol: str = "全部") -> pd.DataFrame:
     big_df["ctime"] = pd.to_datetime(big_df["ctime"], unit="s", utc=True).dt.tz_convert(
         "Asia/Shanghai"
     )
-    big_df.columns = ["标题", "内容", "发布时间", "等级"]
+    big_df = big_df.rename(
+        columns={
+            "title": "标题",
+            "content": "内容",
+            "ctime": "发布时间",
+            "level": "等级",
+        }
+    )
+    big_df = big_df[["标题", "内容", "发布时间", "等级"]]
     big_df = big_df.sort_values(["发布时间"])
     big_df = big_df.reset_index(drop=True)
     big_df["发布日期"] = big_df["发布时间"].dt.date

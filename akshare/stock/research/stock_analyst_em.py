@@ -91,27 +91,26 @@ def stock_analyst_rank_em(year: str = "2024") -> pd.DataFrame:
         )
     big_df = big_df.reset_index()
     big_df["index"] = list(range(1, len(big_df) + 1))
-    big_df.columns = [
-        "序号",
-        "分析师ID",
-        "分析师名称",
-        "更新日期",
-        "年度",
-        "分析师单位",
-        "_",
-        "年度指数",
-        f"{year}年收益率",
-        "3个月收益率",
-        "6个月收益率",
-        "12个月收益率",
-        "成分股个数",
-        f"{year}最新个股评级-股票名称",
-        "_",
-        f"{year}最新个股评级-股票代码",
-        "_",
-        "行业代码",
-        "行业",
-    ]
+    big_df = big_df.rename(
+        columns={
+            "index": "序号",
+            "ANALYST_CODE": "分析师ID",
+            "ANALYST_NAME": "分析师名称",
+            "TRADE_DATE": "更新日期",
+            "YEAR": "年度",
+            "ORG_NAME": "分析师单位",
+            "INDEX_VALUE": "年度指数",
+            "YEAR_YIELD": f"{year}年收益率",
+            "YIELD_3": "3个月收益率",
+            "YIELD_6": "6个月收益率",
+            "YIELD_12": "12个月收益率",
+            "SECURITY_COUNT": "成分股个数",
+            "SECURITY_NAME_ABBR": f"{year}最新个股评级-股票名称",
+            "SECURITY_CODE": f"{year}最新个股评级-股票代码",
+            "INDUSTRY_CODE": "行业代码",
+            "INDUSTRY_NAME": "行业",
+        }
+    )
     big_df = big_df[
         [
             "序号",

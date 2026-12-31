@@ -38,16 +38,15 @@ def fund_announcement_dividend_em(symbol: str = "000001") -> pd.DataFrame:
     r = http.get(url, params=params, headers=headers)
     data_json = r.json()
     temp_df = pd.DataFrame(data_json["Data"])
-    temp_df.columns = [
-        "基金代码",
-        "公告标题",
-        "基金名称",
-        "_",
-        "_",
-        "公告日期",
-        "_",
-        "报告ID",
-    ]
+    temp_df = temp_df.rename(
+        columns={
+            "FUNDCODE": "基金代码",
+            "TITLE": "公告标题",
+            "ShortTitle": "基金名称",
+            "PUBLISHDATEDesc": "公告日期",
+            "ID": "报告ID",
+        }
+    )
     temp_df = temp_df[["基金代码", "公告标题", "基金名称", "公告日期", "报告ID"]]
     temp_df = temp_df.sort_values(by=["公告日期"], ignore_index=True)
     temp_df["公告日期"] = pd.to_datetime(temp_df["公告日期"], errors="coerce").dt.date
@@ -79,16 +78,15 @@ def fund_announcement_report_em(symbol: str = "000001") -> pd.DataFrame:
     r = http.get(url, params=params, headers=headers)
     data_json = r.json()
     temp_df = pd.DataFrame(data_json["Data"])
-    temp_df.columns = [
-        "基金代码",
-        "公告标题",
-        "基金名称",
-        "_",
-        "_",
-        "公告日期",
-        "_",
-        "报告ID",
-    ]
+    temp_df = temp_df.rename(
+        columns={
+            "FUNDCODE": "基金代码",
+            "TITLE": "公告标题",
+            "ShortTitle": "基金名称",
+            "PUBLISHDATEDesc": "公告日期",
+            "ID": "报告ID",
+        }
+    )
     temp_df = temp_df[["基金代码", "公告标题", "基金名称", "公告日期", "报告ID"]]
     temp_df = temp_df.sort_values(by=["公告日期"], ignore_index=True)
     temp_df["公告日期"] = pd.to_datetime(temp_df["公告日期"], errors="coerce").dt.date
@@ -119,16 +117,15 @@ def fund_announcement_personnel_em(symbol: str = "000001") -> pd.DataFrame:
     r = http.get(url, params=params, headers=headers)
     data_json = r.json()
     temp_df = pd.DataFrame(data_json["Data"])
-    temp_df.columns = [
-        "基金代码",
-        "公告标题",
-        "基金名称",
-        "_",
-        "_",
-        "公告日期",
-        "_",
-        "报告ID",
-    ]
+    temp_df = temp_df.rename(
+        columns={
+            "FUNDCODE": "基金代码",
+            "TITLE": "公告标题",
+            "ShortTitle": "基金名称",
+            "PUBLISHDATEDesc": "公告日期",
+            "ID": "报告ID",
+        }
+    )
     temp_df = temp_df[["基金代码", "公告标题", "基金名称", "公告日期", "报告ID"]]
     temp_df = temp_df.sort_values(by=["公告日期"], ignore_index=True)
     temp_df["公告日期"] = pd.to_datetime(temp_df["公告日期"], errors="coerce").dt.date

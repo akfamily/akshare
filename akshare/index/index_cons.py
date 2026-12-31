@@ -80,7 +80,14 @@ def index_stock_info() -> pd.DataFrame:
     r.encoding = "utf-8"
     index_df = pd.read_html(StringIO(r.text))[0]
     index_df["指数代码"] = index_df["指数代码"].str.split(".", expand=True)[0]
-    index_df.columns = ["index_code", "display_name", "publish_date", "-", "-"]
+    index_df = index_df.rename(
+        columns={
+            "指数代码": "index_code",
+            "指数分类": "display_name",
+            "发布日期": "publish_date",
+        }
+    )
+    index_df = index_df[["index_code", "display_name", "publish_date"]]
     temp_df = index_df[["index_code", "display_name", "publish_date"]].copy()
     return temp_df
 
@@ -161,16 +168,31 @@ def index_stock_cons_csindex(symbol: str = "000300") -> pd.DataFrame:
     )
     r = http.get(url)
     temp_df = pd.read_excel(BytesIO(r.content))
-    temp_df.columns = [
-        "日期",
-        "指数代码",
-        "指数名称",
-        "指数英文名称",
-        "成分券代码",
-        "成分券名称",
-        "成分券英文名称",
-        "交易所",
-        "交易所英文名称",
+    temp_df = temp_df.rename(
+        columns={
+            "日期Date": "日期",
+            "指数代码 Index Code": "指数代码",
+            "指数名称 Index Name": "指数名称",
+            "指数英文名称Index Name(Eng)": "指数英文名称",
+            "成份券代码Constituent Code": "成分券代码",
+            "成份券名称Constituent Name": "成分券名称",
+            "成份券英文名称Constituent Name(Eng)": "成分券英文名称",
+            "交易所Exchange": "交易所",
+            "交易所英文名称Exchange(Eng)": "交易所英文名称",
+        }
+    )
+    temp_df = temp_df[
+        [
+            "日期",
+            "指数代码",
+            "指数名称",
+            "指数英文名称",
+            "成分券代码",
+            "成分券名称",
+            "成分券英文名称",
+            "交易所",
+            "交易所英文名称",
+        ]
     ]
     temp_df["日期"] = pd.to_datetime(
         temp_df["日期"], format="%Y%m%d", errors="coerce"
@@ -195,17 +217,33 @@ def index_stock_cons_weight_csindex(symbol: str = "000300") -> pd.DataFrame:
     )
     r = http.get(url)
     temp_df = pd.read_excel(BytesIO(r.content))
-    temp_df.columns = [
-        "日期",
-        "指数代码",
-        "指数名称",
-        "指数英文名称",
-        "成分券代码",
-        "成分券名称",
-        "成分券英文名称",
-        "交易所",
-        "交易所英文名称",
-        "权重",
+    temp_df = temp_df.rename(
+        columns={
+            "日期Date": "日期",
+            "指数代码 Index Code": "指数代码",
+            "指数名称 Index Name": "指数名称",
+            "指数英文名称Index Name(Eng)": "指数英文名称",
+            "成份券代码Constituent Code": "成分券代码",
+            "成份券名称Constituent Name": "成分券名称",
+            "成份券英文名称Constituent Name(Eng)": "成分券英文名称",
+            "交易所Exchange": "交易所",
+            "交易所英文名称Exchange(Eng)": "交易所英文名称",
+            "权重(%)weight": "权重",
+        }
+    )
+    temp_df = temp_df[
+        [
+            "日期",
+            "指数代码",
+            "指数名称",
+            "指数英文名称",
+            "成分券代码",
+            "成分券名称",
+            "成分券英文名称",
+            "交易所",
+            "交易所英文名称",
+            "权重",
+        ]
     ]
     temp_df["日期"] = pd.to_datetime(
         temp_df["日期"], format="%Y%m%d", errors="coerce"

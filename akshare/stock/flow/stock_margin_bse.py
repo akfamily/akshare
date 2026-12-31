@@ -113,13 +113,18 @@ def stock_margin_bse(date: str = "20260721") -> pd.DataFrame:
             "rzrqyeRound",
         ]
     ]
-    temp_df.columns = [
-        "融资买入额",
-        "融资余额",
-        "融券卖出量",
-        "融券余量",
-        "融券余额",
-        "融资融券余额",
+    temp_df = temp_df.rename(
+        columns={
+            "rzmreRound": "融资买入额",
+            "rzyeRound": "融资余额",
+            "rqmclRound": "融券卖出量",
+            "rqylRound": "融券余量",
+            "rqyeRound": "融券余额",
+            "rzrqyeRound": "融资融券余额",
+        }
+    )
+    temp_df = temp_df[
+        ["融资买入额", "融资余额", "融券卖出量", "融券余量", "融券余额", "融资融券余额"]
     ]
     for column in temp_df.columns:
         temp_df[column] = pd.to_numeric(temp_df[column], errors="coerce")
@@ -170,15 +175,29 @@ def stock_margin_detail_bse(date: str = "20260721") -> pd.DataFrame:
     big_df = big_df[
         ["zqdm", "zqjc", "rzmre", "rzye", "rqmcl", "rqyl", "rqye", "rzrqye"]
     ]
-    big_df.columns = [
-        "证券代码",
-        "证券简称",
-        "融资买入额",
-        "融资余额",
-        "融券卖出量",
-        "融券余量",
-        "融券余额",
-        "融资融券余额",
+    big_df = big_df.rename(
+        columns={
+            "zqdm": "证券代码",
+            "zqjc": "证券简称",
+            "rzmre": "融资买入额",
+            "rzye": "融资余额",
+            "rqmcl": "融券卖出量",
+            "rqyl": "融券余量",
+            "rqye": "融券余额",
+            "rzrqye": "融资融券余额",
+        }
+    )
+    big_df = big_df[
+        [
+            "证券代码",
+            "证券简称",
+            "融资买入额",
+            "融资余额",
+            "融券卖出量",
+            "融券余量",
+            "融券余额",
+            "融资融券余额",
+        ]
     ]
     big_df["证券代码"] = big_df["证券代码"].astype(str).str.zfill(6)
     for column in big_df.columns[2:]:
@@ -226,13 +245,18 @@ def stock_margin_underlying_info_bse(date: str = "20260722") -> pd.DataFrame:
             ]
         )
     big_df = big_df[["zqdm", "zqjc", "rzbd", "rqbd", "drkrz", "drkrq"]]
-    big_df.columns = [
-        "证券代码",
-        "证券简称",
-        "融资标的",
-        "融券标的",
-        "当日可融资",
-        "当日可融券",
+    big_df = big_df.rename(
+        columns={
+            "zqdm": "证券代码",
+            "zqjc": "证券简称",
+            "rzbd": "融资标的",
+            "rqbd": "融券标的",
+            "drkrz": "当日可融资",
+            "drkrq": "当日可融券",
+        }
+    )
+    big_df = big_df[
+        ["证券代码", "证券简称", "融资标的", "融券标的", "当日可融资", "当日可融券"]
     ]
     big_df["证券代码"] = big_df["证券代码"].astype(str).str.zfill(6)
     return big_df

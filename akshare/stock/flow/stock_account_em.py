@@ -53,20 +53,21 @@ def stock_account_statistics_em() -> pd.DataFrame:
             ]
         )
     temp_df = pd.DataFrame(rows)
-    temp_df.columns = [
-        "数据日期",
-        "新增投资者-数量",
-        "新增投资者-环比",
-        "新增投资者-同比",
-        "期末投资者-总量",
-        "期末投资者-A股账户",
-        "期末投资者-B股账户",
-        "上证指数-收盘",
-        "上证指数-涨跌幅",
-        "沪深总市值",
-        "沪深户均市值",
-        "-",
-    ]
+    temp_df = temp_df.rename(
+        columns={
+            "STATISTICS_DATE": "数据日期",
+            "ADD_INVESTOR": "新增投资者-数量",
+            "ADD_INVESTOR_QOQ": "新增投资者-环比",
+            "ADD_INVESTOR_YOY": "新增投资者-同比",
+            "END_INVESTOR": "期末投资者-总量",
+            "END_INVESTOR_A": "期末投资者-A股账户",
+            "END_INVESTOR_B": "期末投资者-B股账户",
+            "CLOSE_PRICE": "上证指数-收盘",
+            "CHANGE_RATE": "上证指数-涨跌幅",
+            "TOTAL_MARKET_CAP": "沪深总市值",
+            "AVERAGE_MARKET_CAP": "沪深户均市值",
+        }
+    )
     temp_df = temp_df[
         [
             "数据日期",

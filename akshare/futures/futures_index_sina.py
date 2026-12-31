@@ -122,15 +122,29 @@ def futures_main_sina(
     data_text = r.text
     data_json = data_text[data_text.find("([") + 1 : data_text.rfind("])") + 1]
     temp_df = pd.read_json(StringIO(data_json))
-    temp_df.columns = [
-        "日期",
-        "开盘价",
-        "最高价",
-        "最低价",
-        "收盘价",
-        "成交量",
-        "持仓量",
-        "动态结算价",
+    temp_df = temp_df.rename(
+        columns={
+            "d": "日期",
+            "o": "开盘价",
+            "h": "最高价",
+            "l": "最低价",
+            "c": "收盘价",
+            "v": "成交量",
+            "p": "持仓量",
+            "s": "动态结算价",
+        }
+    )
+    temp_df = temp_df[
+        [
+            "日期",
+            "开盘价",
+            "最高价",
+            "最低价",
+            "收盘价",
+            "成交量",
+            "持仓量",
+            "动态结算价",
+        ]
     ]
     temp_df["日期"] = pd.to_datetime(temp_df["日期"], errors="coerce").dt.date
     temp_df = temp_df.set_index(keys=["日期"])

@@ -98,14 +98,9 @@ def alternative_air_city_table_zhenqi() -> pd.DataFrame:
         del temp_df["降序"]
         temp_df = temp_df.reset_index()
         temp_df["index"] = temp_df.index + 1
-        temp_df.columns = [
-            "序号",
-            "省份",
-            "城市",
-            "AQI",
-            "空气质量",
-            "PM2.5浓度",
-            "首要污染物",
+        temp_df = temp_df.rename(columns={"index": "序号"})
+        temp_df = temp_df[
+            ["序号", "省份", "城市", "AQI", "空气质量", "PM2.5浓度", "首要污染物"]
         ]
         temp_df["AQI"] = pd.to_numeric(temp_df["AQI"])
     return temp_df

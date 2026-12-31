@@ -61,7 +61,14 @@ def energy_carbon_bj() -> pd.DataFrame:
         r.encoding = "utf-8"
         df = pd.read_html(StringIO(r.text))[0]
         temp_df = pd.concat(objs=[temp_df, df], ignore_index=True)
-    temp_df.columns = ["日期", "成交量", "成交均价", "成交额"]
+    temp_df = temp_df.rename(
+        columns={
+            "成交量(吨)": "成交量",
+            "成交均价(元/吨)": "成交均价",
+            "成交额(元)": "成交额",
+        }
+    )
+    temp_df = temp_df[["日期", "成交量", "成交均价", "成交额"]]
     temp_df["成交单位"] = (
         temp_df["成交额"]
         .str.split("(", expand=True)

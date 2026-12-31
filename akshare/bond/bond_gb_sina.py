@@ -43,14 +43,17 @@ def bond_gb_zh_sina(symbol: str = "中国10年期国债") -> pd.DataFrame:
     if not rows:
         return pd.DataFrame(columns=["date", "open", "high", "low", "close", "volume"])
     temp_df = pd.DataFrame(rows)
-    temp_df.columns = [
-        "date",
-        "open",
-        "high",
-        "low",
-        "close",
-        "volume",
-    ]
+    temp_df = temp_df.rename(
+        columns={
+            "d": "date",
+            "o": "open",
+            "h": "high",
+            "l": "low",
+            "c": "close",
+            "v": "volume",
+        }
+    )
+    temp_df = temp_df[["date", "open", "high", "low", "close", "volume"]]
     temp_df["date"] = pd.to_datetime(temp_df["date"], errors="coerce").dt.date
     temp_df["open"] = pd.to_numeric(temp_df["open"], errors="coerce")
     temp_df["high"] = pd.to_numeric(temp_df["high"], errors="coerce")
@@ -95,14 +98,17 @@ def bond_gb_us_sina(symbol: str = "美国10年期国债") -> pd.DataFrame:
     if not rows:
         return pd.DataFrame(columns=["date", "open", "high", "low", "close", "volume"])
     temp_df = pd.DataFrame(rows)
-    temp_df.columns = [
-        "date",
-        "open",
-        "high",
-        "low",
-        "close",
-        "volume",
-    ]
+    temp_df = temp_df.rename(
+        columns={
+            "d": "date",
+            "o": "open",
+            "h": "high",
+            "l": "low",
+            "c": "close",
+            "v": "volume",
+        }
+    )
+    temp_df = temp_df[["date", "open", "high", "low", "close", "volume"]]
     temp_df["date"] = pd.to_datetime(temp_df["date"], errors="coerce").dt.date
     temp_df["open"] = pd.to_numeric(temp_df["open"], errors="coerce")
     temp_df["high"] = pd.to_numeric(temp_df["high"], errors="coerce")

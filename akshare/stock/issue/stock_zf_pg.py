@@ -149,30 +149,39 @@ def stock_pg_em() -> pd.DataFrame:
         data_json = r.json()
         temp_df = pd.DataFrame((data_json.get("result") or {}).get("data") or [])
         big_df = pd.concat(objs=[big_df, temp_df], ignore_index=True)
-    big_df.columns = [
-        "_",
-        "_",
-        "股票代码",
-        "-",
-        "股票简称",
-        "配售代码",
-        "_",
-        "配股比例",
-        "配股价",
-        "配股前总股本",
-        "配股数量",
-        "配股后总股本",
-        "股权登记日",
-        "缴款起始日期",
-        "缴款截止日期",
-        "上市日",
-        "_",
-        "_",
-        "_",
-        "_",
-        "_",
-        "_",
-        "最新价",
+    big_df = big_df.rename(
+        columns={
+            "SECURITY_CODE": "股票代码",
+            "SECURITY_NAME_ABBR": "股票简称",
+            "CORRECODE": "配售代码",
+            "PLACING_RATIO": "配股比例",
+            "ISSUE_PRICE": "配股价",
+            "TOTAL_SHARES_BEFORE": "配股前总股本",
+            "ISSUE_NUM": "配股数量",
+            "TOTAL_SHARES_AFTER": "配股后总股本",
+            "EQUITY_RECORD_DATE": "股权登记日",
+            "PAY_START_DATE": "缴款起始日期",
+            "PAY_END_DATE": "缴款截止日期",
+            "LISTING_DATE": "上市日",
+            "NEW_PRICE": "最新价",
+        }
+    )
+    big_df = big_df[
+        [
+            "股票代码",
+            "股票简称",
+            "配售代码",
+            "配股比例",
+            "配股价",
+            "配股前总股本",
+            "配股数量",
+            "配股后总股本",
+            "股权登记日",
+            "缴款起始日期",
+            "缴款截止日期",
+            "上市日",
+            "最新价",
+        ]
     ]
     if big_df.empty:
         return pd.DataFrame(

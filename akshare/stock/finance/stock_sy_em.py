@@ -68,19 +68,18 @@ def stock_sy_profile_em() -> pd.DataFrame:
             ]
         )
     data_df = pd.DataFrame(rows)
-    data_df.columns = [
-        "_",
-        "报告期",
-        "商誉",
-        "商誉减值",
-        "净资产",
-        "商誉占净资产比例",
-        "商誉减值占净资产比例",
-        "净利润规模",
-        "商誉减值占净利润比例",
-        "_",
-        "_",
-    ]
+    data_df = data_df.rename(
+        columns={
+            "REPORT_DATE": "报告期",
+            "GOODWILL": "商誉",
+            "GOODWILL_CHANGE": "商誉减值",
+            "SUMSHEQUITY": "净资产",
+            "SUMSHEQUITY_RATIO": "商誉占净资产比例",
+            "SUMSHEQUITY_CHANGE_RATIO": "商誉减值占净资产比例",
+            "PARENTNETPROFIT": "净利润规模",
+            "PNP_CHANGE_RATIO": "商誉减值占净利润比例",
+        }
+    )
     data_df = data_df[
         [
             "报告期",

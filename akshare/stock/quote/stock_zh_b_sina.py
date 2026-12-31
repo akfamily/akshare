@@ -75,28 +75,23 @@ def stock_zh_b_spot_sina() -> pd.DataFrame:
         r = http.get(zh_sina_a_stock_url, params=zh_sina_stock_payload_copy)
         data_json = jsonish.loads(r.text)
         big_df = pd.concat(objs=[big_df, pd.DataFrame(data_json)], ignore_index=True)
-    big_df.columns = [
-        "代码",
-        "_",
-        "名称",
-        "最新价",
-        "涨跌额",
-        "涨跌幅",
-        "买入",
-        "卖出",
-        "昨收",
-        "今开",
-        "最高",
-        "最低",
-        "成交量",
-        "成交额",
-        "_",
-        "_",
-        "_",
-        "_",
-        "_",
-        "_",
-    ]
+    big_df = big_df.rename(
+        columns={
+            "symbol": "代码",
+            "name": "名称",
+            "trade": "最新价",
+            "pricechange": "涨跌额",
+            "changepercent": "涨跌幅",
+            "buy": "买入",
+            "sell": "卖出",
+            "settlement": "昨收",
+            "open": "今开",
+            "high": "最高",
+            "low": "最低",
+            "volume": "成交量",
+            "amount": "成交额",
+        }
+    )
     big_df = big_df[
         [
             "代码",
@@ -157,7 +152,10 @@ def _stock_zh_b_daily_sina(
             )
             if hfq_factor_df.shape[0] == 0:
                 raise ValueError("sina hfq factor not available")
-            hfq_factor_df.columns = ["date", "hfq_factor"]
+            hfq_factor_df = hfq_factor_df.rename(
+                columns={"d": "date", "f": "hfq_factor"}
+            )
+            hfq_factor_df = hfq_factor_df[["date", "hfq_factor"]]
             hfq_factor_df.index = pd.to_datetime(hfq_factor_df.date)
             del hfq_factor_df["date"]
             hfq_factor_df = hfq_factor_df.reset_index()
@@ -169,7 +167,10 @@ def _stock_zh_b_daily_sina(
             )
             if qfq_factor_df.shape[0] == 0:
                 raise ValueError("sina hfq factor not available")
-            qfq_factor_df.columns = ["date", "qfq_factor"]
+            qfq_factor_df = qfq_factor_df.rename(
+                columns={"d": "date", "f": "qfq_factor"}
+            )
+            qfq_factor_df = qfq_factor_df[["date", "qfq_factor"]]
             qfq_factor_df.index = pd.to_datetime(qfq_factor_df.date)
             del qfq_factor_df["date"]
             qfq_factor_df = qfq_factor_df.reset_index()
@@ -208,14 +209,9 @@ def _stock_zh_b_daily_sina(
     temp_df = temp_df.astype(float)
     temp_df["amount"] = temp_df["amount"] * 10000
     temp_df["turnover"] = temp_df["volume"] / temp_df["amount"]
-    temp_df.columns = [
-        "open",
-        "high",
-        "low",
-        "close",
-        "volume",
-        "outstanding_share",
-        "turnover",
+    temp_df = temp_df.rename(columns={"amount": "outstanding_share"})
+    temp_df = temp_df[
+        ["open", "high", "low", "close", "volume", "outstanding_share", "turnover"]
     ]
     if adjust == "":
         temp_df = temp_df[start_date:end_date]
@@ -232,7 +228,8 @@ def _stock_zh_b_daily_sina(
         hfq_factor_df = pd.DataFrame(
             ast.literal_eval(r.text.split("=")[1].split("\n")[0])["data"]
         )
-        hfq_factor_df.columns = ["date", "hfq_factor"]
+        hfq_factor_df = hfq_factor_df.rename(columns={"d": "date", "f": "hfq_factor"})
+        hfq_factor_df = hfq_factor_df[["date", "hfq_factor"]]
         hfq_factor_df.index = pd.to_datetime(hfq_factor_df.date)
         del hfq_factor_df["date"]
         temp_df = temp_df.join(ffill_to_index(hfq_factor_df, temp_df.index))
@@ -257,7 +254,8 @@ def _stock_zh_b_daily_sina(
         qfq_factor_df = pd.DataFrame(
             ast.literal_eval(r.text.split("=")[1].split("\n")[0])["data"]
         )
-        qfq_factor_df.columns = ["date", "qfq_factor"]
+        qfq_factor_df = qfq_factor_df.rename(columns={"d": "date", "f": "qfq_factor"})
+        qfq_factor_df = qfq_factor_df[["date", "qfq_factor"]]
         qfq_factor_df.index = pd.to_datetime(qfq_factor_df.date)
         del qfq_factor_df["date"]
         temp_df = temp_df.join(ffill_to_index(qfq_factor_df, temp_df.index))

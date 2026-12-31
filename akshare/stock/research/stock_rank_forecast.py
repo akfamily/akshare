@@ -61,19 +61,21 @@ def stock_rating_forecast_cninfo(date: str = "20230817") -> pd.DataFrame:
     r = http.post(url, params=params, headers=headers)
     data_json = r.json()
     temp_df = pd.DataFrame(data_json["records"])
-    temp_df.columns = [
-        "证券简称",
-        "发布日期",
-        "前一次投资评级",
-        "评级变化",
-        "目标价格-上限",
-        "是否首次评级",
-        "投资评级",
-        "研究员名称",
-        "研究机构简称",
-        "目标价格-下限",
-        "证券代码",
-    ]
+    temp_df = temp_df.rename(
+        columns={
+            "SECNAME": "证券简称",
+            "DECLAREDATE": "发布日期",
+            "F008V": "前一次投资评级",
+            "F007V": "评级变化",
+            "F010N": "目标价格-上限",
+            "F006V": "是否首次评级",
+            "F004V": "投资评级",
+            "F003V": "研究员名称",
+            "F002V": "研究机构简称",
+            "F009N": "目标价格-下限",
+            "SECCODE": "证券代码",
+        }
+    )
     temp_df = temp_df[
         [
             "证券代码",

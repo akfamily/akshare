@@ -34,15 +34,25 @@ def stock_institute_hold(symbol: str = "20051") -> pd.DataFrame:
     temp_df = pd.read_html(StringIO(r.text))[0]
     temp_df["证券代码"] = temp_df["证券代码"].astype(str).str.zfill(6)
     del temp_df["明细"]
-    temp_df.columns = [
-        "证券代码",
-        "证券简称",
-        "机构数",
-        "机构数变化",
-        "持股比例",
-        "持股比例增幅",
-        "占流通股比例",
-        "占流通股比例增幅",
+    temp_df = temp_df.rename(
+        columns={
+            "持股比例(%)": "持股比例",
+            "持股比例增幅(%)": "持股比例增幅",
+            "占流通股比例(%)": "占流通股比例",
+            "占流通股比例增幅(%)": "占流通股比例增幅",
+        }
+    )
+    temp_df = temp_df[
+        [
+            "证券代码",
+            "证券简称",
+            "机构数",
+            "机构数变化",
+            "持股比例",
+            "持股比例增幅",
+            "占流通股比例",
+            "占流通股比例增幅",
+        ]
     ]
     temp_df["机构数"] = pd.to_numeric(temp_df["机构数"], errors="coerce")
     temp_df["机构数变化"] = pd.to_numeric(temp_df["机构数变化"], errors="coerce")
@@ -85,19 +95,37 @@ def stock_institute_hold_detail(
         big_df["index"] = big_df["index"].str.split("_", expand=True)[0]
         big_df = big_df.rename(columns={"index": "institute"})
         big_df = big_df.iloc[:, :12]
-        big_df.columns = [
-            "持股机构类型",
-            "持股机构代码",
-            "持股机构简称",
-            "持股机构全称",
-            "持股数",
-            "最新持股数",
-            "持股比例",
-            "最新持股比例",
-            "占流通股比例",
-            "最新占流通股比例",
-            "持股比例增幅",
-            "占流通股比例增幅",
+        big_df = big_df.rename(
+            columns={
+                "institute": "持股机构类型",
+                "orgCode": "持股机构代码",
+                "orgName": "持股机构简称",
+                "orgFullName": "持股机构全称",
+                "stockAmount": "持股数",
+                "stockAmountLast": "最新持股数",
+                "stockPercent": "持股比例",
+                "stockPercentLast": "最新持股比例",
+                "currentPercent": "占流通股比例",
+                "lastCurrentPercent": "最新占流通股比例",
+                "stockPercentBalance": "持股比例增幅",
+                "currentPercentBalance": "占流通股比例增幅",
+            }
+        )
+        big_df = big_df[
+            [
+                "持股机构类型",
+                "持股机构代码",
+                "持股机构简称",
+                "持股机构全称",
+                "持股数",
+                "最新持股数",
+                "持股比例",
+                "最新持股比例",
+                "占流通股比例",
+                "最新占流通股比例",
+                "持股比例增幅",
+                "占流通股比例增幅",
+            ]
         ]
         big_df["持股机构类型"] = big_df["持股机构类型"].str.replace("fund", "基金")
         big_df["持股机构类型"] = big_df["持股机构类型"].str.replace(

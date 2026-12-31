@@ -88,17 +88,33 @@ def index_value_csindex(symbol: str = "H30374") -> pd.DataFrame:
         f"html/csindex/public/uploads/file/autofile/indicator/{symbol}indicator.xls"
     )
     temp_df = pd.read_excel(http.get_buffer(url))
-    temp_df.columns = [
-        "日期",
-        "指数代码",
-        "指数中文全称",
-        "指数中文简称",
-        "指数英文全称",
-        "指数英文简称",
-        "市盈率1",
-        "市盈率2",
-        "股息率1",
-        "股息率2",
+    temp_df = temp_df.rename(
+        columns={
+            "日期Date": "日期",
+            "指数代码Index Code": "指数代码",
+            "指数中文全称Chinese Name(Full)": "指数中文全称",
+            "指数中文简称Index Chinese Name": "指数中文简称",
+            "指数英文全称English Name(Full)": "指数英文全称",
+            "指数英文简称Index English Name": "指数英文简称",
+            "市盈率1（总股本）P/E1": "市盈率1",
+            "市盈率2（计算用股本）P/E2": "市盈率2",
+            "股息率1（总股本）D/P1": "股息率1",
+            "股息率2（计算用股本）D/P2": "股息率2",
+        }
+    )
+    temp_df = temp_df[
+        [
+            "日期",
+            "指数代码",
+            "指数中文全称",
+            "指数中文简称",
+            "指数英文全称",
+            "指数英文简称",
+            "市盈率1",
+            "市盈率2",
+            "股息率1",
+            "股息率2",
+        ]
     ]
     temp_df["日期"] = pd.to_datetime(
         temp_df["日期"], format="%Y%m%d", errors="coerce"
