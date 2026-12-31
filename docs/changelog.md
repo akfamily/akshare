@@ -8,6 +8,12 @@ tocdepth: 2
 
 ## 1.21.x
 
+(v1-21-5)=
+### 1.21.5 docs: add llms-full.txt and domestic MCP client configs
+
+1. 新增 `llms-full.txt`（发布在 https://akshare.akfamily.xyz/llms-full.txt），列出全部接口的描述、参数、输出列、调用示例、限流标记与同类接口，供 AI 助手在不运行 Python 时直接查参数；由 `scripts/build_registry.py` 从接口注册表生成，写入模式与 `--check` 校验一并覆盖，`llms.txt` 同步加上入口说明
+2. `docs/mcp.md` 补充 Cherry Studio、Trae、通义灵码、CodeBuddy 四个国内 AI 客户端的 MCP 接入配置（含阿里云 PyPI 镜像），`llms.txt` 的 MCP 一节同步列出这些客户端
+
 (v1-21-4)=
 ### 1.21.4 fix: fix futures_fee_9qihuo and SGE benchmark dates
 

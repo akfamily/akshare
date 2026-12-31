@@ -762,3 +762,55 @@ def test_real_alternatives_table_is_valid_and_useful():
     for name, others in mapping.items():
         if limits.get(name):
             assert any(not limits.get(other) for other in others), name
+
+
+def test_render_llms_full_contains_params_outputs_and_example():
+    from build_registry import render_llms_full
+
+    records = [
+        {
+            "name": "stock_demo_em",
+            "category": "stock",
+            "desc": "示例接口",
+            "url": "https://example.com",
+            "limit_desc": "单次返回全部数据",
+            "rate_limit": "eastmoney_push2",
+            "alternatives": ["stock_demo_sina"],
+            "params": [{"name": "symbol", "type": "str", "desc": "symbol='000001'"}],
+            "outputs": [{"name": "日期", "type": "object", "desc": "交易日"}],
+            "example": "import akshare as ak\nstock_demo_em_df = ak.stock_demo_em()",
+        },
+        {
+            "name": "bond_demo",
+            "category": "bond",
+            "desc": "无参数接口",
+            "params": [{"name": "-", "type": "-", "desc": "-"}],
+            "outputs": [],
+            "example": None,
+        },
+    ]
+    text = render_llms_full(records)
+    assert text.startswith("# AKShare interface reference")
+    assert text.index("## stock (1 interfaces)") < text.index("## bond (1 interfaces)")
+    assert "### stock_demo_em" in text
+    assert "Rate limit: eastmoney_push2" in text
+    assert "Alternatives: stock_demo_sina" in text
+    assert "- symbol (str): symbol='000001'" in text
+    assert "- 日期 (object): 交易日" in text
+    assert "```python\nimport akshare as ak" in text
+    # 无参数接口的占位行不输出，改写为 none
+    assert "Input parameters: none" in text
+    assert "- - (-): -" not in text
+    assert text.endswith("\n") and not text.endswith("\n\n")
+
+
+def test_render_llms_full_is_deterministic():
+    from build_registry import render_llms_full
+
+    records = [
+        {"name": "b_demo", "category": "stock", "params": [], "outputs": []},
+        {"name": "a_demo", "category": "stock", "params": [], "outputs": []},
+    ]
+    first = render_llms_full(records)
+    assert render_llms_full(list(reversed(records))) == first
+    assert first.index("### a_demo") < first.index("### b_demo")

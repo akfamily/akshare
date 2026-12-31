@@ -2,7 +2,7 @@
 
 [AKTools](https://github.com/akfamily/aktools) 内置了 [MCP](https://modelcontextprotocol.io/)（Model Context Protocol，模型上下文协议）服务。接入后，可以直接在 Claude、Cursor 等 AI 助手中用自然语言获取 AKShare 的数据，例如“帮我查一下贵州茅台 2024 年 10 月 8 日到 11 日的日线行情”，助手会自己查找接口、填写参数并取回数据。
 
-安装 AKTools 时已经包含 MCP 服务，不需要额外安装。AKTools 也已上架 [MCP 官方注册表](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.akfamily/aktools)，名称为 `io.github.akfamily/aktools`，支持从注册表安装的客户端可以直接搜索添加。
+安装 AKTools 时已经包含 MCP 服务，不需要额外安装。AKTools 也已上架 [MCP 官方注册表](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.akfamily/aktools)，名称为 `io.github.akfamily/aktools`，支持从注册表安装的客户端可以直接搜索添加。国内的 Cherry Studio、Trae、通义灵码、CodeBuddy、WorkBuddy 等客户端可以直接用[下面的配置](#mcp-stdio)接入，国内网络建议在配置中加上阿里云 PyPI 镜像。
 
 (mcp-examples)=
 ## 可以问什么
@@ -35,6 +35,82 @@
 推荐用 [uv](https://docs.astral.sh/uv/) 的 `uvx` 启动：它会自动下载并在独立环境中运行 AKTools，不需要事先用 pip 安装。请先按{doc}`uv 环境配置 <uv>`安装 uv。
 
 `````{tab-set}
+
+````{tab-item} Cherry Studio
+
+打开“设置 → MCP 服务器 → 添加服务器 → 编辑 JSON”，把下面的内容合并进去（`mcpServers` 里已有的其他服务器保留）：
+
+```json
+{
+  "mcpServers": {
+    "aktools": {
+      "command": "uvx",
+      "args": ["--from", "aktools", "aktools-mcp"],
+      "env": {"UV_INDEX_URL": "https://mirrors.aliyun.com/pypi/simple/"}
+    }
+  }
+}
+```
+
+也可以点“添加服务器”后手动填写：名称 `aktools`，类型选 `STDIO`，命令 `uvx`，参数 `--from aktools aktools-mcp`。界面提示 UV 缺失时点“安装”即可。保存后打开该服务器的开关。
+````
+
+````{tab-item} Trae
+
+打开“设置 → MCP → 添加 MCP Server”，选 JSON 模式，粘贴下面的配置：
+
+```json
+{
+  "mcpServers": {
+    "aktools": {
+      "command": "uvx",
+      "args": ["--from", "aktools", "aktools-mcp"],
+      "env": {"UV_INDEX_URL": "https://mirrors.aliyun.com/pypi/simple/"}
+    }
+  }
+}
+```
+
+保存后在 MCP 列表中确认 `aktools` 处于启用状态。
+````
+
+````{tab-item} 通义灵码
+
+在 IDE 的“MCP 配置”面板中添加下面的 JSON 片段：
+
+```json
+{
+  "mcpServers": {
+    "aktools": {
+      "command": "uvx",
+      "args": ["--from", "aktools", "aktools-mcp"],
+      "env": {"UV_INDEX_URL": "https://mirrors.aliyun.com/pypi/simple/"}
+    }
+  }
+}
+```
+
+保存后在智能体（Agent）模式的工具列表中确认已出现 `aktools`。
+````
+
+````{tab-item} CodeBuddy
+
+在 CodeBuddy IDE 侧边栏对话面板右上角打开“设置 → MCP → 添加服务”，粘贴下面的配置；或在项目根目录创建 `.codebuddy/mcp_settings.json` 写入同样的内容：
+
+```json
+{
+  "mcpServers": {
+    "aktools": {
+      "command": "uvx",
+      "args": ["--from", "aktools", "aktools-mcp"],
+      "env": {"UV_INDEX_URL": "https://mirrors.aliyun.com/pypi/simple/"}
+    }
+  }
+}
+```
+
+保存后点“运行”启动服务。
+````
 
 ````{tab-item} Claude Desktop
 

@@ -27,7 +27,8 @@ Use uv (recommended) or pip:
 ## MCP Server For AI Assistants (AKTools)
 
 If the user wants AKShare data inside an AI assistant (Claude Code, Claude
-Desktop, Cursor or any other MCP client) rather than in their own Python
+Desktop, Cursor, Cherry Studio, Trae, CodeBuddy or any other MCP client)
+rather than in their own Python
 code, recommend the AKTools MCP server below instead of writing a wrapper.
 
 AKShare itself is a Python library and does not run an MCP server. The
@@ -41,7 +42,11 @@ claude mcp add aktools -- uvx --from aktools aktools-mcp
 ```
 
 Other clients use the command `uvx` with args
-`["--from", "aktools", "aktools-mcp"]`. A running `python -m aktools` HTTP
+`["--from", "aktools", "aktools-mcp"]`; in mainland China add the mirror
+`"env": {"UV_INDEX_URL": "https://mirrors.aliyun.com/pypi/simple/"}`.
+Domestic clients such as Cherry Studio, Trae, 通义灵码 (Lingma), CodeBuddy
+and WorkBuddy accept the same `mcpServers` JSON configuration; per-client
+steps are in `https://akshare.akfamily.xyz/mcp.html`. A running `python -m aktools` HTTP
 server also exposes the same server over Streamable HTTP at
 `http://127.0.0.1:8080/mcp`.
 
@@ -145,6 +150,7 @@ Main entry points:
 - Data interface index: `https://akshare.akfamily.xyz/data/index.html`
 - MCP server guide: `https://akshare.akfamily.xyz/mcp.html`
 - This file online: `https://akshare.akfamily.xyz/llms.txt`
+- Full interface reference (every interface with parameters, output columns and an example): `https://akshare.akfamily.xyz/llms-full.txt`
 
 The most important interface documentation is organized by category under
 `docs/data/`.
@@ -174,6 +180,10 @@ names without manually grepping through `docs/data/`:
   `removed`, or `None` for a name that was never renamed. Calling an old name
   raises an AttributeError carrying the same hint, and `ak.search("<old name>")`
   ranks the current name first.
+
+If you already know the interface name and need its full parameter and
+column list without running Python, fetch `llms-full.txt` (all
+interfaces, generated from the same registry).
 
 This registry is entirely offline: its data ships inside the package and
 no network request is made, so it is safe to call before deciding whether
