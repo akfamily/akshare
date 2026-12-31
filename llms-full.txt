@@ -2197,7 +2197,7 @@ Output columns:
 - 流动资产 (object): -
 - ... (str): -
 - 类型 (object): -
-- 更新日期 (object): -
+- 更新日期 (object): 北京时间
 Example:
 ```python
 import akshare as ak

@@ -11,7 +11,7 @@ https://money.finance.sina.com.cn/corp/go.php/vFD_FinancialGuideLine/stockid/600
 https://money.finance.sina.com.cn/corp/go.php/vISSUE_ShareBonus/stockid/600004.phtml
 """
 
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from io import StringIO
 
 import pandas as pd
@@ -58,10 +58,14 @@ def stock_financial_report_sina(
         return pd.DataFrame()
     big_df = pd.DataFrame()
     temp_df = pd.DataFrame()
+    beijing = timezone(timedelta(hours=8))
     for date_str in df_columns:
         temp_df = pd.DataFrame(data["report_list"][date_str]["data"])
         temp_df = temp_df[["item_title", "item_value"]]
         temp_df["item_value"] = pd.to_numeric(temp_df["item_value"], errors="coerce")
+        updated_at = datetime.fromtimestamp(
+            data["report_list"][date_str]["update_time"], tz=beijing
+        )
         temp_tail_df = pd.DataFrame.from_dict(
             data={
                 "数据源": data["report_list"][date_str]["data_source"],
@@ -69,9 +73,7 @@ def stock_financial_report_sina(
                 "公告日期": data["report_list"][date_str]["publish_date"],
                 "币种": data["report_list"][date_str]["rCurrency"],
                 "类型": data["report_list"][date_str]["rType"],
-                "更新日期": datetime.fromtimestamp(
-                    data["report_list"][date_str]["update_time"]
-                ).isoformat(),
+                "更新日期": updated_at.replace(tzinfo=None).isoformat(),
             },
             orient="index",
         )
