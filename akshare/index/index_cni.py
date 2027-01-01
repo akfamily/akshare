@@ -81,7 +81,7 @@ def index_hist_cni(
     """
     start_date = "-".join([start_date[:4], start_date[4:6], start_date[6:]])
     end_date = "-".join([end_date[:4], end_date[4:6], end_date[6:]])
-    url = "http://hq.cnindex.com.cn/market/market/getIndexDailyDataWithDataFormat"
+    url = "http://www.cnindex.com.cn/market/market/getIndexDailyDataWithDataFormat"
     params = {
         "indexCode": symbol,
         "startDate": start_date,
