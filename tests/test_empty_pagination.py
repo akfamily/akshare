@@ -4,7 +4,7 @@
 Date: 2026/12/23
 Desc: 上游返回空数据时不再因 pd.concat(空列表) 报错的离线测试
 
-不联网：用 monkeypatch 顶替各模块用到的 http.get，返回空数据的预设响应。
+用 monkeypatch 替换各模块的请求函数，模拟上游返回空数据。
 """
 
 from types import SimpleNamespace
@@ -12,6 +12,7 @@ from types import SimpleNamespace
 import pandas as pd
 import pytest
 
+import akshare as ak
 from akshare.bond import bond_em
 from akshare.bond import bond_gb_sina
 from akshare.energy import energy_oil_em
@@ -40,9 +41,7 @@ from akshare.stock.issue import stock_info
 from akshare.stock.issue import stock_register_em
 from akshare.stock.other import stock_esg_sina
 from akshare.stock.quote import stock_summary
-from akshare.stock.valuation import stock_hk_valuation_baidu
-from akshare.stock.valuation import stock_us_valuation_baidu
-from akshare.stock.valuation import stock_zh_valuation_baidu
+from akshare.utils import http
 
 
 class _Resp:
@@ -461,19 +460,25 @@ def test_stock_financial_hk_report_em_invalid_symbol(monkeypatch):
         raise AssertionError("应当抛出 APIError")
 
 
-def test_baidu_valuation_empty(monkeypatch):
-    _patch_get(monkeypatch, stock_zh_valuation_baidu, {"Result": None})
-    df = stock_zh_valuation_baidu.stock_zh_valuation_baidu(symbol="999999")
-    assert df.empty
-    assert list(df.columns) == ["date", "value"]
+@pytest.mark.parametrize(
+    "fetch, symbol, market",
+    [
+        (ak.stock_zh_valuation_baidu, "999999", "ab"),
+        (ak.stock_hk_valuation_baidu, "99999", "hk"),
+        (ak.stock_us_valuation_baidu, "ZZZZ", "us"),
+    ],
+)
+def test_baidu_valuation_empty(monkeypatch, fetch, symbol, market):
+    calls = []
 
-    _patch_get(monkeypatch, stock_hk_valuation_baidu, {"Result": None})
-    df = stock_hk_valuation_baidu.stock_hk_valuation_baidu(symbol="99999")
-    assert df.empty
-    assert list(df.columns) == ["date", "value"]
+    def fake_get(url, params, **kwargs):
+        calls.append((params["market"], params["code"]))
+        return _Resp({"Result": None})
 
-    _patch_get(monkeypatch, stock_us_valuation_baidu, {"Result": None})
-    df = stock_us_valuation_baidu.stock_us_valuation_baidu(symbol="ZZZZ")
+    monkeypatch.setattr(http, "get", fake_get)
+    monkeypatch.setattr(http, "curl_get", fake_get)
+    df = fetch(symbol=symbol)
+    assert calls == [(market, symbol)]
     assert df.empty
     assert list(df.columns) == ["date", "value"]
 
